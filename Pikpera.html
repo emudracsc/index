@@ -1107,15 +1107,28 @@
           <span class="step-badge">स्टेप २</span>
         </div>
 
+        <!-- Quick Saved Profile Selector -->
+        <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 0.84rem; color: #166534; font-weight: 700;">
+            <i class="fa-solid fa-cloud-arrow-down" style="color: #059669;"></i>
+            <span>मागील सेव्ह शेतकरी निवडा (Quick Profile):</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 260px; justify-content: flex-end;">
+            <select id="selSavedProfile" class="inp-control" style="width: 100%; max-width: 330px; padding: 5px 8px; font-size: 0.84rem; font-weight: 700; border-color: #10b981; background: #ffffff;" onchange="handleSelectSavedProfile(this.value)">
+              <option value="">-- सेव्ह केलेल्या शेतकऱ्यांमधून निवडा --</option>
+            </select>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="inp-group" style="grid-column: 1 / -1;">
             <label>शेतकऱ्याचे संपूर्ण नाव (Farmer Full Name):</label>
-            <input type="text" id="inpFarmerName" class="inp-control" placeholder="उदा. संजय बाबाजी सावंत" oninput="updateLivePreview()">
+            <input type="text" id="inpFarmerName" list="savedFarmerList" class="inp-control" placeholder="उदा. संजय बाबाजी सावंत" oninput="updateLivePreview(); triggerPikperaAutoSave();">
           </div>
 
           <div class="inp-group">
             <label>राहणारे गाव (Residence Village - रा.):</label>
-            <input type="text" id="inpResidenceVillage" class="inp-control" placeholder="उदा. कणकवली" oninput="handleVillageChange(this.value)">
+            <input type="text" id="inpResidenceVillage" list="savedResidenceList" class="inp-control" placeholder="उदा. कणकवली" oninput="handleVillageChange(this.value)">
           </div>
 
           <div class="inp-group">
@@ -1144,10 +1157,18 @@
           </div>
 
           <div class="inp-group">
-            <label>मौजे - शेतीचे गाव (Farm Mouje):</label>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label style="margin-bottom: 0;">मौजे - शेतीचे गाव (Farm Mouje):</label>
+              <span id="moujeSyncBadge" style="font-size: 0.70rem; color: #047857; font-weight: 700; background: #ecfdf5; padding: 2px 7px; border-radius: 4px; border: 1px solid #86efac;">
+                <i class="fa-solid fa-arrows-rotate"></i> पुढील सर्व ७/१२ मध्ये ऑटो-फील
+              </span>
+            </div>
             <div style="display: flex; gap: 4px;">
-              <input type="text" id="inpMouje" class="inp-control" placeholder="उदा. कणकवली" style="flex: 1;" oninput="updateLivePreview()">
+              <input type="text" id="inpMouje" list="savedMoujeList" class="inp-control" placeholder="उदा. कणकवली" style="flex: 1;" oninput="handleMoujeChange(this.value)">
               <button type="button" class="btn-act" style="padding: 4px 8px; font-size: 0.74rem;" onclick="copyVillageToMouje()" title="राहत्या गावासारखेच करा">सारखेच</button>
+              <button type="button" class="btn-act" style="padding: 4px 8px; font-size: 0.74rem; background: #ecfdf5; border-color: #6ee7b7; color: #047857;" onclick="forceSyncMoujeToAllCrops()" title="सर्व ७/१२ नोंदींमध्ये हेच गाव भरा">
+                <i class="fa-solid fa-check-double"></i> सर्व ७/१२
+              </button>
             </div>
           </div>
 
@@ -1508,12 +1529,15 @@
       // Populate talukas for default district
       handleDistrictChange('सिंधुदुर्ग');
 
+      // Initialize village and profile datalists & quick dropdown
+      initVillageAndProfileDatalists();
+
       // Render initial crops
       renderCropEditorCards();
 
       // Load saved draft if exists, else show fresh preview
       loadFromLocalStorage();
-      updateLivePreview(); triggerPikperaAutoSave();
+      updateLivePreview();
       setPreviewZoom(0.9);
       updateHistoryCountBadge();
 
@@ -1623,7 +1647,7 @@
       const v = document.getElementById('inpResidenceVillage').value.trim();
       if (v) {
         document.getElementById('inpMouje').value = v;
-        updateLivePreview(); triggerPikperaAutoSave();
+        handleMoujeChange(v);
       }
     }
 
@@ -1631,12 +1655,43 @@
       const moujeEl = document.getElementById('inpMouje');
       if (!moujeEl.value.trim()) {
         moujeEl.value = val;
+        cropsData.forEach(row => {
+          row.village = val;
+        });
+        renderCropEditorCards();
+      }
+      updateLivePreview();
+      triggerPikperaAutoSave();
+    }
+
+    // Auto-update all 7/12 crop rows when farm mouje changes
+    function handleMoujeChange(val) {
+      val = val.trim();
+      if (val) {
+        // Automatically sync to all 7/12 crop entries
+        cropsData.forEach(row => {
+          row.village = val;
+        });
+        renderCropEditorCards();
+      }
+      updateLivePreview();
+      triggerPikperaAutoSave();
+    }
+
+    // Explicit One-Click Sync: Force sync Mouje to all 7/12 crop entries
+    function forceSyncMoujeToAllCrops() {
+      const mouje = document.getElementById('inpMouje').value.trim();
+      if (!mouje) {
+        showToast('कृपया प्रथम शेतीचे गाव (मौजे) प्रविष्ट करा.', 'warning');
+        return;
       }
       cropsData.forEach(row => {
-        if (!row.village) row.village = val;
+        row.village = mouje;
       });
       renderCropEditorCards();
-      updateLivePreview(); triggerPikperaAutoSave();
+      updateLivePreview();
+      triggerPikperaAutoSave();
+      showToast(`सर्व ७/१२ नोंदींमध्ये '${mouje}' गाव ऑटो-फील झाले!`, 'success');
     }
 
     // Render Clean Crop Cards in Editor
@@ -1675,8 +1730,8 @@
             </div>
 
             <div class="inp-group">
-              <label>गावाचे नाव:</label>
-              <input type="text" class="inp-control" style="padding: 5px 8px; font-size: 0.86rem;" value="${escapeHtml(row.village)}" placeholder="गाव" oninput="updateCropField(${idx}, 'village', this.value)">
+              <label>गावाचे नाव (७/१२ गाव):</label>
+              <input type="text" list="savedMoujeList" class="inp-control" style="padding: 5px 8px; font-size: 0.86rem;" value="${escapeHtml(row.village)}" placeholder="गाव निवडा किंवा टाईप करा" oninput="updateCropField(${idx}, 'village', this.value)">
             </div>
 
             <div class="inp-group">
@@ -1727,7 +1782,9 @@
     }
 
     function addCropRow(cropName = 'काजू') {
-      const defaultVillage = document.getElementById('inpMouje').value || document.getElementById('inpResidenceVillage').value || '';
+      const moujeVal = document.getElementById('inpMouje')?.value?.trim();
+      const resVal = document.getElementById('inpResidenceVillage')?.value?.trim();
+      const defaultVillage = moujeVal || resVal || (cropsData.length > 0 && cropsData[0].village ? cropsData[0].village : '');
       cropsData.push({
         village: defaultVillage,
         gat: '',
@@ -1746,8 +1803,9 @@
     function duplicateCropRow(idx) {
       if (cropsData[idx]) {
         const src = cropsData[idx];
+        const moujeVal = document.getElementById('inpMouje')?.value?.trim();
         cropsData.push({
-          village: src.village,
+          village: src.village || moujeVal || '',
           gat: src.gat,
           khata: src.khata,
           area: src.area,
@@ -2162,12 +2220,20 @@
       }
       if (state.talukaCustom) document.getElementById('inpTaluka').value = state.talukaCustom;
 
-      document.getElementById('inpMouje').value = state.mouje || '';
+      const farmMouje = state.mouje || state.residenceVillage || '';
+      document.getElementById('inpMouje').value = farmMouje;
       document.getElementById('inpTotalArea').value = state.totalArea || '';
       
-      cropsData = (state.cropsData && state.cropsData.length > 0) ? state.cropsData : [
-        { village: '', gat: '', khata: '', area: '', crop: 'काजू', customCrop: '', ha: '', r: '', date: '' }
-      ];
+      if (state.cropsData && state.cropsData.length > 0) {
+        cropsData = state.cropsData.map(c => {
+          if (!c.village) c.village = farmMouje;
+          return c;
+        });
+      } else {
+        cropsData = [
+          { village: farmMouje, gat: '', khata: '', area: '', crop: 'काजू', customCrop: '', ha: '', r: '', date: '' }
+        ];
+      }
       renderCropEditorCards();
 
       document.getElementById('inpAadhaar').value = state.aadhaar || '';
@@ -2190,14 +2256,498 @@
       if (state.place) document.getElementById('inpPlace').value = state.place;
       if (state.date) document.getElementById('inpDate').value = state.date;
 
-      updateLivePreview(); triggerPikperaAutoSave();
+      updateLivePreview();
+      triggerPikperaAutoSave();
+    }
+
+    let currentAppId = null;
+
+    // Toast Notification System
+    function showToast(msg, type = 'success') {
+      let toast = document.getElementById('toastPopup');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toastPopup';
+        toast.className = 'toast-notice';
+        document.body.appendChild(toast);
+      }
+      let icon = '<i class="fa-solid fa-circle-check" style="color:#22c55e;"></i>';
+      if (type === 'error') icon = '<i class="fa-solid fa-circle-xmark" style="color:#ef4444;"></i>';
+      if (type === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>';
+      if (type === 'info') icon = '<i class="fa-solid fa-circle-info" style="color:#38bdf8;"></i>';
+      toast.innerHTML = `${icon} <span>${msg}</span>`;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    // ==========================================
+    // Server Database & Local Storage Profiles
+    // ==========================================
+    const PIKPERA_STORAGE_KEY = 'PIKPERA_2026_27_DRAFT';
+    const PIKPERA_VILLAGES_KEY = 'pikpera_saved_villages';
+    const PIKPERA_PROFILES_KEY = 'pikpera_saved_profiles';
+
+    // Standard Maharashtra & Sindhudurg villages for instant suggestion
+    const DEFAULT_VILLAGES = [
+      'कणकवली', 'कळसुली', 'ओरोस', 'कुडाळ', 'सावंतवाडी', 'मालवण', 'वेंगुर्ला', 'देवगड', 'वैभववाडी',
+      'नांदगाव', 'तळेरे', 'वरवडे', 'हुंबरट', 'आचरा', 'शिरगाव', 'मिठबांव', 'विजयदुर्ग', 'बांदा',
+      'पिंगुळी', 'कसाल', 'नेरूर', 'जांबवडे', 'शिडवणे', 'फोंडाघाट', 'तळेकांत', 'बिडवाडी', 'हरकुळ'
+    ];
+
+    function initVillageAndProfileDatalists() {
+      let villages = [];
+      try {
+        const raw = localStorage.getItem(PIKPERA_VILLAGES_KEY);
+        villages = raw ? JSON.parse(raw) : [];
+      } catch(e) {}
+      
+      const allVillages = Array.from(new Set([...villages, ...DEFAULT_VILLAGES])).filter(Boolean).sort();
+      
+      const moujeList = document.getElementById('savedMoujeList');
+      const resList = document.getElementById('savedResidenceList');
+      if (moujeList) {
+        moujeList.innerHTML = allVillages.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      }
+      if (resList) {
+        resList.innerHTML = allVillages.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      }
+
+      // Populate Farmer Names datalist
+      let farmers = [];
+      try {
+        const rawProfs = localStorage.getItem(PIKPERA_PROFILES_KEY);
+        if (rawProfs) {
+          const profs = JSON.parse(rawProfs);
+          farmers = profs.map(p => p.applicantName || (p.formData && p.formData.farmerName)).filter(Boolean);
+        }
+      } catch(e) {}
+      const farmerList = document.getElementById('savedFarmerList');
+      if (farmerList) {
+        farmerList.innerHTML = Array.from(new Set(farmers)).map(f => `<option value="${escapeHtml(f)}"></option>`).join('');
+      }
+
+      refreshSavedProfilesDropdown();
+    }
+
+    function saveVillageToDatalist(v) {
+      if (!v || !v.trim()) return;
+      v = v.trim();
+      let villages = [];
+      try {
+        villages = JSON.parse(localStorage.getItem(PIKPERA_VILLAGES_KEY) || '[]');
+      } catch(e) {}
+      if (!villages.includes(v)) {
+        villages.push(v);
+        localStorage.setItem(PIKPERA_VILLAGES_KEY, JSON.stringify(villages));
+        initVillageAndProfileDatalists();
+      }
+    }
+
+    function refreshSavedProfilesDropdown() {
+      const sel = document.getElementById('selSavedProfile');
+      if (!sel) return;
+      
+      let records = [];
+      try {
+        const raw = localStorage.getItem('emudra_form_history');
+        if (raw) {
+          const all = JSON.parse(raw);
+          records = all.filter(r => r.formType === 'pikpera' || (r.appId && r.appId.startsWith('PIK-')));
+        }
+      } catch(e) {}
+
+      try {
+        const rawProf = localStorage.getItem(PIKPERA_PROFILES_KEY);
+        if (rawProf) {
+          const profs = JSON.parse(rawProf);
+          profs.forEach(p => {
+            if (!records.some(r => r.appId === p.appId)) {
+              records.push(p);
+            }
+          });
+        }
+      } catch(e) {}
+
+      sel.innerHTML = '<option value="">-- सेव्ह केलेल्या शेतकऱ्यांमधून निवडा (Quick Profile) --</option>';
+      if (records.length === 0) {
+        sel.innerHTML += '<option value="" disabled>(अद्याप कोणताही शेतकरी सेव्ह नाही)</option>';
+        return;
+      }
+
+      records.forEach(r => {
+        const name = r.applicantName || r.fullName || (r.formData && r.formData.farmerName) || 'अनामिक शेतकरी';
+        const mouje = (r.formData && (r.formData.mouje || r.formData.residenceVillage)) || r.address || '';
+        const appId = r.appId || '';
+        sel.innerHTML += `<option value="${escapeHtml(appId)}">${escapeHtml(name)} ${mouje ? '• ' + escapeHtml(mouje) : ''} [${escapeHtml(appId)}]</option>`;
+      });
+    }
+
+    function handleSelectSavedProfile(appId) {
+      if (!appId) return;
+      loadPikperaRecordIntoForm(appId);
+    }
+
+    // Save to Server and Local Database
+    async function savePikperaToServer(showFeedback = true) {
+      const farmerName = document.getElementById('inpFarmerName').value.trim();
+      if (!farmerName) {
+        if (showFeedback) showToast('कृपया आधी शेतकऱ्याचे नाव भरा.', 'warning');
+        return false;
+      }
+
+      const resVillage = document.getElementById('inpResidenceVillage').value.trim();
+      const mouje = document.getElementById('inpMouje').value.trim();
+      const mobile = document.getElementById('inpMobile').value.trim();
+      const aadhaar = document.getElementById('inpAadhaar').value.trim();
+
+      if (resVillage) saveVillageToDatalist(resVillage);
+      if (mouje) saveVillageToDatalist(mouje);
+      cropsData.forEach(c => {
+        if (c.village) saveVillageToDatalist(c.village);
+      });
+
+      if (!currentAppId) {
+        currentAppId = 'PIK-' + Date.now().toString().slice(-6);
+      }
+
+      const formState = getFormState();
+
+      const formRecord = {
+        appId: currentAppId,
+        prefix: 'PIK',
+        formType: 'pikpera',
+        formTitle: 'ई-पीक पाहणी / फळपिक विमा पिकपेरा स्वयंघोषणापत्र',
+        applicantName: farmerName,
+        mobile: mobile,
+        aadhaar: aadhaar,
+        address: mouje ? `मौजे ${mouje}, ता. ${document.getElementById('selTaluka').value || ''}` : resVillage,
+        purpose: document.getElementById('inpSchemeTitle').value || 'फळपिक विमा योजना २०२६-२७',
+        timestamp: new Date().toISOString(),
+        status: 'saved',
+        formData: formState,
+        _cropsData: cropsData
+      };
+
+      // 1. Save local draft
+      localStorage.setItem(PIKPERA_STORAGE_KEY, JSON.stringify(formState));
+
+      // 2. Save in pikpera_saved_profiles
+      try {
+        let profiles = JSON.parse(localStorage.getItem(PIKPERA_PROFILES_KEY) || '[]');
+        const idx = profiles.findIndex(p => p.appId === currentAppId);
+        if (idx >= 0) profiles[idx] = formRecord;
+        else profiles.unshift(formRecord);
+        if (profiles.length > 50) profiles = profiles.slice(0, 50);
+        localStorage.setItem(PIKPERA_PROFILES_KEY, JSON.stringify(profiles));
+      } catch(e) {}
+
+      // 3. Save via DB (Supabase & emudra_form_history)
+      if (window.DB && typeof window.DB.saveFormHistory === 'function') {
+        try {
+          await window.DB.saveFormHistory(formRecord);
+        } catch(err) {
+          console.warn('Supabase DB saveFormHistory warning:', err);
+        }
+      }
+
+      // Update Auto-save Badge
+      const badge = document.getElementById('pikperaAutoSaveBadge');
+      if (badge) {
+        badge.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> सर्व्हर सिंक';
+        badge.style.borderColor = '#86efac';
+        badge.style.background = '#f0fdf4';
+      }
+
+      updateHistoryCountBadge();
+      refreshSavedProfilesDropdown();
+
+      if (showFeedback) {
+        showToast(`✅ ${farmerName} यांची माहिती सर्व्हरवर सेव्ह झाली! [${currentAppId}]`, 'success');
+      }
+
+      return true;
+    }
+
+    let pikperaAutoSaveTimer = null;
+    function triggerPikperaAutoSave() {
+      const badge = document.getElementById('pikperaAutoSaveBadge');
+      if (badge) {
+        badge.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin" style="color: #0284c7;"></i> सेव्ह होत आहे...';
+        badge.style.borderColor = '#7dd3fc';
+        badge.style.background = '#f0f9ff';
+      }
+      clearTimeout(pikperaAutoSaveTimer);
+      pikperaAutoSaveTimer = setTimeout(() => {
+        savePikperaToServer(false);
+      }, 700);
+    }
+
+    // Modal & History Logic
+    let pikperaCachedRecords = [];
+
+    function openPikperaHistoryModal() {
+      const modal = document.getElementById('pikperaHistoryModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        loadPikperaServerRecords(false);
+      }
+    }
+
+    function closePikperaHistoryModal() {
+      const modal = document.getElementById('pikperaHistoryModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function loadPikperaServerRecords(forceRefresh = false) {
+      const container = document.getElementById('pikperaHistoryListContainer');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div style="text-align: center; padding: 30px; color: #64748b;">
+          <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.8rem; color: #059669; margin-bottom: 8px;"></i>
+          <p style="font-weight: 600; font-size: 0.9rem;">क्लाउड सर्व्हरवरून सेव्ह नोंदी लोड होत आहेत...</p>
+        </div>
+      `;
+
+      let records = [];
+
+      // Try server DB first
+      if (window.DB && typeof window.DB.getFormHistory === 'function') {
+        try {
+          const allForms = await window.DB.getFormHistory();
+          if (allForms && Array.isArray(allForms)) {
+            records = allForms.filter(f => f.formType === 'pikpera' || (f.appId && f.appId.startsWith('PIK-')));
+          }
+        } catch(err) {
+          console.warn('Server fetch error:', err);
+        }
+      }
+
+      // Merge local records
+      try {
+        const rawLocal = localStorage.getItem('emudra_form_history');
+        if (rawLocal) {
+          const localForms = JSON.parse(rawLocal);
+          localForms.forEach(lf => {
+            if ((lf.formType === 'pikpera' || (lf.appId && lf.appId.startsWith('PIK-'))) && !records.some(r => r.appId === lf.appId)) {
+              records.push(lf);
+            }
+          });
+        }
+      } catch(e) {}
+
+      try {
+        const rawProfs = localStorage.getItem(PIKPERA_PROFILES_KEY);
+        if (rawProfs) {
+          const profs = JSON.parse(rawProfs);
+          profs.forEach(p => {
+            if (!records.some(r => r.appId === p.appId)) {
+              records.push(p);
+            }
+          });
+        }
+      } catch(e) {}
+
+      pikperaCachedRecords = records;
+      updateHistoryCountBadge(records.length);
+      renderPikperaHistoryTable(records);
+    }
+
+    function renderPikperaHistoryTable(list) {
+      const container = document.getElementById('pikperaHistoryListContainer');
+      if (!container) return;
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+            <i class="fa-solid fa-wheat-awn" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 12px;"></i>
+            <h4 style="font-weight: 700; color: #475569; margin-bottom: 4px;">अद्याप कोणतीही पिकपेरा नोंद सेव्ह नाही</h4>
+            <p style="font-size: 0.84rem;">माहिती भरून 'सर्व्हरवर सेव्ह करा' किंवा 'प्रिंट' केल्यास नोंदी येथे दिसतील.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let rowsHtml = '';
+      list.forEach((item, idx) => {
+        const appId = item.appId || 'PIK-' + (idx + 1);
+        const name = item.applicantName || item.fullName || (item.formData && item.formData.farmerName) || 'अनामिक शेतकरी';
+        const mobile = item.mobile || (item.formData && item.formData.mobile) || '-';
+        const mouje = (item.formData && (item.formData.mouje || item.formData.residenceVillage)) || item.address || '-';
+        const crops = (item.formData && item.formData.cropsData) || item._cropsData || [];
+        const cropsSummary = crops.map(c => c.crop + (c.gat ? ' (' + c.gat + ')' : '')).join(', ') || 'माहिती उपलब्ध';
+        const dateFormatted = item.dateFormatted || (item.timestamp ? item.timestamp.split('T')[0] : '-');
+
+        rowsHtml += `
+          <tr>
+            <td style="font-weight: 800; color: #0f172a;">${idx + 1}</td>
+            <td>
+              <span class="badge-app-id">${escapeHtml(appId)}</span>
+            </td>
+            <td>
+              <strong style="color: #064e3b; font-size: 0.92rem;">${escapeHtml(name)}</strong>
+              <div style="font-size: 0.74rem; color: #64748b;">मोबाईल: ${escapeHtml(mobile)}</div>
+            </td>
+            <td>
+              <strong>${escapeHtml(mouje)}</strong>
+            </td>
+            <td>
+              <div style="font-size: 0.78rem; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(cropsSummary)}">
+                🌾 ${escapeHtml(cropsSummary)}
+              </div>
+            </td>
+            <td style="font-size: 0.78rem; color: #475569;">
+              ${escapeHtml(dateFormatted)}
+              <br><span class="badge-cloud-sync"><i class="fa-solid fa-cloud"></i> सेव्ह</span>
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button type="button" class="btn-table-action" style="background: #0284c7; color: #fff; margin-right: 4px;" onclick="loadPikperaRecordIntoForm('${escapeHtml(appId)}')" title="हा फॉर्म पुन्हा उघडा व एडिट करा">
+                <i class="fa-solid fa-pen-to-square"></i> लोड करा
+              </button>
+              <button type="button" class="btn-table-action" style="background: #fee2e2; color: #dc2626;" onclick="deletePikperaRecord('${escapeHtml(appId)}')" title="ही नोंद काढून टाका">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      container.innerHTML = `
+        <table class="history-records-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;">#</th>
+              <th>नोंद क्रमांक</th>
+              <th>शेतकऱ्याचे नाव व संपर्क</th>
+              <th>मौजे (शेतीचे गाव)</th>
+              <th>७/१२ पिके व गट</th>
+              <th>दिनांक / स्थिती</th>
+              <th style="text-align: right;">कृती (Actions)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function filterPikperaHistory(q) {
+      if (!q) {
+        renderPikperaHistoryTable(pikperaCachedRecords);
+        return;
+      }
+      q = q.trim().toLowerCase();
+      const filtered = pikperaCachedRecords.filter(r => {
+        const name = (r.applicantName || r.fullName || (r.formData && r.formData.farmerName) || '').toLowerCase();
+        const appId = (r.appId || '').toLowerCase();
+        const mob = (r.mobile || '').toLowerCase();
+        const mouje = (r.address || (r.formData && (r.formData.mouje || r.formData.residenceVillage)) || '').toLowerCase();
+        const crops = (r.formData && r.formData.cropsData ? JSON.stringify(r.formData.cropsData) : '').toLowerCase();
+        return name.includes(q) || appId.includes(q) || mob.includes(q) || mouje.includes(q) || crops.includes(q);
+      });
+      renderPikperaHistoryTable(filtered);
+    }
+
+    function loadPikperaRecordIntoForm(appId) {
+      let found = pikperaCachedRecords.find(r => r.appId === appId);
+      if (!found) {
+        try {
+          const raw = localStorage.getItem('emudra_form_history');
+          if (raw) {
+            const all = JSON.parse(raw);
+            found = all.find(r => r.appId === appId);
+          }
+        } catch(e) {}
+      }
+      if (!found) {
+        try {
+          const rawProfs = localStorage.getItem(PIKPERA_PROFILES_KEY);
+          if (rawProfs) {
+            const profs = JSON.parse(rawProfs);
+            found = profs.find(p => p.appId === appId);
+          }
+        } catch(e) {}
+      }
+
+      if (!found) {
+        showToast('नोंद सापडली नाही.', 'error');
+        return;
+      }
+
+      currentAppId = found.appId;
+      if (found.formData) {
+        restoreFormState(found.formData);
+      }
+
+      const selProf = document.getElementById('selSavedProfile');
+      if (selProf) selProf.value = appId;
+
+      closePikperaHistoryModal();
+      showToast(`✅ ${document.getElementById('inpFarmerName').value || 'शेतकरी'} यांची माहिती लोड केली!`, 'success');
+    }
+
+    function deletePikperaRecord(appId) {
+      if (!confirm('ही नोंद सर्व्हर नोंदवहीतून काढून टाकायची आहे का?')) return;
+
+      try {
+        const raw = localStorage.getItem('emudra_form_history');
+        if (raw) {
+          let list = JSON.parse(raw);
+          list = list.filter(r => r.appId !== appId);
+          localStorage.setItem('emudra_form_history', JSON.stringify(list));
+        }
+      } catch(e) {}
+
+      try {
+        const rawProfs = localStorage.getItem(PIKPERA_PROFILES_KEY);
+        if (rawProfs) {
+          let profs = JSON.parse(rawProfs);
+          profs = profs.filter(p => p.appId !== appId);
+          localStorage.setItem(PIKPERA_PROFILES_KEY, JSON.stringify(profs));
+        }
+      } catch(e) {}
+
+      pikperaCachedRecords = pikperaCachedRecords.filter(r => r.appId !== appId);
+      updateHistoryCountBadge(pikperaCachedRecords.length);
+      renderPikperaHistoryTable(pikperaCachedRecords);
+      refreshSavedProfilesDropdown();
+      showToast('नोंद यशस्वीरीत्या काढून टाकली.', 'info');
+    }
+
+    function updateHistoryCountBadge(count) {
+      const badge = document.getElementById('historyCountBadge');
+      if (!badge) return;
+      if (count === undefined) {
+        try {
+          const raw = localStorage.getItem('emudra_form_history');
+          if (raw) {
+            const all = JSON.parse(raw);
+            count = all.filter(r => r.formType === 'pikpera' || (r.appId && r.appId.startsWith('PIK-'))).length;
+          } else {
+            count = 0;
+          }
+        } catch(e) {
+          count = 0;
+        }
+      }
+      badge.textContent = count > 0 ? `नोंदवही (${count})` : 'नोंदवही (सेव्ह नोंदी)';
+    }
+
+    function printCurrentPikperaForm() {
+      savePikperaToServer(false).then(() => {
+        window.print();
+      });
     }
 
     function saveToLocalStorage() {
       try {
         const state = getFormState();
-        localStorage.setItem('PIKPERA_2026_27_DRAFT', JSON.stringify(state));
-        alert('✔ माहिती ब्राउझरमध्ये सुरक्षित सेव्ह झाली आहे!');
+        localStorage.setItem(PIKPERA_STORAGE_KEY, JSON.stringify(state));
+        showToast('✔ माहिती ब्राउझरमध्ये सुरक्षित सेव्ह झाली आहे!', 'success');
       } catch (e) {
         console.error(e);
       }
@@ -2205,7 +2755,7 @@
 
     function loadFromLocalStorage() {
       try {
-        const raw = localStorage.getItem('PIKPERA_2026_27_DRAFT');
+        const raw = localStorage.getItem(PIKPERA_STORAGE_KEY);
         if (raw) {
           const state = JSON.parse(raw);
           restoreFormState(state);
@@ -2251,6 +2801,14 @@
       </div>
     </div>
   </div>
+
+  <!-- Datalists for Auto-suggest & Dropdowns -->
+  <datalist id="savedMoujeList"></datalist>
+  <datalist id="savedResidenceList"></datalist>
+  <datalist id="savedFarmerList"></datalist>
+
+  <!-- Live Toast Notification Container -->
+  <div id="toastPopup" class="toast-notice"><span id="toastIcon"></span><span id="toastMessage"></span></div>
 
 </body>
 </html>
