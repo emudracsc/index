@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FORM 1 – Aadhaar Enrolment & Update | आधार नोंदणी व अद्यतन अर्ज</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --secondary: #ff6b35;
+      --success: #0d9488;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --purple: #7c3aed;
+      --bg: #f0f4ff;
+      --card-bg: #fff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 24px rgba(26,115,232,0.10);
+      --radius: 999px;
+      --radius-card: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', 'Mukta', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== AURORA TOPBAR ===== */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1a1a4e 40%, #1e3a5f 70%, #0d4f3c 100%);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .topbar::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(56,189,248,0.15) 0%, transparent 70%);
+      animation: auroraMove 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .topbar::after {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 50%;
+      height: 180%;
+      background: radial-gradient(ellipse, rgba(251,191,36,0.1) 0%, transparent 70%);
+      animation: auroraMove2 10s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes auroraMove {
+      0% { transform: translateX(0) scale(1); }
+      100% { transform: translateX(60px) scale(1.2); }
+    }
+    @keyframes auroraMove2 {
+      0% { transform: translateX(0) scale(1); }
+      100% { transform: translateX(-40px) scale(1.1); }
+    }
+    .topbar-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #1a73e8, #38bdf8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(56,189,248,0.4);
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(56,189,248,0.4); }
+      50% { box-shadow: 0 0 30px rgba(56,189,248,0.7); }
+    }
+    .topbar-title h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .topbar-title p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+      font-family: 'Mukta', sans-serif;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+      animation: blink 1.5s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+    .btn:hover::after { background: rgba(255,255,255,0.12); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: linear-gradient(135deg, #1a73e8, #38bdf8); color: #fff; box-shadow: 0 4px 14px rgba(26,115,232,0.4); }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(26,115,232,0.55); transform: translateY(-1px); }
+    .btn-success { background: linear-gradient(135deg, #0d9488, #10b981); color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.4); }
+    .btn-success:hover { box-shadow: 0 6px 20px rgba(16,185,129,0.55); transform: translateY(-1px); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+    .btn-danger:hover { box-shadow: 0 6px 20px rgba(239,68,68,0.55); transform: translateY(-1px); }
+    .btn-outline { background: rgba(255,255,255,0.08); color: #fff; border: 1.5px solid rgba(255,255,255,0.25); backdrop-filter: blur(4px); }
+    .btn-outline:hover { background: rgba(255,255,255,0.18); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; box-shadow: 0 4px 14px rgba(245,158,11,0.4); }
+
+    /* ===== MAIN CONTAINER ===== */
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    /* ===== PROGRESS ===== */
+    .progress-wrap {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .progress-label { font-weight: 700; color: var(--primary); font-size: 13px; white-space: nowrap; }
+    .progress-bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1a73e8, #38bdf8, #0d9488);
+      border-radius: var(--radius);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.5s ease;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .progress-pct { font-weight: 800; color: var(--primary); font-size: 14px; min-width: 36px; text-align: right; }
+
+    /* ===== SECTION CARDS ===== */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s ease both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      background: linear-gradient(135deg, #f8faff, #eef4ff);
+      border-bottom: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-num {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--primary), #38bdf8);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+    }
+    .section-num.done { background: linear-gradient(135deg, #0d9488, #10b981); }
+    .section-title { flex: 1; }
+    .section-title h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .section-title p { font-size: 12px; color: var(--muted); font-family: 'Mukta', sans-serif; margin-top: 2px; }
+    .section-toggle { color: var(--muted); transition: transform 0.3s; }
+    .section-toggle.open { transform: rotate(180deg); }
+    .section-body { padding: 20px 22px; display: none; }
+    .section-body.open { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ===== FIELD STYLES ===== */
+    .field-group { margin-bottom: 18px; }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .field-label .marathi { font-family: 'Mukta', sans-serif; color: var(--muted); font-weight: 500; font-size: 12px; }
+    .field-label .required { color: var(--danger); margin-left: 3px; }
+
+    input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea {
+      width: 100%;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8faff;
+      transition: all 0.25s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+    }
+    input.error, select.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,0.12); }
+    input.valid, select.valid { border-color: var(--success); }
+    textarea { border-radius: 16px; resize: vertical; min-height: 70px; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 42px;
+    }
+
+    /* ===== RADIO / CHECKBOX ===== */
+    .radio-group, .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .radio-pill, .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+      background: #f8faff;
+      user-select: none;
+    }
+    .radio-pill input, .check-pill input { display: none; }
+    .radio-pill:has(input:checked), .check-pill:has(input:checked) {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #e8f0fe, #dbeafe);
+      color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.10);
+    }
+    .radio-pill:hover, .check-pill:hover {
+      border-color: var(--primary);
+      background: #eef4ff;
+    }
+    .radio-pill i, .check-pill i { font-size: 14px; }
+
+    /* ===== DOB GRID ===== */
+    .dob-grid {
+      display: grid;
+      grid-template-columns: 80px 80px 100px;
+      gap: 10px;
+    }
+
+    /* ===== ADDRESS GRID ===== */
+    .addr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .addr-grid .full { grid-column: 1 / -1; }
+
+    /* ===== DOC PILL ===== */
+    .doc-input-wrap {
+      display: flex;
+      gap: 10px;
+    }
+    .doc-input-wrap input { flex: 1; }
+    .doc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      background: #e8f0fe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    /* ===== AADHAAR NUMBER INPUT ===== */
+    .aadhaar-num-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .aadhaar-num-wrap input {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+    }
+
+    /* ===== SIGNATURE BOX ===== */
+    .sign-box {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: #f8faff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sign-box:hover { border-color: var(--primary); background: #eef4ff; }
+    .sign-box i { font-size: 28px; display: block; margin-bottom: 8px; color: var(--primary); }
+
+    /* ===== STICKY FOOTER ===== */
+    .footer-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-top: 2px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 50;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .footer-status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== PRINT PREVIEW MODAL & PDF PAGE 1 SHEET ===== */
+    #print-sheet-wrapper {
+      display: none;
+    }
+    #print-sheet-wrapper.preview-active {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      padding: 72px 16px 40px;
+    }
+    .preview-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2010;
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      color: #fff;
+      padding: 10px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    #print-sheet-wrapper.preview-active .preview-toolbar {
+      display: flex;
+    }
+    .preview-warning-strip {
+      display: none;
+      width: 100%;
+      max-width: 196mm;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Mukta', 'Outfit', sans-serif;
+    }
+    .preview-warning-strip.show { display: block; }
+
+    /* Exact Page 1 PDF Sheet */
+    .pdf-page-sheet {
+      width: 190mm;
+      background: #fff;
+      color: #000;
+      padding: 5mm 7mm 4mm;
+      box-shadow: 0 12px 45px rgba(0,0,0,0.5);
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 9pt;
+      line-height: 1.22;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .f1-header-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 1px;
+    }
+    .f1-logo-left {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+    .f1-logo-right {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .f1-title-main {
+      font-size: 10pt;
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+      padding-bottom: 2px;
+    }
+    .f1-subtitle {
+      font-size: 9.4pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .f1-instr-note {
+      font-size: 9.2pt;
+      font-style: italic;
+      text-align: center;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+    .f1-main-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 0.85px solid #000;
+      font-size: 8.8pt;
+      table-layout: fixed;
+    }
+    .f1-main-table > tbody > tr > td {
+      border: 0.75px solid #000;
+      vertical-align: top;
+      padding: 0;
+    }
+    .f1-num-col {
+      width: 17px;
+      text-align: center;
+      font-weight: 700;
+      padding-top: 2px !important;
+    }
+    .f1-cell-pad {
+      padding: 2px 4px;
+    }
+    .f1-sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .f1-sub-table td {
+      padding: 1.8px 4px;
+      vertical-align: top;
+    }
+    .f1-bt { border-top: 0.75px solid #000; }
+    .f1-bb { border-bottom: 0.75px solid #000; }
+    .f1-br { border-right: 0.75px solid #000; }
+    .f1-bl { border-left: 0.75px solid #000; }
+
+    .f1-b { font-weight: 700; }
+    .f1-i { font-style: italic; }
+    .f1-sm { font-size: 7.4pt; line-height: 1.15; }
+    .f1-val {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 8.8pt;
+      color: #000;
+      letter-spacing: 0.3px;
+      word-break: break-word;
+    }
+    .f1-val-normal {
+      font-family: "Times New Roman", Times, serif;
+      font-weight: 700;
+      font-size: 8.8pt;
+      color: #000;
+      word-break: break-all;
+    }
+    .f1-cb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 9.5px;
+      border: 0.8px solid #000;
+      vertical-align: -1px;
+      margin: 0 3px 0 2px;
+      font-family: Arial, "Segoe UI Symbol", sans-serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      line-height: 1;
+      background: #fff;
+    }
+    .f1-digit-group {
+      display: inline-flex;
+      vertical-align: -1.5px;
+      margin: 0 2px;
+    }
+    .f1-digit-gap {
+      margin-right: 6px;
+    }
+    .f1-dbox {
+      width: 9.8px;
+      height: 10.5px;
+      border: 0.8px solid #000;
+      border-right: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 7.8pt;
+      font-weight: 700;
+      line-height: 1;
+      background: #fff;
+    }
+    .f1-dbox:last-child {
+      border-right: 0.8px solid #000;
+    }
+    .f1-addr-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .f1-addr-table td {
+      border-top: 0.75px solid #000;
+      border-right: 0.75px solid #000;
+      padding: 1.8px 4px;
+      vertical-align: middle;
+    }
+    .f1-addr-table td:last-child {
+      border-right: none;
+    }
+    .f1-decl-box {
+      padding: 2.5px 5px 3px;
+      font-size: 8.5pt;
+      line-height: 1.18;
+    }
+    .f1-decl-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 9pt;
+      margin-bottom: 1px;
+    }
+    .f1-decl-list {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+    }
+    .f1-decl-sub {
+      padding-left: 14px;
+    }
+    .f1-footnote {
+      font-size: 8.2pt;
+      line-height: 1.18;
+      margin-top: 2.5px;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 5mm 7mm;
+    }
+
+    /* ===== PRINT STYLES ===== */
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+      .topbar, .main-container, .footer-bar, #toast, .preview-toolbar, .preview-warning-strip {
+        display: none !important;
+      }
+      #print-sheet-wrapper,
+      #print-sheet-wrapper.preview-active {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        backdrop-filter: none !important;
+      }
+      .pdf-page-sheet {
+        width: 100% !important;
+        max-width: 196mm !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.35s;
+      z-index: 999;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: fadeSlideUp 0.4s ease both;
+    }
+    .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+    .kpi-icon { font-size: 22px; margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .kpi-label { font-size: 11px; color: var(--muted); font-family: 'Mukta', sans-serif; }
+
+    /* ===== COLLAPSE HELPER ===== */
+    .collapse-all-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    .collapse-all-btn:hover { background: var(--border); color: var(--text); }
+
+    /* ===== FIELD VALIDATION HINT ===== */
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; padding-left: 14px; font-family: 'Mukta', sans-serif; }
+    .field-error { font-size: 11px; color: var(--danger); margin-top: 4px; padding-left: 14px; display: none; }
+
+    @media (max-width: 600px) {
+      .addr-grid { grid-template-columns: 1fr; }
+      .dob-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .topbar-title h1 { font-size: 16px; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <div class="topbar-logo">🪪</div>
+      <div class="topbar-title">
+        <h1>FORM 1 &nbsp;|&nbsp; Aadhaar Enrolment & Update</h1>
+        <p><span class="live-dot"></span> आधार नोंदणी व अद्यतन अर्ज &nbsp;•&nbsp; UIDAI – भारतीय विशिष्ट ओळख प्राधिकरण</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline" onclick="loadSaved()"><i class="fa fa-rotate-left"></i> Load</button>
+      <button class="btn btn-warning" onclick="saveDraft()"><i class="fa fa-floppy-disk"></i> Save</button>
+      <button class="btn btn-success" onclick="openPdfPreview(false)"><i class="fa fa-eye"></i> Preview</button>
+      <button class="btn btn-primary" onclick="validateAndPrint()"><i class="fa fa-print"></i> Print</button>
+      <button class="btn btn-danger" onclick="clearAll()"><i class="fa fa-trash"></i> Clear</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<div class="main-container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-val" id="kpi-filled">0</div>
+      <div class="kpi-label">Fields Filled<br>भरलेले फील्ड</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⭕</div>
+      <div class="kpi-val" id="kpi-required">12</div>
+      <div class="kpi-label">Required<br>आवश्यक</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-val" id="kpi-pct">0%</div>
+      <div class="kpi-label">Complete<br>पूर्ण</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💾</div>
+      <div class="kpi-val" id="kpi-saved">--</div>
+      <div class="kpi-label">Last Saved<br>शेवटची जतन</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <span class="progress-label"><i class="fa fa-chart-line"></i> Progress</span>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-pct" id="progressPct">0%</span>
+    <button class="collapse-all-btn" onclick="collapseAll()"><i class="fa fa-compress"></i> Collapse</button>
+    <button class="collapse-all-btn" onclick="expandAll()"><i class="fa fa-expand"></i> Expand</button>
+  </div>
+
+  <!-- ============ SECTION 1: PURPOSE ============ -->
+  <div class="section-card" style="animation-delay:0.05s">
+    <div class="section-header" onclick="toggleSection('s1')">
+      <div class="section-num" id="num-s1">1</div>
+      <div class="section-title">
+        <h2>Purpose &nbsp;/&nbsp; उद्देश</h2>
+        <p>Enrolment नवीन नोंदणी किंवा Update अद्यतन?</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle open" id="tog-s1"></i>
+    </div>
+    <div class="section-body open" id="body-s1">
+      <div class="field-group">
+        <label class="field-label">Purpose निवडा <span class="required">*</span> <span class="marathi">– केवळ एक निवडा</span></label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="purpose" value="Enrolment" onchange="updateProgress()" />
+            <i class="fa fa-fingerprint"></i> Enrolment &nbsp;<span style="font-family:Mukta;font-weight:400;font-size:12px">(नवीन नोंदणी)</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="purpose" value="Update" onchange="updateProgress()" />
+            <i class="fa fa-pen-to-square"></i> Update &nbsp;<span style="font-family:Mukta;font-weight:400;font-size:12px">(माहिती बदलणे)</span>
+          </label>
+        </div>
+        <div class="field-hint">ℹ️ एकच पर्याय निवडणे अनिवार्य आहे.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION 2: RESIDENT STATUS ============ -->
+  <div class="section-card" style="animation-delay:0.1s">
+    <div class="section-header" onclick="toggleSection('s2')">
+      <div class="section-num" id="num-s2">2</div>
+      <div class="section-title">
+        <h2>Resident Status &nbsp;/&nbsp; निवासी स्थिती</h2>
+        <p>भारतीय रहिवासी किंवा NRI?</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s2"></i>
+    </div>
+    <div class="section-body" id="body-s2">
+      <div class="field-group">
+        <label class="field-label">Resident Status <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="resident" value="Resident Indian" onchange="updateProgress()" />
+            <i class="fa fa-house"></i> Resident Indian &nbsp;<span style="font-family:Mukta;font-weight:400;font-size:12px">(भारतीय रहिवासी)</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="resident" value="Non-Resident Indian (NRI)" onchange="updateProgress()" />
+            <i class="fa fa-plane"></i> Non-Resident Indian (NRI)
+          </label>
+        </div>
+        <div class="field-hint">ℹ️ NRI साठी Email अनिवार्य आहे; भारतीय Proof of Address आवश्यक.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION 3: DEMOGRAPHIC INFO ============ -->
+  <div class="section-card" style="animation-delay:0.15s">
+    <div class="section-header" onclick="toggleSection('s3')">
+      <div class="section-num" id="num-s3">3</div>
+      <div class="section-title">
+        <h2>Demographic Information &nbsp;/&nbsp; वैयक्तिक माहिती</h2>
+        <p>Update असल्यास फक्त बदलणारी माहिती भरा</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s3"></i>
+    </div>
+    <div class="section-body" id="body-s3">
+
+      <!-- (a) Name -->
+      <div class="field-group">
+        <label class="field-label">(a) Name / नाव <span class="required">*</span> <span class="marathi">– Title (Mr/Mrs/Dr) वगळा</span></label>
+        <input type="text" id="f-name" placeholder="Full Name in BLOCK LETTERS" oninput="updateProgress()" onkeyup="this.value=this.value.toUpperCase()" />
+        <div class="field-hint">ℹ️ POI document मध्ये दिल्याप्रमाणे – Mr/Mrs/Shri/Smt/Dr वगळणे आवश्यक आहे.</div>
+      </div>
+
+      <!-- (b) Gender -->
+      <div class="field-group">
+        <label class="field-label">(b) Gender / लिंग <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="gender" value="Female" onchange="updateProgress()" />
+            <i class="fa fa-venus"></i> Female (महिला)
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="gender" value="Male" onchange="updateProgress()" />
+            <i class="fa fa-mars"></i> Male (पुरुष)
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="gender" value="Third gender / Transgender" onchange="updateProgress()" />
+            <i class="fa fa-transgender"></i> Third Gender / Transgender
+          </label>
+        </div>
+      </div>
+
+      <!-- (c) Date of Birth -->
+      <div class="field-group">
+        <label class="field-label">(c) Date of Birth / जन्मतारीख <span class="required">*</span></label>
+        <div class="dob-grid">
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">DD / दिवस</label>
+            <input type="number" id="dob-dd" placeholder="DD" min="1" max="31" oninput="updateProgress();autoTab(this,'dob-mm',2)" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">MM / महिना</label>
+            <input type="number" id="dob-mm" placeholder="MM" min="1" max="12" oninput="updateProgress();autoTab(this,'dob-yyyy',2)" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">YYYY / वर्ष</label>
+            <input type="number" id="dob-yyyy" placeholder="YYYY" min="1900" max="2026" oninput="updateProgress()" />
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="field-label" style="margin-bottom:6px">DOB Type <span class="required">*</span> <span class="marathi">– एक निवडा</span></label>
+          <div class="radio-group">
+            <label class="radio-pill">
+              <input type="radio" name="dob-type" value="Verified" onchange="updateProgress()" />
+              <i class="fa fa-circle-check"></i> Verified (PDB available)
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="dob-type" value="Declared" onchange="updateProgress()" />
+              <i class="fa fa-comment"></i> Declared
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="dob-type" value="Approximate" onchange="updateProgress()" />
+              <i class="fa fa-tilde"></i> Approximate
+            </label>
+          </div>
+          <div class="field-hint">ℹ️ Declared/Approximate असल्यास Aadhaar card वर फक्त जन्मवर्ष छापले जाईल.</div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="field-label">Age (if DOB not known) / वय <span class="marathi">– DOB नसल्यास</span></label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="number" id="f-age" placeholder="Age in years" style="max-width:200px" min="0" max="120" oninput="updateProgress()" />
+            <span style="color:var(--muted);font-size:13px">वर्षे / years</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- (d) Email -->
+      <div class="field-group">
+        <label class="field-label">(d) Email <span class="marathi">– NRI साठी अनिवार्य</span></label>
+        <input type="email" id="f-email" placeholder="email@example.com" oninput="updateProgress()" />
+      </div>
+
+      <!-- (e) Mobile -->
+      <div class="field-group">
+        <label class="field-label">(e) Mobile Number / मोबाईल नंबर <span class="marathi">– पर्यायी</span></label>
+        <input type="tel" id="f-mobile" placeholder="10 digit mobile number" maxlength="10" oninput="updateProgress();enforceDigits(this)" />
+        <div class="field-hint">ℹ️ Non-Indian mobile वर SMS येणार नाही.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 4: BASIS OF ENROLMENT ============ -->
+  <div class="section-card" style="animation-delay:0.2s">
+    <div class="section-header" onclick="toggleSection('s4')">
+      <div class="section-num" id="num-s4">4</div>
+      <div class="section-title">
+        <h2>Basis of Enrolment/Update &nbsp;/&nbsp; नोंदणीचा आधार</h2>
+        <p>Document किंवा Head of Family?</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s4"></i>
+    </div>
+    <div class="section-body" id="body-s4">
+      <div class="field-group">
+        <label class="field-label">Basis <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="basis" value="Document verification" onchange="updateProgress();toggleBasisSections()" />
+            <i class="fa fa-file-shield"></i> Document Verification &nbsp;<span style="font-family:Mukta;font-weight:400;font-size:12px">(दस्तावेज पडताळणी)</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="basis" value="Confirmation by Head of Family (HoF)" onchange="updateProgress();toggleBasisSections()" />
+            <i class="fa fa-people-roof"></i> Head of Family (HoF) &nbsp;<span style="font-family:Mukta;font-weight:400;font-size:12px">(कुटुंब प्रमुख)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION 5: DOCUMENT-BASED ============ -->
+  <div class="section-card" style="animation-delay:0.25s" id="section5-wrap">
+    <div class="section-header" onclick="toggleSection('s5')">
+      <div class="section-num" id="num-s5">5</div>
+      <div class="section-title">
+        <h2>Document-Based Information &nbsp;/&nbsp; दस्तावेज माहिती</h2>
+        <p>Section 4 मध्ये "Document verification" निवडल्यास भरा</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s5"></i>
+    </div>
+    <div class="section-body" id="body-s5">
+
+      <!-- (a) Address -->
+      <h3 style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:14px"><i class="fa fa-location-dot"></i> (a) Address / पत्ता</h3>
+      <div class="addr-grid">
+        <div class="field-group">
+          <label class="field-label">House No. / Building / Flat No. <span class="required">*</span> <span class="marathi">– घर क्र./इमारत</span></label>
+          <input type="text" id="f-house" placeholder="House / Flat / Building No." oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Street / रस्ता</label>
+          <input type="text" id="f-street" placeholder="Street name" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Landmark / खूण</label>
+          <input type="text" id="f-landmark" placeholder="Near landmark" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ward No. / वार्ड क्र.</label>
+          <input type="text" id="f-ward" placeholder="Ward no." oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Area / Locality / Sector <span class="required">*</span> <span class="marathi">– परिसर/क्षेत्र</span></label>
+          <input type="text" id="f-area" placeholder="Area / Locality / Sector" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Village / Town / City <span class="required">*</span> <span class="marathi">– गाव/शहर</span></label>
+          <input type="text" id="f-city" placeholder="Village / Town / City" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Post Office <span class="required">*</span> <span class="marathi">– पोस्ट ऑफिस (अनिवार्य)</span></label>
+          <input type="text" id="f-po" placeholder="Post Office name" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">PIN Code <span class="required">*</span> <span class="marathi">– पिन कोड (अनिवार्य)</span></label>
+          <input type="text" id="f-pin" placeholder="6-digit PIN code" maxlength="6" oninput="updateProgress();enforceDigits(this);autoPinLookup(this.value)" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Sub-district / तालुका <span class="marathi">– PIN वरून auto-fill</span></label>
+          <input type="text" id="f-subdistrict" placeholder="Auto-filled from PIN" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">District / जिल्हा <span class="marathi">– PIN वरून auto-fill</span></label>
+          <input type="text" id="f-district" placeholder="Auto-filled from PIN" oninput="updateProgress()" />
+        </div>
+        <div class="field-group full">
+          <label class="field-label">State / राज्य <span class="marathi">– PIN वरून auto-fill</span></label>
+          <select id="f-state" onchange="updateProgress()">
+            <option value="">-- State निवडा / Select State --</option>
+            <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+            <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+            <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+            <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+            <option>Madhya Pradesh</option><option selected>Maharashtra</option><option>Manipur</option>
+            <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+            <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+            <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+            <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+            <option>West Bengal</option>
+            <option>A&N Islands</option><option>Chandigarh</option><option>Dadra & NH</option>
+            <option>Daman & Diu</option><option>Delhi</option><option>Jammu & Kashmir</option>
+            <option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- (b) Documents -->
+      <h3 style="font-size:14px;font-weight:700;color:var(--primary);margin:20px 0 14px"><i class="fa fa-file-lines"></i> (b) Type of Documents Presented / दस्तावेज प्रकार</h3>
+
+      <div class="field-group">
+        <label class="field-label">(i) Proof of Identity (POI) / ओळखपत्र <span class="required">*</span></label>
+        <div class="doc-input-wrap">
+          <select id="f-poi" oninput="updateProgress()">
+            <option value="">-- POI निवडा --</option>
+            <option>Passport</option>
+            <option>PAN Card</option>
+            <option>Voter ID Card</option>
+            <option>Driving Licence</option>
+            <option>Ration Card (with photo)</option>
+            <option>Service Photo ID (Govt)</option>
+            <option>MNREGA Job Card</option>
+            <option>Bank / Post Office Passbook</option>
+            <option>Arms Licence</option>
+            <option>Pensioner Photo Card</option>
+            <option>Freedom Fighter Photo Card</option>
+            <option>Kissan Photo Passbook</option>
+            <option>CGHS / ECHS Photo Card</option>
+            <option>Certificate from MP/MLA/MLC/Gazetted Officer</option>
+            <option>School Certificate / Marksheet</option>
+            <option>ST/SC/OBC Certificate</option>
+            <option>Marriage Certificate (Govt)</option>
+          </select>
+          <span class="doc-badge"><i class="fa fa-shield-halved"></i> POI</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">(ii) Proof of Address (POA) / पत्त्याचा पुरावा <span class="required">*</span></label>
+        <div class="doc-input-wrap">
+          <select id="f-poa" oninput="updateProgress()">
+            <option value="">-- POA निवडा --</option>
+            <option>Passport</option>
+            <option>Bank / Post Office Statement</option>
+            <option>Post Office Account Passbook</option>
+            <option>Ration Card</option>
+            <option>Voter ID</option>
+            <option>Driving Licence</option>
+            <option>Govt Photo ID with address</option>
+            <option>Electricity Bill (last 3 months)</option>
+            <option>Water Bill (last 3 months)</option>
+            <option>Telephone Bill – landline (last 3 months)</option>
+            <option>Property Tax receipt</option>
+            <option>Credit Card statement (last 3 months)</option>
+            <option>Insurance Policy</option>
+            <option>Vehicle Registration Certificate</option>
+            <option>Registered sale / lease / rent agreement</option>
+            <option>NREGS Job Card</option>
+            <option>Arms Licence</option>
+            <option>Pensioner Card</option>
+            <option>Freedom Fighter Card</option>
+            <option>Kissan Passbook</option>
+            <option>CGHS / ECHS Card</option>
+            <option>Certificate from MP/MLA/MLC/Gazetted Officer</option>
+          </select>
+          <span class="doc-badge"><i class="fa fa-map-location-dot"></i> POA</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">(iii) Proof of Date of Birth (PDB) / जन्मतारखेचा पुरावा <span class="marathi">– पर्यायी</span></label>
+        <div class="doc-input-wrap">
+          <select id="f-pdb" oninput="updateProgress()">
+            <option value="">-- PDB निवडा (Optional) --</option>
+            <option>Birth Certificate</option>
+            <option>SSLC Book / Certificate / Marksheet</option>
+            <option>Passport</option>
+            <option>Transfer / School Leaving Certificate</option>
+            <option>Service Record / Service History from Employer</option>
+            <option>LIC Policy</option>
+            <option>Pension Payment Order</option>
+            <option>Marriage Certificate (Govt)</option>
+            <option>Domicile Certificate (Govt)</option>
+            <option>Affidavit (DOB)</option>
+          </select>
+          <span class="doc-badge"><i class="fa fa-calendar"></i> PDB</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 6: HOF-BASED ============ -->
+  <div class="section-card" style="animation-delay:0.3s" id="section6-wrap">
+    <div class="section-header" onclick="toggleSection('s6')">
+      <div class="section-num" id="num-s6">6</div>
+      <div class="section-title">
+        <h2>HoF-Based Information &nbsp;/&nbsp; कुटुंब प्रमुख माहिती</h2>
+        <p>Section 4 मध्ये "Head of Family" निवडल्यास भरा</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s6"></i>
+    </div>
+    <div class="section-body" id="body-s6">
+
+      <div class="addr-grid">
+        <div class="field-group">
+          <label class="field-label">(a)(i) HoF Name / कुटुंब प्रमुखाचे नाव</label>
+          <input type="text" id="f-hof-name" placeholder="Head of Family Name" oninput="updateProgress()" onkeyup="this.value=this.value.toUpperCase()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">HoF Aadhaar No. / कुटुंब प्रमुखाचा आधार</label>
+          <div class="aadhaar-num-wrap">
+            <input type="text" id="f-hof-aadhar1" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this);autoTab(this,'f-hof-aadhar2',4)" />
+            <input type="text" id="f-hof-aadhar2" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this);autoTab(this,'f-hof-aadhar3',4)" />
+            <input type="text" id="f-hof-aadhar3" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">(a)(ii) Relationship with Applicant / अर्जदाराशी संबंध <span class="marathi">– एक निवडा</span></label>
+        <div class="radio-group">
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Mother" onchange="updateProgress()" /><i class="fa fa-female"></i> Mother (आई)</label>
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Father" onchange="updateProgress()" /><i class="fa fa-male"></i> Father (वडील)</label>
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Legal guardian" onchange="updateProgress()" /><i class="fa fa-gavel"></i> Legal Guardian</label>
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Spouse" onchange="updateProgress()" /><i class="fa fa-heart"></i> Spouse (पती/पत्नी)</label>
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Child/Ward" onchange="updateProgress()" /><i class="fa fa-child"></i> Child/Ward</label>
+          <label class="radio-pill"><input type="radio" name="hof-rel" value="Sibling" onchange="updateProgress()" /><i class="fa fa-people-group"></i> Sibling (भाऊ/बहीण)</label>
+        </div>
+        <div class="field-hint">ℹ️ Enrolment साठी HoF हे 18+ वयाचे आई/वडील/पालक असणे आवश्यक.</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">(b) Proof of Relationship (POR) / नात्याचा पुरावा</label>
+        <div class="doc-input-wrap">
+          <select id="f-por" oninput="updateProgress()">
+            <option value="">-- POR दस्तावेज निवडा --</option>
+            <option>PDS Card (Ration Card)</option>
+            <option>MNREGA Job Card</option>
+            <option>Passport</option>
+            <option>Army Canteen Card</option>
+            <option>Birth Certificate (Govt)</option>
+            <option>Marriage Certificate (Govt)</option>
+            <option>Service Record (Govt)</option>
+            <option>Pension Card</option>
+          </select>
+          <span class="doc-badge"><i class="fa fa-link"></i> POR</span>
+        </div>
+      </div>
+
+      <div class="sign-box" onclick="showToast('स्वाक्षरी प्रत्यक्ष केंद्रावर घेतली जाईल')">
+        <i class="fa fa-signature"></i>
+        HoF Signature (कुटुंब प्रमुखाची स्वाक्षरी)<br>
+        <small style="color:var(--muted)">केंद्रावर प्रत्यक्ष स्वाक्षरी घेतली जाईल</small>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 7: UPDATE INFORMATION ============ -->
+  <div class="section-card" style="animation-delay:0.35s">
+    <div class="section-header" onclick="toggleSection('s7')">
+      <div class="section-num" id="num-s7">7</div>
+      <div class="section-title">
+        <h2>Update Information &nbsp;/&nbsp; अद्यतन माहिती</h2>
+        <p>फक्त Update निवडल्यास भरा / Only for Update purpose</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s7"></i>
+    </div>
+    <div class="section-body" id="body-s7">
+
+      <div class="field-group">
+        <label class="field-label">(a) Aadhaar Number / आधार नंबर <span class="marathi">– Update साठी अनिवार्य</span></label>
+        <div class="aadhaar-num-wrap">
+          <input type="text" id="f-aadhar1" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this);autoTab(this,'f-aadhar2',4)" />
+          <input type="text" id="f-aadhar2" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this);autoTab(this,'f-aadhar3',4)" />
+          <input type="text" id="f-aadhar3" placeholder="XXXX" maxlength="4" oninput="enforceDigits(this)" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">(b) Information to be Updated / काय बदलायचे आहे?</label>
+        <div class="checkbox-group">
+          <label class="check-pill"><input type="checkbox" id="upd-bio" name="update-info" value="Biometric" onchange="updateProgress()" /><i class="fa fa-fingerprint"></i> Biometric (फोटो, Fingerprint, Iris)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-name" name="update-info" value="Name" onchange="updateProgress()" /><i class="fa fa-font"></i> Name (नाव)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-dob" name="update-info" value="Date of Birth" onchange="updateProgress()" /><i class="fa fa-calendar"></i> Date of Birth (जन्मतारीख)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-gender" name="update-info" value="Gender" onchange="updateProgress()" /><i class="fa fa-venus-mars"></i> Gender (लिंग)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-addr" name="update-info" value="Address" onchange="updateProgress()" /><i class="fa fa-location-dot"></i> Address (पत्ता)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-mob" name="update-info" value="Mobile" onchange="updateProgress()" /><i class="fa fa-mobile"></i> Mobile Number (मोबाईल)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-email" name="update-info" value="Email" onchange="updateProgress()" /><i class="fa fa-envelope"></i> Email (ईमेल)</label>
+          <label class="check-pill"><input type="checkbox" id="upd-docs" name="update-info" value="Update of POI and POA documents" onchange="updateProgress()" /><i class="fa fa-file-circle-check"></i> Update of POI & POA documents</label>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 8: DECLARATION ============ -->
+  <div class="section-card" style="animation-delay:0.4s">
+    <div class="section-header" onclick="toggleSection('s8')">
+      <div class="section-num" id="num-s8">8</div>
+      <div class="section-title">
+        <h2>Declaration &nbsp;/&nbsp; घोषणापत्र</h2>
+        <p>अर्जदाराची स्वाक्षरी व संमती</p>
+      </div>
+      <i class="fa fa-chevron-down section-toggle" id="tog-s8"></i>
+    </div>
+    <div class="section-body" id="body-s8">
+      <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;padding:16px 20px;margin-bottom:18px;font-size:13px;line-height:1.7;font-family:'Mukta',sans-serif;color:#166534">
+        <strong>Declaration:</strong> I hereby declare that the information furnished by me in this form is true, correct and complete to the best of my knowledge and belief. I understand and accept that the Aadhaar shall not be used as proof of citizenship or domicile.<br><br>
+        <strong>घोषणा:</strong> मी यात दिलेली माहिती माझ्या माहिती आणि विश्वासाप्रमाणे खरी, बरोबर आणि पूर्ण आहे. आधार हे नागरिकत्व किंवा अधिवास पुरावा म्हणून वापरता येणार नाही याची मला जाणीव आहे.
+      </div>
+      <div class="addr-grid">
+        <div class="field-group">
+          <label class="field-label">Place / ठिकाण</label>
+          <input type="text" id="f-place" placeholder="Place / ठिकाण" oninput="updateProgress()" onkeyup="this.value=this.value.toUpperCase()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Name of Verifier / तपासणी अधिकाऱ्याचे नाव <span class="marathi">– पर्यायी</span></label>
+          <input type="text" id="f-verifier-name" placeholder="Verifier Name (Optional)" oninput="updateProgress()" onkeyup="this.value=this.value.toUpperCase()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date / दिनांक</label>
+          <input type="text" id="f-date" placeholder="DD/MM/YYYY" value="" oninput="updateProgress()" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Time / वेळ <span class="marathi">– पर्यायी</span></label>
+          <input type="text" id="f-time" placeholder="HH:MM AM/PM" value="" oninput="updateProgress()" />
+        </div>
+      </div>
+      <div class="sign-box" onclick="showToast('स्वाक्षरी / अंगठा निशाणी प्रत्यक्ष केंद्रावर घेतली जाईल')">
+        <i class="fa fa-pen-fancy"></i>
+        Signature / Thumb Impression of Applicant<br>
+        <small style="color:var(--muted)">अर्जदाराची स्वाक्षरी / अंगठा निशाणी – केंद्रावर घेतली जाईल</small>
+      </div>
+      <div class="field-group" style="margin-top:16px">
+        <label class="check-pill" style="width:100%;justify-content:flex-start;gap:10px;padding:12px 18px">
+          <input type="checkbox" id="f-consent" onchange="updateProgress()" />
+          <span>मी वरील घोषणा वाचली आहे आणि मान्य करतो/करते &nbsp;|&nbsp; I have read and agree to the declaration above. <span class="required">*</span></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-container -->
+
+<!-- ===== STICKY FOOTER ===== -->
+<div class="footer-bar">
+  <div class="footer-status">
+    <span class="live-dot"></span>
+    <span id="footer-msg">फील्ड भरण्यास सुरुवात करा</span>
+  </div>
+  <div class="footer-actions">
+    <button class="btn btn-outline" onclick="saveDraft()" style="color:var(--text);border-color:var(--border)"><i class="fa fa-floppy-disk"></i> Draft Save</button>
+    <button class="btn btn-success" onclick="openPdfPreview(false)"><i class="fa fa-eye"></i> PDF Preview</button>
+    <button class="btn btn-primary" onclick="validateAndPrint()"><i class="fa fa-print"></i> Print Form</button>
+  </div>
+</div>
+
+<!-- ===== PDF PAGE 1 EXACT PRINT SHEET & PREVIEW OVERLAY ===== -->
+<div id="print-sheet-wrapper">
+  <div class="preview-toolbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">📄</span>
+      <div>
+        <div style="font-weight:800;font-size:15px">FORM 1 — PDF Page 1 Print Preview</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.7);font-family:Mukta,sans-serif">अचूक १ पान PDF फॉरमॅटमध्ये प्रिंट प्रीव्ह्यू</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-primary" onclick="doDirectPrint()"><i class="fa fa-print"></i> Print Page 1</button>
+      <button class="btn btn-danger" onclick="closePdfPreview()"><i class="fa fa-xmark"></i> Close</button>
+    </div>
+  </div>
+
+  <div id="preview-warning" class="preview-warning-strip"></div>
+
+  <div class="pdf-page-sheet" id="pdf-print-sheet">
+    <!-- Top Banner -->
+    <div class="f1-header-top">
+      <img class="f1-logo-left" alt="UIDAI Government of India" src="data:image/jpeg;base64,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J4fmvLp9+JEdg7BTkkgcZ5rvmOFJAyQOlc3H4tjlAMVosgM4t123MZ3Mccjnkc9frQBxqXPiU70mtrgK3ynME2MZ/lj9Kc4up7fy5rSX7wZflmBU9jnHGN5/75NdsniZZZooYbZJpJW2qsdwrZ9Tx296qHxO801vLHC0QeJ5BG88QV1VsHOeQfTBoA5dcouwC5Ttt2uQeB32/WiBrm1d57cSLJgjgSE464HycV1//CVDyY5RYMd4jO0SqSvmY257DqO9amoai9kC3kK0apvdmmVNvOO/86APL7qTVvtAdYbudgmN4EmCN+cfd65w3uBW94c8OXWt2s8viFbyNN4WKNpGUug9c8gflmt+DxSLiTy4bEuxm8hcTKdzYBOPYAjJqvL4nIRb7YY02ufs7zx/OFYgkDr1Bwc4oA6SztbextY7W1iWKCMbURegFTVDZXH2uygufLMfmoH2k5IyM1NQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFZzaLYsqqIgqLKJkVQAEYHcccdCeorRooAqf2baGzFnJEsluvCRuMhR2A9qrweHtJggjiFlEwjjaJGdQzKhOcZ9K06KAMt/D+myW1tC8JP2cII3z8w2Y259elW77T7XUIvLuoyy9PlYqcHqMgg4PpVmigCl/ZVkRch4hItzJ5sivyN20Lx6cKKht9CsLW2+z26NHGY2iIU9UYk7foCxx6Vp0UAR28KW1tFBHnZEgRc9cAYqSiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9k=" />
+      <div class="f1-title-main">FORM 1: Aadhaar Enrolment and Update</div>
+      <img class="f1-logo-right" alt="Aadhaar" src="data:image/jpeg;base64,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" />
+    </div>
+    <div class="f1-subtitle">For (a) Resident Indian, or (b) Non-Resident Indian having Proof of Address in India (aged 18 years and above)</div>
+    <div class="f1-instr-note">Please follow the instructions given below this form and use only upper case (block or capital) letters.</div>
+
+    <table class="f1-main-table">
+      <colgroup>
+        <col style="width:17px" />
+        <col />
+      </colgroup>
+      <tbody>
+        <!-- ROW 1: Purpose -->
+        <tr>
+          <td class="f1-num-col">1</td>
+          <td class="f1-cell-pad">
+            <span class="f1-b">Purpose:</span>
+            <span style="display:inline-block;width:24px"></span>
+            <span class="f1-cb" id="p-cb-enrol"></span> Enrolment
+            <span style="display:inline-block;width:18px"></span> OR
+            <span style="display:inline-block;width:16px"></span>
+            <span class="f1-cb" id="p-cb-update"></span> Update
+          </td>
+        </tr>
+
+        <!-- ROW 2: Resident status -->
+        <tr>
+          <td class="f1-num-col">2</td>
+          <td class="f1-cell-pad">
+            <span class="f1-b">Resident status:</span>
+            <span style="display:inline-block;width:8px"></span>
+            <span class="f1-cb" id="p-cb-res"></span> Resident Indian &nbsp;&nbsp; OR &nbsp;&nbsp;
+            <span class="f1-cb" id="p-cb-nri"></span> Non-Resident Indian (NRI)
+            <span class="f1-i f1-sm">{See paragraph 1(c) of the declaration below this form}</span>
+          </td>
+        </tr>
+
+        <!-- ROW 3: Demographic information -->
+        <tr>
+          <td class="f1-num-col">3</td>
+          <td>
+            <table class="f1-sub-table">
+              <tbody>
+                <tr>
+                  <td colspan="2" class="f1-bb">
+                    <span class="f1-b">Demographic information</span> <span class="f1-i">(For update, please fill only the information to be updated):</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="f1-bb">
+                    <div><span class="f1-b">(a) Name:</span> <span class="f1-val" id="p-name"></span></div>
+                    <div class="f1-i f1-sm">(Please fill as given in the document presented in support of the POI, while omitting any titles, honorifics and aliases)</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="width:25.5%" class="f1-br f1-bb">
+                    <div><span class="f1-b">(b) Gender:</span> <span class="f1-cb" id="p-cb-female"></span> Female</div>
+                    <div style="margin-top:2px"><span class="f1-cb" id="p-cb-male"></span> Male</div>
+                    <div style="margin-top:2px"><span class="f1-cb" id="p-cb-other"></span> Third gender / Transgender</div>
+                  </td>
+                  <td style="width:74.5%" class="f1-bb">
+                    <div style="white-space:nowrap;font-size:8.4pt">
+                      <span class="f1-b">(c) Date of Birth:</span>
+                      <span class="f1-digit-group" id="p-dob-boxes"></span>
+                      <span>(DDMMYYYY) OR Age:</span>
+                      <span class="f1-digit-group" id="p-age-boxes"></span>
+                      <span>years</span>
+                    </div>
+                    <div style="margin-top:2.5px">
+                      <span class="f1-cb" id="p-cb-dob-ver"></span> Verified &nbsp;OR &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-dob-dec"></span> Declared &nbsp;OR &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-dob-app"></span> Approximate <span class="f1-i">(only for age)</span>
+                    </div>
+                    <div class="f1-i f1-sm" style="margin-top:2px">
+                      (For declared or approximate, only year of declared/approximate birth will be printed on Aadhaar card)
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding:2px 4px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                      <div style="flex:1;min-width:0"><span class="f1-b">(d) Email:</span> <span class="f1-val-normal" id="p-email"></span></div>
+                      <div style="white-space:nowrap">
+                        <span class="f1-b">(e) Mobile number:</span>
+                        <span class="f1-digit-group" id="p-mobile-boxes"></span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ROW 4: Basis -->
+        <tr>
+          <td class="f1-num-col">4</td>
+          <td class="f1-cell-pad">
+            <span class="f1-b">Basis of enrolment/update:</span> &nbsp;
+            <span class="f1-cb" id="p-cb-doc"></span> Document verification &nbsp;OR &nbsp;
+            <span class="f1-cb" id="p-cb-hof"></span> Confirmation by Head of Family (HoF)
+          </td>
+        </tr>
+
+        <!-- ROW 5: Document-based -->
+        <tr>
+          <td class="f1-num-col">5</td>
+          <td>
+            <table class="f1-sub-table">
+              <tbody>
+                <tr>
+                  <td colspan="2" class="f1-bb">
+                    <div class="f1-b">For document-based enrolment/update, additional demographic information and documents presented:</div>
+                    <div class="f1-i f1-sm">(Address information should be filled only in case of enrolment or update of address)</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2"><span class="f1-b">(a) Address:</span></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding:0">
+                    <table class="f1-addr-table">
+                      <colgroup>
+                        <col style="width:34%" />
+                        <col style="width:12%" />
+                        <col style="width:22%" />
+                        <col style="width:32%" />
+                      </colgroup>
+                      <tbody>
+                        <tr>
+                          <td colspan="2">House no. / Building / Flat no.: <span class="f1-val" id="p-house"></span></td>
+                          <td colspan="2">Street: <span class="f1-val" id="p-street"></span></td>
+                        </tr>
+                        <tr>
+                          <td>Landmark: <span class="f1-val" id="p-landmark"></span></td>
+                          <td>Ward no.: <span class="f1-val" id="p-ward"></span></td>
+                          <td colspan="2">Area/Locality/Sector: <span class="f1-val" id="p-area"></span></td>
+                        </tr>
+                        <tr>
+                          <td>Village/Town/City: <span class="f1-val" id="p-city"></span></td>
+                          <td colspan="2">Post Office <span class="f1-i">(mandatory)</span>: <span class="f1-val" id="p-po"></span></td>
+                          <td>PIN code <span class="f1-i">(mandatory)</span>: <span class="f1-digit-group" id="p-pin-boxes"></span></td>
+                        </tr>
+                        <tr>
+                          <td>Sub-district: <span class="f1-val" id="p-subdistrict"></span></td>
+                          <td colspan="2">District: <span class="f1-val" id="p-district"></span></td>
+                          <td>State: <span class="f1-val" id="p-state"></span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="width:34%" class="f1-bt f1-br">
+                    <div class="f1-b">(b) Type of documents presented:</div>
+                    <div class="f1-i f1-sm" style="margin-top:2px">(See “List of acceptable supporting documents” displayed on the website of UIDAI and enrolment centres)</div>
+                  </td>
+                  <td style="width:66%;padding:0" class="f1-bt">
+                    <table class="f1-sub-table">
+                      <tbody>
+                        <tr><td class="f1-bb">(i) Proof of Identity (POI): <span class="f1-val" id="p-poi"></span></td></tr>
+                        <tr><td class="f1-bb">(ii) Proof of Address (POA): <span class="f1-val" id="p-poa"></span></td></tr>
+                        <tr><td>(iii) Proof of Date of Birth (PDB) <span class="f1-i">(optional)</span>: <span class="f1-val" id="p-pdb"></span></td></tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ROW 6: HoF-based -->
+        <tr>
+          <td class="f1-num-col">6</td>
+          <td>
+            <table class="f1-sub-table">
+              <tbody>
+                <tr>
+                  <td colspan="3" class="f1-bb">
+                    <span class="f1-b">For HoF-based enrolment or update of address, additional information and documents presented:</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="width:18%" class="f1-br f1-bb"><span class="f1-b">(a) Details of HoF:</span></td>
+                  <td style="width:36%" class="f1-br f1-bb">(i) Name: <span class="f1-val" id="p-hof-name"></span></td>
+                  <td style="width:46%" class="f1-bb">
+                    Aadhaar no.: <span id="p-hof-aadhaar-boxes"></span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" class="f1-bb">
+                    <div>
+                      (ii) Relationship with applicant: &nbsp;
+                      <span class="f1-cb" id="p-cb-mother"></span> Mother &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-father"></span> Father &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-guardian"></span> Legal guardian
+                    </div>
+                    <div style="margin-top:1.5px;padding-left:14px">
+                      <span class="f1-i">Other relationship (only for address update):</span> &nbsp;
+                      <span class="f1-cb" id="p-cb-spouse"></span> Spouse &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-child"></span> Child/Ward &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-sibling"></span> Sibling
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" class="f1-bb">
+                    <div><span class="f1-b">(b) Type of Proof of Relationship (POR) document presented:</span> <span class="f1-val" id="p-por"></span></div>
+                    <div class="f1-i f1-sm" style="padding-left:12px">(See “List of acceptable supporting documents” displayed on the website of UIDAI and enrolment centres)</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" class="f1-bb" style="line-height:1.2">
+                    I confirm the identity of the applicant named above and that she/he is related to me as mentioned. I hereby consent that the address recorded against my Aadhaar number may be recorded as the address against the Aadhaar number of the applicant.
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="padding:0">
+                    <table class="f1-sub-table">
+                      <tbody>
+                        <tr style="height:26px">
+                          <td style="width:50%;text-align:right;vertical-align:middle;padding-right:6px" class="f1-br">Signature of HoF:</td>
+                          <td style="width:50%"></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ROW 7: For update -->
+        <tr>
+          <td class="f1-num-col">7</td>
+          <td>
+            <table class="f1-sub-table">
+              <tbody>
+                <tr>
+                  <td class="f1-bb"><span class="f1-b">For update, additional information:</span></td>
+                </tr>
+                <tr>
+                  <td class="f1-bb">
+                    <span class="f1-b">(a) Aadhaar number of applicant:</span> &nbsp;
+                    <span id="p-app-aadhaar-boxes"></span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div>
+                      <span class="f1-b">(b) Information to be updated:</span> &nbsp;
+                      <span class="f1-cb" id="p-cb-u-bio"></span> Biometric <span class="f1-i">(photo, fingerprints and irises)</span> &nbsp;
+                      <span class="f1-cb" id="p-cb-u-name"></span> Name &nbsp;
+                      <span class="f1-cb" id="p-cb-u-dob"></span> Date of Birth
+                    </div>
+                    <div style="margin-top:1.5px;padding-left:14px">
+                      <span class="f1-cb" id="p-cb-u-gender"></span> Gender &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-u-addr"></span> Address &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-u-mob"></span> Mobile &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-u-email"></span> Email &nbsp;&nbsp;
+                      <span class="f1-cb" id="p-cb-u-docs"></span> Update of POI and POA documents
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+
+        <!-- DECLARATION (FULL WIDTH) -->
+        <tr>
+          <td colspan="2" class="f1-decl-box">
+            <div class="f1-decl-title">Declaration</div>
+            <ul class="f1-decl-list">
+              <li>1. I hereby confirm and declare that—
+                <div class="f1-decl-sub">(a) all the information and documents submitted is correct to the best of my knowledge and belief;</div>
+                <div class="f1-decl-sub">(b) I am entitled to the documents/information evidencing proofs cited above; and</div>
+                <div class="f1-decl-sub">(c) I am a resident of India (resided in India for 182 days or more in 12 months immediately preceding my enrolment application) OR I am a Non-Resident Indian (valid Indian passport holding citizen who is not resident of India).</div>
+              </li>
+              <li>2. I understand that if the above declaration is found to be incorrect, my Aadhaar number may be deactivated and, in addition, action may be taken against me as per law.</li>
+              <li>3. I understand that the above information may be used, disclosed or shared in accordance with the Aadhaar (Targeted Delivery of Financial and Other Subsidies, Benefits and Services) Act, 2016 and regulations made thereunder.</li>
+              <li>4. I hereby give my consent for electronically obtaining information evidencing proof of identity, address, date of birth and/or relationship from the databases of the authorities dealing with the preparation or maintenance of such information and for sharing the above information and documents with government agencies and/or any such authority, for the purpose of verification.</li>
+            </ul>
+          </td>
+        </tr>
+
+        <!-- VERIFIER & APPLICANT SIGNATURES -->
+        <tr>
+          <td colspan="2" style="padding:0">
+            <table class="f1-sub-table">
+              <tbody>
+                <tr style="height:30px">
+                  <td style="width:46.2%" class="f1-br f1-bb">Signature of verifier:</td>
+                  <td style="width:53.8%" class="f1-bb">Signature / thumb impression of applicant*:</td>
+                </tr>
+                <tr style="height:22px">
+                  <td class="f1-br">Name of verifier: <span class="f1-val" id="p-verifier-name"></span></td>
+                  <td>Date and time: <span class="f1-val" id="p-datetime"></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="f1-footnote">
+      * In case applicant is a person with disability, in respect of whom a lawful guardian is appointed and such guardianship extends to providing of the consent sought, such guardian shall present document in support of the same and sign the application.
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ===== SECTION TOGGLE =====
+function toggleSection(id) {
+  const body = document.getElementById('body-' + id);
+  const tog = document.getElementById('tog-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  tog.classList.toggle('open', !isOpen);
+}
+function collapseAll() {
+  ['s1','s2','s3','s4','s5','s6','s7','s8'].forEach(id => {
+    document.getElementById('body-'+id).classList.remove('open');
+    document.getElementById('tog-'+id).classList.remove('open');
+  });
+}
+function expandAll() {
+  ['s1','s2','s3','s4','s5','s6','s7','s8'].forEach(id => {
+    document.getElementById('body-'+id).classList.add('open');
+    document.getElementById('tog-'+id).classList.add('open');
+  });
+}
+
+// ===== PROGRESS UPDATE =====
+const REQUIRED_FIELDS = [
+  () => document.querySelector('input[name=purpose]:checked'),
+  () => document.querySelector('input[name=resident]:checked'),
+  () => document.getElementById('f-name').value.trim(),
+  () => document.querySelector('input[name=gender]:checked'),
+  () => document.getElementById('dob-yyyy').value || document.getElementById('f-age').value,
+  () => document.querySelector('input[name=dob-type]:checked'),
+  () => document.querySelector('input[name=basis]:checked'),
+  () => document.getElementById('f-house').value.trim(),
+  () => document.getElementById('f-city').value.trim(),
+  () => document.getElementById('f-po').value.trim(),
+  () => document.getElementById('f-pin').value.length === 6,
+  () => document.getElementById('f-consent').checked,
+];
+
+const ALL_INPUTS = () => {
+  let filled = 0, total = 0;
+  document.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=number],select').forEach(el => {
+    if (el.closest('#body-s6') || el.closest('#body-s7')) return;
+    total++;
+    if (el.tagName === 'SELECT' ? el.value : el.value.trim()) filled++;
+  });
+  return { filled, total };
+};
+
+function updateProgress() {
+  const passed = REQUIRED_FIELDS.filter(fn => fn()).length;
+  const pct = Math.round((passed / REQUIRED_FIELDS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('kpi-pct').textContent = pct + '%';
+
+  const { filled } = ALL_INPUTS();
+  document.getElementById('kpi-filled').textContent = filled;
+
+  updateSectionBadges();
+  document.getElementById('footer-msg').textContent = pct === 100
+    ? '✅ सर्व अनिवार्य फील्ड भरली! Print करा.'
+    : `${passed} / ${REQUIRED_FIELDS.length} अनिवार्य फील्ड भरली आहेत`;
+}
+
+function updateSectionBadges() {
+  const checks = {
+    's1': () => document.querySelector('input[name=purpose]:checked'),
+    's2': () => document.querySelector('input[name=resident]:checked'),
+    's3': () => document.getElementById('f-name').value.trim() && document.querySelector('input[name=gender]:checked'),
+    's4': () => document.querySelector('input[name=basis]:checked'),
+    's5': () => document.getElementById('f-house').value.trim() && document.getElementById('f-pin').value.length===6,
+    's7': () => document.getElementById('f-aadhar1').value.length === 4 || document.querySelector('input[name=update-info]:checked'),
+    's8': () => document.getElementById('f-consent').checked,
+  };
+  Object.entries(checks).forEach(([id, fn]) => {
+    const el = document.getElementById('num-'+id);
+    if (el) el.classList.toggle('done', !!fn());
+  });
+}
+
+// ===== AUTO TAB =====
+function autoTab(el, nextId, maxLen) {
+  if (el.value.length >= maxLen) {
+    const next = document.getElementById(nextId);
+    if (next) next.focus();
+  }
+}
+
+// ===== ENFORCE DIGITS =====
+function enforceDigits(el) {
+  el.value = el.value.replace(/\D/g, '');
+}
+
+// ===== BASIS SECTION TOGGLE =====
+function toggleBasisSections() {
+  const basis = document.querySelector('input[name=basis]:checked')?.value;
+  if (basis === 'Document verification') {
+    document.getElementById('body-s5').classList.add('open');
+    document.getElementById('tog-s5').classList.add('open');
+  } else if (basis === 'Confirmation by Head of Family (HoF)') {
+    document.getElementById('body-s6').classList.add('open');
+    document.getElementById('tog-s6').classList.add('open');
+  }
+  updateProgress();
+}
+
+// ===== PIN LOOKUP =====
+const PIN_DATA = {
+  '416': {sub:'Kolhapur', dist:'Kolhapur', state:'Maharashtra'},
+  '415': {sub:'Karad', dist:'Satara', state:'Maharashtra'},
+  '413': {sub:'Solapur', dist:'Solapur', state:'Maharashtra'},
+  '414': {sub:'Ahmednagar', dist:'Ahmednagar', state:'Maharashtra'},
+  '400': {sub:'Mumbai City', dist:'Mumbai', state:'Maharashtra'},
+  '401': {sub:'Thane', dist:'Thane', state:'Maharashtra'},
+  '411': {sub:'Haveli', dist:'Pune', state:'Maharashtra'},
+  '412': {sub:'Pune Rural', dist:'Pune', state:'Maharashtra'},
+  '440': {sub:'Nagpur', dist:'Nagpur', state:'Maharashtra'},
+  '431': {sub:'Aurangabad', dist:'Aurangabad', state:'Maharashtra'},
+};
+function autoPinLookup(pin) {
+  if (pin.length === 6) {
+    const prefix = pin.substring(0, 3);
+    const data = PIN_DATA[prefix];
+    if (data) {
+      document.getElementById('f-subdistrict').value = data.sub;
+      document.getElementById('f-district').value = data.dist;
+      const sel = document.getElementById('f-state');
+      for (let o of sel.options) if (o.value === data.state) { sel.value = data.state; break; }
+    }
+  }
+}
+
+// ===== SAVE DRAFT =====
+function saveDraft() {
+  const data = { inputs: {}, radios: {}, updateInfo: [] };
+  document.querySelectorAll('.main-container input, .main-container select, .main-container textarea').forEach(el => {
+    if (el.type === 'radio') {
+      if (el.checked && el.name) data.radios[el.name] = el.value;
+    } else if (el.type === 'checkbox') {
+      if (el.name === 'update-info') {
+        if (el.checked) data.updateInfo.push(el.value);
+      } else if (el.id) {
+        data.inputs[el.id] = el.checked;
+      }
+    } else if (el.id) {
+      data.inputs[el.id] = el.value;
+    }
+  });
+  localStorage.setItem('aadhaar_form1_draft', JSON.stringify(data));
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('mr-IN');
+  document.getElementById('kpi-saved').textContent = timeStr;
+  showToast('✅ Draft जतन केले – ' + timeStr);
+}
+
+// ===== LOAD SAVED =====
+function loadSaved() {
+  const raw = localStorage.getItem('aadhaar_form1_draft');
+  if (!raw) { showToast('❌ कोणताही जतन केलेला Draft नाही'); return; }
+  const data = JSON.parse(raw);
+
+  document.querySelectorAll('.main-container input, .main-container select, .main-container textarea').forEach(el => {
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+    else el.value = '';
+  });
+
+  // Support both new structured format and legacy flat draft format
+  if (data.inputs || data.radios) {
+    Object.entries(data.inputs || {}).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!val;
+      else el.value = val;
+    });
+    Object.entries(data.radios || {}).forEach(([name, val]) => {
+      const el = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if (el) el.checked = true;
+    });
+    const updList = data.updateInfo || [];
+    document.querySelectorAll('input[name="update-info"]').forEach(cb => {
+      cb.checked = updList.includes(cb.value);
+    });
+  } else {
+    Object.entries(data).forEach(([key, val]) => {
+      if (key.startsWith('radio_')) {
+        const name = key.replace('radio_', '');
+        const el = document.querySelector(`input[name="${name}"][value="${val}"]`);
+        if (el) el.checked = true;
+      } else {
+        const el = document.getElementById(key);
+        if (el) {
+          if (el.type === 'checkbox') el.checked = !!val;
+          else el.value = val;
+        }
+      }
+    });
+  }
+  expandAll();
+  updateProgress();
+  renderPdfPrintSheet();
+  showToast('✅ Draft लोड केले!');
+}
+
+// ===== CLEAR =====
+function clearAll() {
+  if (!confirm('सर्व माहिती मिटवायची आहे? / Clear all form data?')) return;
+  document.querySelectorAll('.main-container input, .main-container select, .main-container textarea').forEach(el => {
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+    else el.value = '';
+  });
+  setDefaultDateTime();
+  updateProgress();
+  renderPdfPrintSheet();
+  showToast('🗑️ फॉर्म साफ केला');
+}
+
+// ===== PDF PAGE 1 RENDERING HELPERS =====
+function setCheck(id, checked) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = checked ? '&#10004;' : '';
+}
+
+function renderDigitBoxes(containerId, count, valueStr) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const clean = (valueStr || '').replace(/\D/g, '');
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    html += `<span class="f1-dbox">${clean[i] || ''}</span>`;
+  }
+  el.innerHTML = html;
+}
+
+function valUp(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim().toUpperCase() : '';
+}
+
+function setTxt(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text || '';
+}
+
+function renderPdfPrintSheet() {
+  const purpose = document.querySelector('input[name=purpose]:checked')?.value || '';
+  const resident = document.querySelector('input[name=resident]:checked')?.value || '';
+  const gender = document.querySelector('input[name=gender]:checked')?.value || '';
+  const dobType = document.querySelector('input[name=dob-type]:checked')?.value || '';
+  const basis = document.querySelector('input[name=basis]:checked')?.value || '';
+  const hofRel = document.querySelector('input[name=hof-rel]:checked')?.value || '';
+
+  // 1. Purpose
+  setCheck('p-cb-enrol', purpose === 'Enrolment');
+  setCheck('p-cb-update', purpose === 'Update');
+
+  // 2. Resident status
+  setCheck('p-cb-res', resident === 'Resident Indian');
+  setCheck('p-cb-nri', resident === 'Non-Resident Indian (NRI)');
+
+  // 3. Demographic
+  setTxt('p-name', valUp('f-name'));
+  setCheck('p-cb-female', gender === 'Female');
+  setCheck('p-cb-male', gender === 'Male');
+  setCheck('p-cb-other', gender === 'Third gender / Transgender');
+
+  const dd = document.getElementById('dob-dd').value.trim();
+  const mm = document.getElementById('dob-mm').value.trim();
+  const yyyy = document.getElementById('dob-yyyy').value.trim();
+  // Preserve positional DD/MM/YYYY boxes even when only part of DOB is filled
+  const dobEl = document.getElementById('p-dob-boxes');
+  if (dobEl) {
+    const chars = [
+      dd ? dd.padStart(2, '0')[0] : '',
+      dd ? dd.padStart(2, '0')[1] : '',
+      mm ? mm.padStart(2, '0')[0] : '',
+      mm ? mm.padStart(2, '0')[1] : '',
+      yyyy ? yyyy.padStart(4, '0')[0] : '',
+      yyyy ? yyyy.padStart(4, '0')[1] : '',
+      yyyy ? yyyy.padStart(4, '0')[2] : '',
+      yyyy ? yyyy.padStart(4, '0')[3] : ''
+    ];
+    dobEl.innerHTML = chars.map(c => `<span class="f1-dbox">${c}</span>`).join('');
+  }
+
+  renderDigitBoxes('p-age-boxes', 3, document.getElementById('f-age').value.trim());
+
+  setCheck('p-cb-dob-ver', dobType === 'Verified');
+  setCheck('p-cb-dob-dec', dobType === 'Declared');
+  setCheck('p-cb-dob-app', dobType === 'Approximate');
+
+  setTxt('p-email', document.getElementById('f-email').value.trim());
+  renderDigitBoxes('p-mobile-boxes', 10, document.getElementById('f-mobile').value.trim());
+
+  // 4. Basis
+  setCheck('p-cb-doc', basis === 'Document verification');
+  setCheck('p-cb-hof', basis === 'Confirmation by Head of Family (HoF)');
+
+  // 5. Document-based
+  const addrFields = ['f-house','f-street','f-landmark','f-ward','f-area','f-city','f-po','f-pin','f-subdistrict','f-district'];
+  const hasAddressData = addrFields.some(id => valUp(id) !== '') || document.getElementById('upd-addr')?.checked || basis === 'Document verification';
+  setTxt('p-house', valUp('f-house'));
+  setTxt('p-street', valUp('f-street'));
+  setTxt('p-landmark', valUp('f-landmark'));
+  setTxt('p-ward', valUp('f-ward'));
+  setTxt('p-area', valUp('f-area'));
+  setTxt('p-city', valUp('f-city'));
+  setTxt('p-po', valUp('f-po'));
+  renderDigitBoxes('p-pin-boxes', 6, document.getElementById('f-pin').value.trim());
+  setTxt('p-subdistrict', valUp('f-subdistrict'));
+  setTxt('p-district', valUp('f-district'));
+  setTxt('p-state', hasAddressData ? valUp('f-state') : '');
+
+  setTxt('p-poi', valUp('f-poi'));
+  setTxt('p-poa', valUp('f-poa'));
+  setTxt('p-pdb', valUp('f-pdb'));
+
+  // 6. HoF-based
+  setTxt('p-hof-name', valUp('f-hof-name'));
+  renderAadhaarGroups('p-hof-aadhaar-boxes', ['f-hof-aadhar1','f-hof-aadhar2','f-hof-aadhar3']);
+
+  setCheck('p-cb-mother', hofRel === 'Mother');
+  setCheck('p-cb-father', hofRel === 'Father');
+  setCheck('p-cb-guardian', hofRel === 'Legal guardian');
+  setCheck('p-cb-spouse', hofRel === 'Spouse');
+  setCheck('p-cb-child', hofRel === 'Child/Ward');
+  setCheck('p-cb-sibling', hofRel === 'Sibling');
+  setTxt('p-por', valUp('f-por'));
+
+  // 7. Update info
+  renderAadhaarGroups('p-app-aadhaar-boxes', ['f-aadhar1','f-aadhar2','f-aadhar3']);
+  const updSet = new Set(Array.from(document.querySelectorAll('input[name="update-info"]:checked')).map(c => c.value));
+  setCheck('p-cb-u-bio', updSet.has('Biometric'));
+  setCheck('p-cb-u-name', updSet.has('Name'));
+  setCheck('p-cb-u-dob', updSet.has('Date of Birth'));
+  setCheck('p-cb-u-gender', updSet.has('Gender'));
+  setCheck('p-cb-u-addr', updSet.has('Address'));
+  setCheck('p-cb-u-mob', updSet.has('Mobile'));
+  setCheck('p-cb-u-email', updSet.has('Email'));
+  setCheck('p-cb-u-docs', updSet.has('Update of POI and POA documents'));
+
+  // Footer
+  setTxt('p-verifier-name', valUp('f-verifier-name'));
+  const dVal = document.getElementById('f-date').value.trim();
+  const tVal = document.getElementById('f-time').value.trim();
+  const pVal = valUp('f-place');
+  const dtText = [dVal, tVal].filter(Boolean).join(' ') + (pVal ? ` (${pVal})` : '');
+  setTxt('p-datetime', dtText);
+}
+
+function renderAadhaarGroups(containerId, fieldIds) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  let html = '';
+  fieldIds.forEach((fid, gi) => {
+    const val = (document.getElementById(fid)?.value || '').replace(/\D/g, '');
+    const cls = gi < fieldIds.length - 1 ? 'f1-digit-group f1-digit-gap' : 'f1-digit-group';
+    html += `<span class="${cls}">`;
+    for (let i = 0; i < 4; i++) {
+      html += `<span class="f1-dbox">${val[i] || ''}</span>`;
+    }
+    html += `</span>`;
+  });
+  el.innerHTML = html;
+}
+
+// ===== PREVIEW & PRINT =====
+function getMissingRequired() {
+  const missing = [];
+  const purpose = document.querySelector('input[name=purpose]:checked')?.value;
+  if (!purpose) missing.push('Purpose (1)');
+  if (!document.querySelector('input[name=resident]:checked')) missing.push('Resident Status (2)');
+  if (purpose !== 'Update') {
+    if (!document.getElementById('f-name').value.trim()) missing.push('Name (3a)');
+    if (!document.querySelector('input[name=gender]:checked')) missing.push('Gender (3b)');
+    if (!document.querySelector('input[name=dob-type]:checked')) missing.push('DOB Type (3c)');
+    if (!document.querySelector('input[name=basis]:checked')) missing.push('Basis of Enrolment (4)');
+  } else {
+    const aLen = ['f-aadhar1','f-aadhar2','f-aadhar3'].reduce((s,id) => s + (document.getElementById(id).value.trim().length), 0);
+    if (aLen !== 12) missing.push('Applicant Aadhaar No. (7a)');
+  }
+  if (!document.getElementById('f-consent').checked) missing.push('Declaration consent (8)');
+  return missing;
+}
+
+function openPdfPreview(showWarningIfMissing) {
+  renderPdfPrintSheet();
+  const warnEl = document.getElementById('preview-warning');
+  const missing = getMissingRequired();
+  if (showWarningIfMissing && missing.length) {
+    warnEl.innerHTML = `⚠️ <strong>सूचना (Missing fields):</strong> ${missing.join(', ')} — आपण ती माहिती भरू शकता किंवा <strong>Print Page 1</strong> दाबून थेट प्रिंट काढू शकता.`;
+    warnEl.classList.add('show');
+  } else {
+    warnEl.classList.remove('show');
+  }
+  document.getElementById('print-sheet-wrapper').classList.add('preview-active');
+}
+
+function closePdfPreview() {
+  document.getElementById('print-sheet-wrapper').classList.remove('preview-active');
+}
+
+function doDirectPrint() {
+  renderPdfPrintSheet();
+  window.print();
+}
+
+function validateAndPrint() {
+  renderPdfPrintSheet();
+  const missing = getMissingRequired();
+  if (missing.length) {
+    showToast('⚠️ अपूर्ण माहिती: ' + missing.join(', '), 4000);
+    openPdfPreview(true);
+    return;
+  }
+  window.print();
+}
+
+// Always keep print sheet synced for Ctrl+P
+window.addEventListener('beforeprint', renderPdfPrintSheet);
+
+// ===== TOAST =====
+function showToast(msg, duration=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function setDefaultDateTime() {
+  const now = new Date();
+  document.getElementById('f-date').value =
+    String(now.getDate()).padStart(2,'0') + '/' +
+    String(now.getMonth()+1).padStart(2,'0') + '/' +
+    now.getFullYear();
+  let h = now.getHours();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('f-time').value =
+    String(h).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ' ' + ampm;
+}
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded', () => {
+  setDefaultDateTime();
+  renderPdfPrintSheet();
+
+  if (localStorage.getItem('aadhaar_form1_draft')) {
+    showToast('💾 जुना Draft सापडला – Load बटण दाबा', 4000);
+  }
+  updateProgress();
+});
+</script>
+</body>
+</html>
