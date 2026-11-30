@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIKPERA v2.0 – हवामान आधारीत फळपिक विमा व ई-पीक पाहणी स्वयंघोषणापत्र</title>
+  <meta name="description" content="पिकपेरा v2.0 प्रगत फॉर्म प्रणाली: स्वयंचलित गाव फेच, सर्व्हर डेटा जतन, शेतकरी प्रोफाइल ड्रॉपडाऊन व अचूक १-पान A4 प्रिंट." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --accent: #1a73e8;
+      --accent-dark: #1557b0;
+      --secondary: #ff6b35;
+      --success: #0d9488;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --purple: #7c3aed;
+      --bg: #f0f4ff;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+      --radius: 999px;
+      --radius-card: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', 'Mukta', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Hide duplicate universal floating bar since v2.0 has sticky action bar */
+    #emudra-form-floating-bar {
+      display: none !important;
+    }
+
+    /* ===== AURORA TOPBAR ===== */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #064e3b 42%, #1a365d 75%, #1a1a4e 100%);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+    .topbar::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+      animation: auroraMove 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .topbar::after {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 50%;
+      height: 180%;
+      background: radial-gradient(ellipse, rgba(251, 191, 36, 0.14) 0%, transparent 70%);
+      animation: auroraMove2 10s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes auroraMove {
+      0% { transform: translateX(0) scale(1); }
+      100% { transform: translateX(60px) scale(1.2); }
+    }
+    @keyframes auroraMove2 {
+      0% { transform: translateX(0) scale(1); }
+      100% { transform: translateX(-40px) scale(1.1); }
+    }
+    .topbar-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #10b981, #f59e0b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+      animation: logoPulse 3s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes logoPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.7); }
+    }
+    .topbar-title h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v2-badge {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .topbar-title p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: 'Mukta', sans-serif;
+      margin-top: 2px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+      animation: blink 1.5s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-family: 'Outfit', 'Mukta', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.25s cubic-bezier(.4, 0, .2, 1);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0);
+      transition: background 0.2s;
+    }
+    .btn:hover::after { background: rgba(255, 255, 255, 0.12); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: linear-gradient(135deg, #1a73e8, #38bdf8); color: #fff; box-shadow: 0 4px 14px rgba(26, 115, 232, 0.38); }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(26, 115, 232, 0.52); transform: translateY(-1px); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.38); }
+    .btn-success:hover { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.52); transform: translateY(-1px); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38); }
+    .btn-danger:hover { box-shadow: 0 6px 20px rgba(239, 68, 68, 0.52); transform: translateY(-1px); }
+    .btn-outline { background: rgba(255, 255, 255, 0.09); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.26); backdrop-filter: blur(4px); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38); }
+    .btn-soft { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; }
+    .btn-soft:hover { background: #d1fae5; }
+    .btn-sky-soft { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+    .btn-sky-soft:hover { background: #dbeafe; }
+
+    /* ===== MAIN CONTAINER ===== */
+    .main-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--radius-card);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: fadeSlideUp 0.4s ease both;
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+    .kpi-icon { font-size: 22px; margin-bottom: 5px; }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-family: 'Mukta', sans-serif; margin-top: 2px; }
+
+    /* ===== PROGRESS ===== */
+    .progress-wrap {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .progress-label { font-weight: 700; color: var(--primary); font-size: 13px; white-space: nowrap; }
+    .progress-bar-track {
+      flex: 1;
+      min-width: 120px;
+      height: 9px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10b981, #1a73e8);
+      border-radius: var(--radius);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.5s ease;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .progress-pct { font-weight: 800; color: var(--primary); font-size: 14px; min-width: 38px; text-align: right; }
+    .collapse-all-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5px 12px;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .collapse-all-btn:hover { background: #e2e8f0; color: var(--text); }
+
+    /* ===== QUICK SERVER PROFILE BAR ===== */
+    .quick-profile-bar {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1.5px solid #a7f3d0;
+      border-radius: var(--radius-card);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: fadeSlideUp 0.45s ease both;
+    }
+    .quick-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .quick-profile-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .quick-profile-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .quick-profile-controls select {
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+      background-color: #ffffff;
+      border-color: #6ee7b7;
+      font-weight: 700;
+      padding: 9px 36px 9px 16px;
+    }
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    /* ===== SECTION CARDS ===== */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s ease both;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 22px;
+      background: linear-gradient(135deg, #f8fafc, #ecfdf5);
+      border-bottom: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-num {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.28);
+      transition: all 0.3s ease;
+    }
+    .section-num.done {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+    }
+    .section-title { flex: 1; }
+    .section-title h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .section-title p { font-size: 12.5px; color: var(--muted); font-family: 'Mukta', sans-serif; margin-top: 1px; }
+    .section-toggle { color: var(--muted); transition: transform 0.3s; }
+    .section-toggle.open { transform: rotate(180deg); }
+    .section-body { padding: 20px 22px; display: none; }
+    .section-body.open { display: block; animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ===== FIELD STYLES ===== */
+    .field-group { margin-bottom: 16px; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .field-label .marathi { font-family: 'Mukta', sans-serif; color: var(--muted); font-weight: 500; font-size: 12px; }
+    .field-label .required { color: var(--danger); margin-left: 2px; }
+    .char-count {
+      font-size: 11.5px;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 9px;
+      border-radius: var(--radius);
+      font-weight: 700;
+    }
+    .char-count.valid {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], select, textarea {
+      width: 100%;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      font-family: 'Outfit', 'Mukta', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      transition: all 0.25s;
+      outline: none;
+    }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    input.valid, select.valid { border-color: var(--primary); background: #f0fdf4; }
+
+    /* ===== RADIO & CHECKBOX PILLS ===== */
+    .radio-group, .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .radio-pill, .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+      background: #f8fafc;
+      user-select: none;
+    }
+    .radio-pill input, .check-pill input { display: none; }
+    .radio-pill:has(input:checked), .check-pill:has(input:checked) {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      color: #065f46;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+    .radio-pill:hover, .check-pill:hover {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    /* ===== FORM GRIDS ===== */
+    .addr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .addr-grid .full { grid-column: 1 / -1; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .doc-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .doc-input-wrap input { flex: 1; }
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      padding-left: 12px;
+      font-family: 'Mukta', sans-serif;
+    }
+
+    /* ===== 3-BOX AADHAAR INPUT ===== */
+    .aadhaar-num-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .aadhaar-num-wrap input {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      padding: 10px 8px;
+    }
+
+    /* ===== CO-HOLDERS & CROP CHIPS ===== */
+    .notice-pill-strip {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 11px 16px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quick-crop-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 14px 0;
+    }
+    .crop-chip {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      color: #166534;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .crop-chip:hover {
+      background: #dcfce7;
+      border-color: #34d399;
+      transform: translateY(-1px);
+    }
+
+    /* ===== ROUNDED CROP EDITOR CARDS ===== */
+    .crop-rows-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .crop-row-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .crop-row-card:hover {
+      border-color: #6ee7b7;
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
+    }
+    .crop-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px dashed #cbd5e1;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .crop-num-badge {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .crop-summary-bar {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+      border: 1.5px solid #86efac;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== SIGNATURE VISUAL BOX ===== */
+    .sign-box {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+    .sign-box:hover { border-color: var(--primary); background: #f0fdf4; }
+    .sign-box i { font-size: 26px; display: block; margin-bottom: 6px; color: var(--primary); }
+
+    /* ===== STICKY FOOTER ===== */
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 2px solid var(--border);
+      padding: 11px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 60;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .footer-status {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== FULL-SCREEN A4 PRINT PREVIEW MODAL ===== */
+    #print-sheet-wrapper {
+      display: none;
+    }
+    #print-sheet-wrapper.preview-active {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      padding: 76px 16px 40px;
+    }
+    .preview-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2010;
+      background: linear-gradient(135deg, #0f172a, #064e3b);
+      color: #fff;
+      padding: 10px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    #print-sheet-wrapper.preview-active .preview-toolbar {
+      display: flex;
+    }
+    .preview-zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: var(--radius);
+    }
+    .btn-zoom {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-zoom:hover, .btn-zoom.active {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .preview-warning-strip {
+      display: none;
+      width: 100%;
+      max-width: 210mm;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Mukta', 'Outfit', sans-serif;
+    }
+    .preview-warning-strip.show { display: block; }
+
+    /* ===== EXACT OFFICIAL A4 PIKPERA PRINT SHEET ===== */
+    .paper-a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 6mm 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.5);
+      font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
+      display: flex;
+      flex-direction: column;
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      page-break-after: avoid !important;
+      page-break-inside: avoid !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .paper-outer-border {
+      border: 2px solid #000000;
+      padding: 2.5px;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    .paper-inner-border {
+      border: 1.2px solid #000000;
+      padding: 12px 16px 14px 16px;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .scheme-pill-header {
+      border: 1.5px solid #000000;
+      border-radius: 20px;
+      background: #f1f5f9;
+      text-align: center;
+      padding: 4px 14px;
+      margin: 0 auto 8px auto;
+      width: fit-content;
+      max-width: 95%;
+    }
+    .scheme-pill-header h3 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #000000;
+      letter-spacing: 0.3px;
+    }
+    .doc-main-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      margin-bottom: 8px;
+      color: #000000;
+    }
+    .farmer-preamble-text {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      text-align: justify;
+      margin-bottom: 6px;
+      color: #000000;
+    }
+    .fill-line {
+      display: inline-block;
+      border-bottom: 1.2px dotted #000000;
+      font-weight: 800;
+      padding: 0 4px;
+      color: #000000;
+      min-height: 18px;
+    }
+    .official-crop-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 8px 0;
+      font-size: 0.94rem;
+      color: #000000;
+    }
+    .official-crop-table th {
+      border: 1.5px solid #000000;
+      padding: 3.5px 3px;
+      text-align: center;
+      font-weight: 800;
+      background: #f8fafc;
+      line-height: 1.2;
+    }
+    .official-crop-table td {
+      border: 1.2px solid #000000;
+      padding: 3.5px 3px;
+      text-align: center;
+      font-weight: 600;
+      height: 23px;
+      line-height: 1.2;
+    }
+    .declaration-statement {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin: 4px 0;
+      color: #000000;
+    }
+    .operator-tip-box {
+      border: 1.5px solid #000000;
+      padding: 4px 10px;
+      margin: 4px 0 8px 0;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      text-align: justify;
+      color: #000000;
+      background: #fafafa;
+    }
+    .id-bank-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.96rem;
+      color: #000000;
+    }
+    .id-bank-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .id-bank-row .row-label {
+      font-weight: 800;
+      min-width: 135px;
+      white-space: nowrap;
+    }
+    .digit-cells-group {
+      display: inline-flex;
+      align-items: center;
+      border-top: 1.2px solid #000000;
+      border-bottom: 1.2px solid #000000;
+      border-left: 1.2px solid #000000;
+      height: 23px;
+      background: #ffffff;
+    }
+    .digit-cell {
+      width: 21px;
+      height: 23px;
+      line-height: 21px;
+      border-right: 1.2px solid #000000;
+      text-align: center;
+      font-size: 1.02rem;
+      font-weight: 800;
+      font-family: 'Mukta', 'Outfit', monospace;
+    }
+    .bank-details-triple {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.94rem;
+      gap: 10px;
+      margin: 1px 0;
+    }
+    .bank-triple-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex: 1;
+    }
+    .bank-triple-item b { white-space: nowrap; }
+    .bank-fill {
+      border-bottom: 1.2px dotted #000000;
+      flex: 1;
+      padding: 0 4px;
+      font-weight: 700;
+      min-height: 18px;
+    }
+    .doc-footer-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 14px;
+      padding-top: 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #000000;
+    }
+    .footer-place-date {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .footer-signature-block {
+      text-align: center;
+      min-width: 230px;
+    }
+    .sig-underline {
+      border-bottom: 1.2px solid #000000;
+      width: 210px;
+      margin: 14px auto 0 auto;
+    }
+
+    /* ===== HISTORY MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 88vh;
+      border-radius: var(--radius-card);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeSlideUp 0.25s ease;
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .history-search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .history-search-bar input { flex: 1; min-width: 220px; }
+    .history-records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .history-records-table th {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 10px;
+      text-align: left;
+      font-weight: 800;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .history-records-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .history-records-table tr:hover { background: #f8fafc; }
+    .badge-app-id {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: var(--radius);
+      display: inline-block;
+    }
+    .badge-cloud-sync {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .btn-table-action {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 4000;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== PRINT STYLES ===== */
+    @page {
+      size: A4 portrait;
+      margin: 5mm 6mm;
+    }
+    @media print {
+      html, body {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar,
+      .main-container,
+      .footer-bar,
+      .preview-toolbar,
+      .preview-warning-strip,
+      .modal-overlay,
+      #toast,
+      #emudra-form-floating-bar,
+      #emudra-universal-edit-bar,
+      .no-print {
+        display: none !important;
+      }
+      #print-sheet-wrapper,
+      #print-sheet-wrapper.preview-active {
+        display: block !important;
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        backdrop-filter: none !important;
+      }
+      .paper-a4-sheet {
+        width: 100% !important;
+        height: 287mm !important;
+        max-height: 287mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        transform: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .paper-outer-border {
+        border: 2px solid #000000 !important;
+        padding: 2.5px !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .paper-inner-border {
+        border: 1.2px solid #000000 !important;
+        padding: 10px 14px 12px 14px !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+      }
+      .scheme-pill-header {
+        background: #f1f5f9 !important;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .addr-grid, .grid-3 { grid-template-columns: 1fr; }
+      .topbar-title h1 { font-size: 16px; }
+      .footer-bar { flex-direction: column; align-items: stretch; }
+      .footer-actions { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== AURORA TOPBAR ===== -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="topbar-logo">🌾</div>
+        <div class="topbar-title">
+          <h1>PIKPERA v2.0 <span class="v2-badge">NEW FORM APP</span></h1>
+          <p><span class="live-dot"></span> हवामान आधारीत फळपिक विमा व ई-पीक पाहणी स्वयंघोषणापत्र २०२६-२७ &nbsp;•&nbsp; e-Mudra CSC</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="index.html" class="btn btn-outline"><i class="fa fa-gauge-high"></i> डॅशबोर्ड</a>
+        <a href="Pikpera.html" class="btn btn-outline" title="क्लासिक स्प्लिट-व्ह्यू आवृत्ती उघडा"><i class="fa fa-columns"></i> v1 क्लासिक</a>
+        <button type="button" class="btn btn-outline" onclick="openPikperaHistoryModal()">
+          <i class="fa fa-folder-open"></i> नोंदवही (<span id="historyCountNum">0</span>)
+        </button>
+        <button type="button" class="btn btn-outline" onclick="loadSavedDraft()"><i class="fa fa-rotate-left"></i> Load</button>
+        <button type="button" class="btn btn-warning" onclick="savePikperaToServer(true)"><i class="fa fa-floppy-disk"></i> Save</button>
+        <button type="button" class="btn btn-success" onclick="openPdfPreview(false)"><i class="fa fa-eye"></i> Preview</button>
+        <button type="button" class="btn btn-primary" onclick="validateAndPrint()"><i class="fa fa-print"></i> Print</button>
+        <button type="button" class="btn btn-danger" onclick="clearAll()"><i class="fa fa-trash"></i> Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN FORM APPLICATION ===== -->
+  <main class="main-container no-print">
+
+    <!-- KPI SUMMARY ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">📋</div>
+        <div class="kpi-val" id="kpi-filled">0</div>
+        <div class="kpi-label">Filled Fields<br>भरलेले फील्ड</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🌾</div>
+        <div class="kpi-val" id="kpi-crops">1 • 0.00 हे.</div>
+        <div class="kpi-label">7/12 Crops & Area<br>पीक नोंदी व क्षेत्र</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-val" id="kpi-pct">0%</div>
+        <div class="kpi-label">Complete<br>अर्ज पूर्ण %</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">💾</div>
+        <div class="kpi-val" id="kpi-saved">--</div>
+        <div class="kpi-label">Last Saved<br>सर्व्हर / ड्राफ्ट जतन</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR + QUICK CONTROLS -->
+    <div class="progress-wrap">
+      <span class="progress-label"><i class="fa fa-chart-line"></i> Progress</span>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+      <span class="progress-pct" id="progressPct">0%</span>
+      <button type="button" class="collapse-all-btn" onclick="fillSampleData()" title="चाचणीसाठी नमुना माहिती भरा">
+        <i class="fa fa-wand-magic-sparkles" style="color: #7c3aed;"></i> Demo
+      </button>
+      <button type="button" class="collapse-all-btn" onclick="collapseAll()"><i class="fa fa-compress"></i> Collapse</button>
+      <button type="button" class="collapse-all-btn" onclick="expandAll()"><i class="fa fa-expand"></i> Expand</button>
+    </div>
+
+    <!-- QUICK SAVED PROFILE DROPDOWN & SERVER SYNC STRIP -->
+    <div class="quick-profile-bar">
+      <div class="quick-profile-left">
+        <div class="quick-profile-icon"><i class="fa fa-cloud-arrow-down"></i></div>
+        <div>
+          <div style="font-size: 14px; font-weight: 800; color: #064e3b;">मागील सेव्ह शेतकरी निवडा (Quick Profile Dropdown)</div>
+          <div style="font-size: 12px; color: #047857; font-family: 'Mukta', sans-serif;">एकदा भरलेली माहिती सर्व्हर व ड्रॉपडाऊनमधून १ क्लिकवर पुन्हा भरा</div>
+        </div>
+      </div>
+
+      <div class="quick-profile-controls">
+        <select id="selSavedProfile" onchange="handleSelectSavedProfile(this.value)">
+          <option value="">-- सेव्ह केलेल्या शेतकऱ्यांमधून निवडा --</option>
+        </select>
+        <div id="pikperaAutoSaveBadge" class="autosave-pill" title="क्लाउड सर्व्हर सिंक स्थिती">
+          <i class="fa fa-circle-check" style="color: #16a34a;"></i> सर्व्हर सिंक
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SECTION 1: SCHEME & SEASON ============ -->
+    <div class="section-card" style="animation-delay: 0.05s;">
+      <div class="section-header" onclick="toggleSection('s1')">
+        <div class="section-num done" id="num-s1">1</div>
+        <div class="section-title">
+          <h2>Scheme & Season &nbsp;/&nbsp; योजना व हंगाम निवड</h2>
+          <p>फळपिक विमा किंवा प्रधानमंत्री पीक विमा योजना निवडा</p>
+        </div>
+        <i class="fa fa-chevron-down section-toggle open" id="tog-s1"></i>
+      </div>
+      <div class="section-body open" id="body-s1">
+        <div class="field-group">
+          <label class="field-label">योजना निवडा <span class="required">*</span> <span class="marathi">– एक पर्याय निवडा</span></label>
+          <div class="radio-group">
+            <label class="radio-pill">
+              <input type="radio" name="schemeRadio" value="हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७" checked onchange="handleSchemeRadio(this.value)" />
+              🥭 फळपिक विमा — रब्बी २०२६-२७
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="schemeRadio" value="हवामान आधारीत फळपिक विमा योजना खरीप हंगाम २०२६-२७" onchange="handleSchemeRadio(this.value)" />
+              🌧️ फळपिक विमा — खरीप २०२६-२७
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="schemeRadio" value="प्रधानमंत्री पीक विमा योजना (PMFBY) रब्बी हंगाम २०२६-२७" onchange="handleSchemeRadio(this.value)" />
+              🌾 PMFBY — रब्बी २०२६-२७
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="schemeRadio" value="प्रधानमंत्री पीक विमा योजना (PMFBY) खरीप हंगाम २०२६-२७" onchange="handleSchemeRadio(this.value)" />
+              🌾 PMFBY — खरीप २०२६-२७
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="schemeRadio" value="custom" onchange="handleSchemeRadio('custom')" />
+              ✏️ इतर सानुकूल योजना
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group" id="customSchemeWrap" style="display: none;">
+          <label class="field-label">सानुकूल योजनेचे नाव <span class="required">*</span></label>
+          <input type="text" id="inpSchemeTitle" value="हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७" placeholder="योजनेचे पूर्ण नाव टाइप करा" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+        </div>
+
+        <div class="notice-pill-strip">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 20px;">👥</span>
+            <div>
+              <div style="font-weight: 800; font-size: 13px; color: #1e40af;">सामाईक खातेदार (Co-holders) आहेत का?</div>
+              <div style="font-size: 12px; color: #1e3a8a; font-family: 'Mukta', sans-serif;">७/१२ वर इतर सहखातेदार असल्यास सामाईक सहमतीपत्र जोडणे अनिवार्य आहे.</div>
+            </div>
+          </div>
+          <a href="samaik-sahmatipatra.html" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 7px 15px; font-size: 12.5px;">
+            <i class="fa fa-users"></i> सहमतीपत्र जनरेटर <i class="fa fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SECTION 2: FARMER & LOCATION ============ -->
+    <div class="section-card" style="animation-delay: 0.1s;">
+      <div class="section-header" onclick="toggleSection('s2')">
+        <div class="section-num" id="num-s2">2</div>
+        <div class="section-title">
+          <h2>Farmer & Land Location &nbsp;/&nbsp; शेतकरी व गाव माहिती</h2>
+          <p>शेतकऱ्याचे नाव, राहणारे गाव व शेतीचे मौजे (पुढील ७/१२ नोंदींमध्ये ऑटो-फेच होईल)</p>
+        </div>
+        <i class="fa fa-chevron-down section-toggle open" id="tog-s2"></i>
+      </div>
+      <div class="section-body open" id="body-s2">
+        <div class="addr-grid">
+          <div class="field-group full">
+            <label class="field-label">
+              <span>शेतकऱ्याचे संपूर्ण नाव / Farmer Full Name <span class="required">*</span></span>
+              <span class="marathi">आधी सेव्ह केलेली नावे आपोआप सुचवली जातील</span>
+            </label>
+            <input type="text" id="inpFarmerName" list="savedFarmerList" placeholder="उदा. संजय बाबाजी सावंत" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">राहणारे गाव / Residence Village (रा.) <span class="required">*</span></label>
+            <input type="text" id="inpResidenceVillage" list="savedResidenceList" placeholder="उदा. कणकवली" oninput="handleVillageChange(this.value)" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              <span>मौजे — शेतीचे गाव / Farm Mouje <span class="required">*</span></span>
+              <span id="moujeSyncBadge" class="char-count valid">🔄 ७/१२ मध्ये ऑटो-फील</span>
+            </label>
+            <div class="doc-input-wrap">
+              <input type="text" id="inpMouje" list="savedMoujeList" placeholder="उदा. कळसुली" oninput="handleMoujeChange(this.value)" />
+              <button type="button" class="btn btn-soft" style="padding: 8px 12px; font-size: 12px;" onclick="copyVillageToMouje()" title="राहत्या गावासारखेच करा">सारखेच</button>
+              <button type="button" class="btn btn-sky-soft" style="padding: 8px 12px; font-size: 12px;" onclick="forceSyncMoujeToAllCrops()" title="खालील सर्व ७/१२ नोंदींमध्ये हे गाव भरा"><i class="fa fa-arrows-rotate"></i> सर्व ७/१२</button>
+            </div>
+            <div class="field-hint">ℹ️ येथे शेतीचे गाव भरताच खालील सर्व ७/१२ नोंदींमध्ये गावाचे नाव आपोआप भरले जाते.</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">जिल्हा / District <span class="required">*</span></label>
+            <select id="selDistrict" onchange="handleDistrictChange(this.value)">
+              <option value="सिंधुदुर्ग" selected>सिंधुदुर्ग (Sindhudurg)</option>
+              <option value="रत्नागिरी">रत्नागिरी (Ratnagiri)</option>
+              <option value="कोल्हापूर">कोल्हापूर (Kolhapur)</option>
+              <option value="रायगड">रायगड (Raigad)</option>
+              <option value="पुणे">पुणे (Pune)</option>
+              <option value="सांगली">सांगली (Sangli)</option>
+              <option value="सातारा">सातारा (Satara)</option>
+              <option value="सोलापूर">सोलापूर (Solapur)</option>
+              <option value="अहमदनगर">अहमदनगर (Ahmednagar)</option>
+              <option value="custom">✏️ इतर जिल्हा (Custom)</option>
+            </select>
+            <input type="text" id="inpDistrict" value="सिंधुदुर्ग" placeholder="जिल्ह्याचे नाव टाका" style="display: none; margin-top: 8px;" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">तालुका / Taluka <span class="required">*</span></label>
+            <select id="selTaluka" onchange="handleTalukaSelect(this.value)"></select>
+            <input type="text" id="inpTaluka" placeholder="तालुक्याचे नाव टाका" style="display: none; margin-top: 8px;" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+
+          <div class="field-group full">
+            <label class="field-label">८ अ उताऱ्याप्रमाणे एकूण क्षेत्र / Total 8A Area</label>
+            <div class="doc-input-wrap">
+              <input type="text" id="inpTotalArea" placeholder="उदा. २.४० हे.आर. किंवा १.५० हेक्टर" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+              <button type="button" class="btn btn-soft" onclick="autoCalculateTotalAreaFromCrops()" title="खालील पिकांच्या क्षेत्राची बेरीज करून येथे भरा">
+                <i class="fa fa-calculator"></i> पिकांवरून मोजा
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SECTION 3: 7/12 CROPS ============ -->
+    <div class="section-card" style="animation-delay: 0.15s;">
+      <div class="section-header" onclick="toggleSection('s3')">
+        <div class="section-num" id="num-s3">3</div>
+        <div class="section-title">
+          <h2>7/12 & Crop Cultivation &nbsp;/&nbsp; ७/१२ व पिकांची माहिती</h2>
+          <p>लागवड केलेल्या पिकांचे गट क्र., खाता नं. व हेक्टर/आर क्षेत्र भरा</p>
+        </div>
+        <i class="fa fa-chevron-down section-toggle open" id="tog-s3"></i>
+      </div>
+      <div class="section-body open" id="body-s3">
+        <div style="font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px;">
+          ⚡ जलद पीक जोडा (Quick Add Crop Chip — शेतीचे मौजे आपोआप येईल):
+        </div>
+        <div class="quick-crop-chips">
+          <span class="crop-chip" onclick="applyQuickCrop('काजू')">🥭 काजू</span>
+          <span class="crop-chip" onclick="applyQuickCrop('हापूस आंबा')">🥭 हापूस आंबा</span>
+          <span class="crop-chip" onclick="applyQuickCrop('सुपारी')">🌴 सुपारी</span>
+          <span class="crop-chip" onclick="applyQuickCrop('नारळ')">🥥 नारळ</span>
+          <span class="crop-chip" onclick="applyQuickCrop('केळी')">🍌 केळी</span>
+          <span class="crop-chip" onclick="applyQuickCrop('पपई')">🍈 पपई</span>
+          <span class="crop-chip" onclick="applyQuickCrop('भात')">🌾 भात</span>
+          <span class="crop-chip" onclick="applyQuickCrop('भाजीपाला')">🥬 भाजीपाला</span>
+        </div>
+
+        <div class="crop-rows-container" id="cropEditorCards"></div>
+
+        <div class="crop-summary-bar">
+          <div style="font-size: 13.5px; font-weight: 700; color: #065f46;" id="cropSummaryText">
+            🌾 एकूण पिके: १ • लागवड क्षेत्र: ०.०० हे.आर.
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sky-soft" style="padding: 7px 14px; font-size: 12.5px;" onclick="forceSyncMoujeToAllCrops()">
+              <i class="fa fa-arrows-rotate"></i> मौजे सर्व नोंदींत भरा
+            </button>
+            <button type="button" class="btn btn-success" style="padding: 8px 16px; font-size: 13px;" onclick="addCropRow()">
+              <i class="fa fa-plus"></i> नवीन ७/१२ पीक जोडा
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SECTION 4: BANK & IDENTITY ============ -->
+    <div class="section-card" style="animation-delay: 0.2s;">
+      <div class="section-header" onclick="toggleSection('s4')">
+        <div class="section-num" id="num-s4">4</div>
+        <div class="section-title">
+          <h2>Bank & Identity Details &nbsp;/&nbsp; बँक व ओळखपत्र माहिती</h2>
+          <p>आधार नंबर, मोबाईल, बँक खाते तपशील आणि AgriStack Farmer ID</p>
+        </div>
+        <i class="fa fa-chevron-down section-toggle open" id="tog-s4"></i>
+      </div>
+      <div class="section-body open" id="body-s4">
+        <div class="addr-grid">
+          <div class="field-group full">
+            <label class="field-label">
+              <span>आधार नंबर (१२ अंक) / Aadhaar Number <span class="required">*</span></span>
+              <span id="aadhaarCount" class="char-count">0/12</span>
+            </label>
+            <div class="aadhaar-num-wrap">
+              <input type="text" id="inpAadhaar1" inputmode="numeric" placeholder="XXXX" maxlength="4" oninput="handleAadhaarSegment(this, 'inpAadhaar2')" onkeydown="handleAadhaarKeydown(event, this, null)" onpaste="handleAadhaarPaste(event)" />
+              <input type="text" id="inpAadhaar2" inputmode="numeric" placeholder="XXXX" maxlength="4" oninput="handleAadhaarSegment(this, 'inpAadhaar3')" onkeydown="handleAadhaarKeydown(event, this, 'inpAadhaar1')" onpaste="handleAadhaarPaste(event)" />
+              <input type="text" id="inpAadhaar3" inputmode="numeric" placeholder="XXXX" maxlength="4" oninput="handleAadhaarSegment(this, null)" onkeydown="handleAadhaarKeydown(event, this, 'inpAadhaar2')" onpaste="handleAadhaarPaste(event)" />
+            </div>
+            <input type="hidden" id="inpAadhaar" value="" />
+            <div class="field-hint">ℹ️ १२ अंकी आधार नंबर थेट पेस्ट केल्यासही तीनही बॉक्समध्ये आपोआप भरला जाईल.</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              <span>मोबाईल नंबर (१० अंक) / Mobile No. <span class="required">*</span></span>
+              <span id="mobileCount" class="char-count">0/10</span>
+            </label>
+            <input type="tel" id="inpMobile" inputmode="numeric" placeholder="9876543210" maxlength="10" oninput="handleMobileInput(this)" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              <span>Farmer ID (AgriStack ID)</span>
+              <span id="farmerIdCount" class="char-count">0/14</span>
+            </label>
+            <input type="text" id="inpFarmerId" placeholder="उदा. MH2681234567" maxlength="14" oninput="handleFarmerIdInput(this)" />
+          </div>
+
+          <div class="field-group full">
+            <label class="field-label">बँक निवडा / Select Bank Name <span class="required">*</span></label>
+            <select id="selBankName" onchange="handleBankSelect(this.value)">
+              <option value="सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या.">🏛️ सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या. (DCC Bank)</option>
+              <option value="स्टेट बँक ऑफ इंडिया">🏛️ स्टेट बँक ऑफ इंडिया (State Bank of India - SBI)</option>
+              <option value="बँक ऑफ महाराष्ट्र">🏛️ बँक ऑफ महाराष्ट्र (Bank of Maharashtra - BOM)</option>
+              <option value="बँक ऑफ इंडिया">🏛️ बँक ऑफ इंडिया (Bank of India - BOI)</option>
+              <option value="युनियन बँक ऑफ इंडिया">🏛️ युनियन बँक ऑफ इंडिया (Union Bank of India)</option>
+              <option value="सेंट्रल बँक ऑफ इंडिया">🏛️ सेंट्रल बँक ऑफ इंडिया (Central Bank of India)</option>
+              <option value="कॅनरा बँक">🏛️ कॅनरा बँक (Canara Bank)</option>
+              <option value="पंजाब नॅशनल बँक">🏛️ पंजाब नॅशनल बँक (Punjab National Bank)</option>
+              <option value="HDFC बँक मर्या.">🏛️ HDFC बँक मर्या.</option>
+              <option value="ICICI बँक मर्या.">🏛️ ICICI बँक मर्या.</option>
+              <option value="ॲक्सिस बँक मर्या.">🏛️ ॲक्सिस बँक मर्या.</option>
+              <option value="custom">✏️ इतर बँक (Other Bank)</option>
+            </select>
+            <input type="text" id="inpBankName" value="सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या." placeholder="बँकेचे पूर्ण नाव" style="display: none; margin-top: 8px;" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              <span>बँक खाते क्रमांक / Account No. <span class="required">*</span></span>
+              <span id="accountCount" class="char-count">0 अंक</span>
+            </label>
+            <input type="text" id="inpAccountNo" inputmode="numeric" placeholder="उदा. 34829104859" maxlength="16" oninput="handleAccountInput(this)" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">IFSC कोड</label>
+            <input type="text" id="inpIfsc" placeholder="उदा. SIDC0001015" maxlength="11" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase(); updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+
+          <div class="field-group full">
+            <label class="field-label">बँक शाखा / Bank Branch</label>
+            <input type="text" id="inpBranch" placeholder="उदा. कणकवली" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SECTION 5: DECLARATION & PRINT SETUP ============ -->
+    <div class="section-card" style="animation-delay: 0.25s;">
+      <div class="section-header" onclick="toggleSection('s5')">
+        <div class="section-num" id="num-s5">5</div>
+        <div class="section-title">
+          <h2>Declaration & Print Setup &nbsp;/&nbsp; घोषणापत्र व प्रिंट सेटअप</h2>
+          <p>ठिकाण, दिनांक, १-पान A4 फिटिंग व शेतकरी संमती</p>
+        </div>
+        <i class="fa fa-chevron-down section-toggle open" id="tog-s5"></i>
+      </div>
+      <div class="section-body open" id="body-s5">
+        <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 16px; padding: 15px 18px; margin-bottom: 18px; font-size: 13.5px; line-height: 1.65; font-family: 'Mukta', sans-serif; color: #166534;">
+          <strong>स्वयंघोषणा:</strong> वर दिलेली सर्व ७/१२ व पीक लागवडीची माहिती खरी असून चुकीची आढळल्यास कायदेशीर कारवाईस सर्वस्वी मी जबाबदार राहील.<br />
+          <strong>टिप:</strong> पिकविम्याच्या संदर्भात केंद्रचालक कोणत्याही जबाबदारीस पात्र राहणार नाही. फक्त पिक विमा भरल्याची बिनचूक पावती देणे ही केंद्रचालकाची जबाबदारी आहे.
+        </div>
+
+        <div class="addr-grid">
+          <div class="field-group">
+            <label class="field-label">ठिकाण / Place <span class="required">*</span></label>
+            <input type="text" id="inpPlace" value="कणकवली" placeholder="ठिकाण" oninput="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">अर्जाचा दिनांक / Date <span class="required">*</span></label>
+            <input type="date" id="inpDate" onchange="updateFormMetrics(); triggerPikperaAutoSave();" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">A4 प्रिंट स्पेसिंग / Print Spacing Mode</label>
+          <div class="radio-group">
+            <label class="radio-pill">
+              <input type="radio" name="printDensityRadio" value="normal" checked onchange="handlePrintDensityChange('normal')" />
+              📄 प्रमाणित फिट (Normal — १ ते ४ पिके)
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="printDensityRadio" value="compact" onchange="handlePrintDensityChange('compact')" />
+              📐 अति-सुबक फिट (Compact — ५ ते ८ पिके)
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="printDensityRadio" value="loose" onchange="handlePrintDensityChange('loose')" />
+              🔍 मोकळे (Spacious — १ पीक)
+            </label>
+          </div>
+        </div>
+
+        <div class="sign-box" onclick="showToast('प्रिंट काढल्यानंतर शेतकऱ्याची स्वाक्षरी / अंगठा घेतला जाईल')">
+          <i class="fa fa-pen-fancy"></i>
+          शेतकरी नाव व स्वाक्षरी / अंगठा निशाणी<br />
+          <small style="color: var(--muted);">प्रिंट केलेल्या A4 अर्जावर प्रत्यक्ष स्वाक्षरी घ्यावी</small>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 0;">
+          <label class="check-pill" style="width: 100%; justify-content: flex-start; gap: 10px; padding: 12px 18px;">
+            <input type="checkbox" id="f-consent" checked onchange="updateFormMetrics(); triggerPikperaAutoSave();" />
+            <span>मी वरील घोषणा वाचली आहे व दिलेली सर्व माहिती खरी असल्याचे मान्य करतो/करते. <span class="required">*</span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== STICKY FOOTER BAR ===== -->
+  <div class="footer-bar no-print">
+    <div class="footer-status">
+      <span class="live-dot"></span>
+      <span id="footer-msg">माहिती भरण्यास सुरुवात करा</span>
+    </div>
+    <div class="footer-actions">
+      <button type="button" class="btn btn-outline" style="color: var(--text); border-color: var(--border);" onclick="savePikperaToServer(true)">
+        <i class="fa fa-floppy-disk"></i> Draft & Server Save
+      </button>
+      <button type="button" class="btn btn-success" onclick="openPdfPreview(false)">
+        <i class="fa fa-eye"></i> A4 Preview
+      </button>
+      <button type="button" class="btn btn-primary" onclick="validateAndPrint()">
+        <i class="fa fa-print"></i> Print Form
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== OFFICIAL A4 PRINT PREVIEW OVERLAY ===== -->
+  <div id="print-sheet-wrapper">
+    <div class="preview-toolbar no-print">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 20px;">🌾</span>
+        <div>
+          <div style="font-weight: 800; font-size: 15px;">PIKPERA v2.0 — अधिकृत १-पान A4 प्रिंट पूर्वावलोकन</div>
+          <div style="font-size: 11px; color: rgba(255,255,255,0.75); font-family: 'Mukta', sans-serif;">अचूक शासकीय फॉरमॅटमध्ये A4 कागदावर १ पानात प्रिंट</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="preview-zoom-group">
+          <button type="button" class="btn-zoom" onclick="setPreviewZoom(0.8)">80%</button>
+          <button type="button" class="btn-zoom active" onclick="setPreviewZoom(0.9)">90%</button>
+          <button type="button" class="btn-zoom" onclick="setPreviewZoom(1.0)">100%</button>
+          <button type="button" class="btn-zoom" onclick="setPreviewZoom('fit')">Fit</button>
+        </div>
+        <button type="button" class="btn btn-warning" onclick="printBlankForm()" style="padding: 8px 14px; font-size: 13px;">
+          <i class="fa fa-file-pen"></i> कोरा फॉर्म प्रिंट
+        </button>
+        <button type="button" class="btn btn-primary" onclick="doDirectPrint()" style="padding: 8px 16px; font-size: 13px;">
+          <i class="fa fa-print"></i> Print A4 Page
+        </button>
+        <button type="button" class="btn btn-danger" onclick="closePdfPreview()" style="padding: 8px 14px; font-size: 13px;">
+          <i class="fa fa-xmark"></i> Close
+        </button>
+      </div>
+    </div>
+
+    <div id="preview-warning" class="preview-warning-strip no-print"></div>
+
+    <!-- EXACT OFFICIAL A4 SHEET -->
+    <div class="paper-a4-sheet" id="printableA4Document">
+      <div class="paper-outer-border">
+        <div class="paper-inner-border" id="paperInnerBorder">
+          <div class="scheme-pill-header">
+            <h3 id="prevSchemeTitle">हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७</h3>
+          </div>
+
+          <h2 class="doc-main-title">पिकपेरा बाबत स्वयंघोषणापत्र</h2>
+
+          <p class="farmer-preamble-text">
+            मी <span class="fill-line" id="prevFarmerName" style="min-width: 170px;">-</span>
+            रा <span class="fill-line" id="prevResidenceVillage" style="min-width: 100px;">-</span>
+            ता <span class="fill-line" id="prevTaluka" style="min-width: 90px;">कणकवली</span>
+            जि.<span id="prevDistrict">सिंधुदुर्ग</span> येथील शेतकरी असून ८ अ उताऱ्याप्रमाणे माझ्या नावे मौजे <span class="fill-line" id="prevMouje" style="min-width: 110px;">-</span> मध्ये हेक्टर / आर एवढे एकूण क्षेत्र <span class="fill-line" id="prevTotalArea" style="min-width: 90px;">-</span> असून त्या पैकी <b id="prevSeasonText">रब्बी हंगाम २०२६-२७</b> साठी खालील पिकांची लागवड केलेली आहे. करीता स्वयंघोषणापत्र देत आहे.
+          </p>
+
+          <table class="official-crop-table" id="prevOfficialCropTable">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width: 5%;">अ.<br>क्र.</th>
+                <th rowspan="2" style="width: 18%;">गावाचे नाव</th>
+                <th rowspan="2" style="width: 10%;">गट क्र.</th>
+                <th rowspan="2" style="width: 10%;">खाता नं.</th>
+                <th rowspan="2" style="width: 10%;">क्षेत्र</th>
+                <th rowspan="2" style="width: 18%;">पिकाचे नाव</th>
+                <th colspan="2" style="width: 15%;">लागवड केलेले क्षेत्र</th>
+                <th rowspan="2" style="width: 14%;">लागवडीचा<br>दिनांक</th>
+              </tr>
+              <tr>
+                <th style="width: 7.5%;">हेक्टर</th>
+                <th style="width: 7.5%;">आर</th>
+              </tr>
+            </thead>
+            <tbody id="prevCropTableBody"></tbody>
+          </table>
+
+          <div class="declaration-statement">
+            वर दिलेली माहिती खरी असून चुकीची आढळल्यास कायदेशीर कारवाईस सर्वस्वी मी जबाबदार राहील.
+          </div>
+
+          <div class="operator-tip-box">
+            <b>टिप :</b> पिकविमाच्या संदर्भात केंद्रचालक कोणत्याही जबाबदारीस पात्र राहणार नाही. फक्त पिक विमा भरल्याची बिनचूक पावती देणे ही केंद्रचालकाची जबाबदारी आहे.
+          </div>
+
+          <div class="id-bank-section">
+            <div class="id-bank-row">
+              <div class="row-label">आधार नंबर:</div>
+              <div class="digit-cells-group" id="prevAadhaarBoxes"></div>
+            </div>
+
+            <div class="id-bank-row">
+              <div class="row-label">बँक खाते क्रमांक:</div>
+              <div class="digit-cells-group" id="prevAccountBoxes"></div>
+            </div>
+
+            <div class="bank-details-triple">
+              <div class="bank-triple-item">
+                <b>बँकेचे नाव:</b>
+                <span class="bank-fill" id="prevBankName">&nbsp;</span>
+              </div>
+              <div class="bank-triple-item">
+                <b>IFSC कोड:</b>
+                <span class="bank-fill" id="prevIfsc">&nbsp;</span>
+              </div>
+              <div class="bank-triple-item">
+                <b>शाखा:</b>
+                <span class="bank-fill" id="prevBranch">&nbsp;</span>
+              </div>
+            </div>
+
+            <div class="id-bank-row">
+              <div class="row-label">मोबाईल नंबर:</div>
+              <div class="digit-cells-group" id="prevMobileBoxes"></div>
+            </div>
+
+            <div class="id-bank-row">
+              <div class="row-label">Farmer ID क्रमांक:</div>
+              <div class="digit-cells-group" id="prevFarmerIdBoxes"></div>
+            </div>
+          </div>
+
+          <div class="doc-footer-area">
+            <div class="footer-place-date">
+              <div><b>ठिकाण :</b> <span id="prevPlace">कणकवली</span></div>
+              <div><b>दिनांक :</b> <span id="prevDate">/ / 2026</span></div>
+            </div>
+            <div class="footer-signature-block">
+              <div>शेतकरी नाव व स्वाक्षरी / अंगठा</div>
+              <div class="sig-underline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SERVER HISTORY MODAL ===== -->
+  <div id="pikperaHistoryModal" class="modal-overlay no-print" onclick="if (event.target === this) closePikperaHistoryModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa fa-wheat-awn"></i> पिकपेरा सर्व्हर नोंदवही (Saved Farmers & Entries)</h3>
+        <button type="button" class="modal-close-btn" onclick="closePikperaHistoryModal()" title="बंद करा">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="history-search-bar">
+          <input type="text" id="pikperaHistorySearch" placeholder="🔎 शेतकरी नाव / मोबाईल / गाव / गट नंबर शोधा..." oninput="filterPikperaHistory(this.value)" />
+          <button type="button" class="btn btn-soft" onclick="loadPikperaServerRecords(true)">
+            <i class="fa fa-arrows-rotate"></i> रीफ्रेश
+          </button>
+        </div>
+        <div id="pikperaHistoryListContainer" style="overflow-x: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto-suggest Datalists -->
+  <datalist id="savedMoujeList"></datalist>
+  <datalist id="savedResidenceList"></datalist>
+  <datalist id="savedFarmerList"></datalist>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <script>
+    // ==========================================
+    // MASTER DATA & STATE
+    // ==========================================
+    const PIKPERA_STORAGE_KEY = 'PIKPERA_2026_27_DRAFT';
+    const PIKPERA_VILLAGES_KEY = 'pikpera_saved_villages';
+    const PIKPERA_PROFILES_KEY = 'pikpera_saved_profiles';
+
+    const DEFAULT_VILLAGES = [
+      'कणकवली', 'कळसुली', 'ओरोस', 'कुडाळ', 'सावंतवाडी', 'मालवण', 'वेंगुर्ला', 'देवगड', 'वैभववाडी',
+      'नांदगाव', 'तळेरे', 'वरवडे', 'हुंबरट', 'आचरा', 'शिरगाव', 'मिठबांव', 'विजयदुर्ग', 'बांदा',
+      'पिंगुळी', 'कसाल', 'नेरूर', 'जांबवडे', 'शिडवणे', 'फोंडाघाट', 'तळेकांत', 'बिडवाडी', 'हरकुळ'
+    ];
+
+    const districtTalukaMap = {
+      'सिंधुदुर्ग': ['कणकवली', 'देवगड', 'वैभववाडी', 'मालवण', 'कुडाळ', 'सावंतवाडी', 'वेंगुर्ला', 'दोडामार्ग'],
+      'रत्नागिरी': ['रत्नागिरी', 'चिपळूण', 'दापोली', 'खेड', 'गुहागर', 'राजापूर', 'संगमेश्वर', 'लांजा', 'मंडणगड'],
+      'कोल्हापूर': ['करवीर', 'हातकणंगले', 'शिरोळ', 'कागल', 'पन्हाळा', 'राधानगरी', 'गडहिंग्लज', 'भुदरगड', 'आजरा', 'चंदगड', 'शाहूवाडी', 'गगनबावडा'],
+      'रायगड': ['अलिबाग', 'पेण', 'पनवेल', 'रोहा', 'माणगाव', 'महाड', 'पोलादपूर', 'श्रीवर्धन', 'म्हसळा', 'तळा', 'मुरूड', 'सुधागड', 'कर्जत', 'खालापूर', 'उरण'],
+      'पुणे': ['पुणे शहर', 'हवेली', 'शिरूर', 'खेड', 'जुन्नर', 'आंबेगाव', 'मावळ', 'मुळशी', 'भोर', 'वेल्हे', 'पुरंदर', 'बारामती', 'इंदापूर', 'दौंड'],
+      'सांगली': ['मिरज', 'तासगाव', 'कवठे महांकाळ', 'जत', 'खानापूर (विटा)', 'आटपाडी', 'शिराळा', 'वाळवा (इस्लामपूर)', 'कडेगाव', 'पलूस'],
+      'सातारा': ['सातारा', 'कराड', 'वाई', 'महाबळेश्वर', 'जावळी', 'पाटण', 'कोरेगाव', 'खटाव', 'माण (दहिवडी)', 'फलटण', 'खंडाळा'],
+      'सोलापूर': ['उत्तर सोलापूर', 'दक्षिण सोलापूर', 'बार्शी', 'अक्कलकोट', 'मोहोळ', 'माढा', 'करमाळा', 'पंढरपूर', 'सांगोला', 'माळशिरस', 'मंगळवेढा'],
+      'अहमदनगर': ['नगर', 'राहाता', 'शिर्डी', 'संगमनेर', 'कोपरगाव', 'श्रीरामपूर', 'नेवासा', 'शेवगाव', 'पाथर्डी', 'जामखेड', 'कर्जत', 'श्रीगोंदा', 'पारनेर', 'अकोले']
+    };
+
+    const bankDefaults = {
+      'सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या.': { ifsc: 'SIDC0001015', branch: 'कणकवली' },
+      'स्टेट बँक ऑफ इंडिया': { ifsc: 'SBIN0000397', branch: 'कणकवली' },
+      'बँक ऑफ महाराष्ट्र': { ifsc: 'MAHB0000142', branch: 'कणकवली' },
+      'बँक ऑफ इंडिया': { ifsc: 'BKID0001402', branch: 'कणकवली' },
+      'युनियन बँक ऑफ इंडिया': { ifsc: 'UBIN0531855', branch: 'कणकवली' },
+      'सेंट्रल बँक ऑफ इंडिया': { ifsc: 'CBIN0281240', branch: 'कणकवली' },
+      'कॅनरा बँक': { ifsc: 'CNRB0002570', branch: 'कुडाळ' },
+      'पंजाब नॅशनल बँक': { ifsc: 'PUNB0024900', branch: 'कुडाळ' },
+      'HDFC बँक मर्या.': { ifsc: 'HDFC0001804', branch: 'कणकवली' },
+      'ICICI बँक मर्या.': { ifsc: 'ICIC0001850', branch: 'कणकवली' },
+      'ॲक्सिस बँक मर्या.': { ifsc: 'UTIB0001550', branch: 'कणकवली' }
+    };
+
+    const standardCrops = [
+      'काजू', 'हापूस आंबा', 'आंबा', 'सुपारी', 'नारळ', 'केळी', 'पपई',
+      'चिकू', 'पेरू', 'डाळिंब', 'मोसंबी', 'संत्रा', 'भात', 'नाचणी', 'हळद', 'भाजीपाला', 'इतर'
+    ];
+
+    var cropsData = [
+      { village: '', gat: '', khata: '', area: '', crop: 'काजू', customCrop: '', ha: '', r: '', date: '' }
+    ];
+    window.cropsData = cropsData;
+
+    let currentAppId = null;
+    let currentZoom = 0.9;
+    let currentPrintDensity = 'normal';
+    let pikperaCachedRecords = [];
+    let pikperaAutoSaveTimer = null;
+
+    // ==========================================
+    // UTILITY HELPERS
+    // ==========================================
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function toDevanagariDigits(str) {
+      const devNums = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      return String(str).replace(/[0-9]/g, w => devNums[+w]);
+    }
+
+    function fromDevanagariDigits(str) {
+      const devMap = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
+      return String(str || '').replace(/[०-९]/g, ch => devMap[ch] || ch);
+    }
+
+    function parseNum(val) {
+      const clean = fromDevanagariDigits(val).replace(/[^\d.]/g, '');
+      return parseFloat(clean) || 0;
+    }
+
+    function formatDateDisplay(dStr) {
+      if (!dStr) return '';
+      const parts = dStr.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dStr;
+    }
+
+    function showToast(msg, duration = 3000) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    // ==========================================
+    // SECTION COLLAPSE / EXPAND & PROGRESS
+    // ==========================================
+    function toggleSection(id) {
+      const body = document.getElementById('body-' + id);
+      const tog = document.getElementById('tog-' + id);
+      if (!body || !tog) return;
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      tog.classList.toggle('open', !isOpen);
+    }
+
+    function collapseAll() {
+      ['s1', 's2', 's3', 's4', 's5'].forEach(id => {
+        document.getElementById('body-' + id)?.classList.remove('open');
+        document.getElementById('tog-' + id)?.classList.remove('open');
+      });
+    }
+
+    function expandAll() {
+      ['s1', 's2', 's3', 's4', 's5'].forEach(id => {
+        document.getElementById('body-' + id)?.classList.add('open');
+        document.getElementById('tog-' + id)?.classList.add('open');
+      });
+    }
+
+    function computeCropsTotals() {
+      let totalHa = 0;
+      let totalR = 0;
+      cropsData.forEach(c => {
+        totalHa += parseNum(c.ha);
+        totalR += parseNum(c.r);
+      });
+      if (totalR >= 100) {
+        totalHa += Math.floor(totalR / 100);
+        totalR = totalR % 100;
+      }
+      return {
+        count: cropsData.length,
+        ha: totalHa,
+        r: Math.round(totalR),
+        formatted: `${totalHa}.${String(Math.round(totalR)).padStart(2, '0')} हे.आर.`
+      };
+    }
+
+    function updateFormMetrics() {
+      const schemeVal = document.getElementById('inpSchemeTitle').value.trim();
+      const farmerName = document.getElementById('inpFarmerName').value.trim();
+      const resVillage = document.getElementById('inpResidenceVillage').value.trim();
+      const mouje = document.getElementById('inpMouje').value.trim();
+      const aadhaar = getAadhaarValue();
+      const mobile = document.getElementById('inpMobile').value.trim();
+      const bankName = document.getElementById('inpBankName').value.trim();
+      const accountNo = document.getElementById('inpAccountNo').value.trim();
+      const place = document.getElementById('inpPlace').value.trim();
+      const consent = document.getElementById('f-consent')?.checked;
+      const hasCropRow = cropsData.some(c => c.crop && (c.gat || c.ha || c.r || c.village));
+
+      const requiredChecks = [
+        !!schemeVal,
+        !!farmerName,
+        !!resVillage,
+        !!mouje,
+        !!hasCropRow,
+        aadhaar.length === 12,
+        mobile.length === 10,
+        !!bankName && accountNo.length >= 6,
+        !!place && !!consent
+      ];
+      const passed = requiredChecks.filter(Boolean).length;
+      const pct = Math.round((passed / requiredChecks.length) * 100);
+
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('kpi-pct').textContent = pct + '%';
+
+      // Count non-empty inputs
+      const basicIds = [
+        'inpSchemeTitle', 'inpFarmerName', 'inpResidenceVillage', 'inpMouje',
+        'inpDistrict', 'inpTaluka', 'inpTotalArea', 'inpMobile',
+        'inpFarmerId', 'inpBankName', 'inpAccountNo', 'inpIfsc', 'inpBranch', 'inpPlace', 'inpDate'
+      ];
+      let filledCount = aadhaar.length > 0 ? 1 : 0;
+      basicIds.forEach(id => {
+        if (document.getElementById(id)?.value?.trim()) filledCount++;
+      });
+      filledCount += cropsData.filter(c => c.gat || c.ha || c.r).length;
+      document.getElementById('kpi-filled').textContent = filledCount;
+
+      const totals = computeCropsTotals();
+      const cropTextShort = `${totals.count} पिके • ${totals.ha}.${String(totals.r).padStart(2, '0')} हे.`;
+      document.getElementById('kpi-crops').textContent = cropTextShort;
+
+      const summaryEl = document.getElementById('cropSummaryText');
+      if (summaryEl) {
+        summaryEl.textContent = `🌾 एकूण पिके: ${toDevanagariDigits(totals.count)} • लागवड क्षेत्र: ${toDevanagariDigits(totals.ha)}.${toDevanagariDigits(String(totals.r).padStart(2, '0'))} हे.आर.`;
+      }
+
+      // Section badges done state
+      document.getElementById('num-s1')?.classList.toggle('done', !!schemeVal);
+      document.getElementById('num-s2')?.classList.toggle('done', !!(farmerName && resVillage && mouje));
+      document.getElementById('num-s3')?.classList.toggle('done', !!hasCropRow);
+      document.getElementById('num-s4')?.classList.toggle('done', aadhaar.length === 12 && mobile.length === 10 && accountNo.length >= 6);
+      document.getElementById('num-s5')?.classList.toggle('done', !!(place && consent));
+
+      document.getElementById('footer-msg').textContent = pct === 100
+        ? '✅ सर्व आवश्यक माहिती पूर्ण आहे! Print Form दाबा.'
+        : `${passed} / ${requiredChecks.length} आवश्यक टप्पे पूर्ण झाले आहेत`;
+
+      updateLivePreview();
+    }
+
+    // ==========================================
+    // FORM HANDLERS (SCHEME, DISTRICT, BANK, MOUJE)
+    // ==========================================
+    function handleSchemeRadio(val) {
+      const customWrap = document.getElementById('customSchemeWrap');
+      const titleInp = document.getElementById('inpSchemeTitle');
+      if (val === 'custom') {
+        customWrap.style.display = 'block';
+        titleInp.focus();
+      } else {
+        customWrap.style.display = 'none';
+        titleInp.value = val;
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleDistrictChange(dist) {
+      const inpDist = document.getElementById('inpDistrict');
+      const selTal = document.getElementById('selTaluka');
+      const inpTal = document.getElementById('inpTaluka');
+
+      if (dist === 'custom') {
+        inpDist.style.display = 'block';
+        inpDist.value = '';
+        selTal.innerHTML = '<option value="custom">इतर तालुका (Custom)</option>';
+        inpTal.style.display = 'block';
+      } else {
+        inpDist.style.display = 'none';
+        inpDist.value = dist;
+        const talukas = districtTalukaMap[dist] || [];
+        selTal.innerHTML = '';
+        talukas.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          selTal.appendChild(opt);
+        });
+        selTal.innerHTML += '<option value="custom">इतर तालुका (Custom)</option>';
+        inpTal.style.display = 'none';
+        inpTal.value = talukas[0] || '';
+      }
+      handleTalukaSelect(selTal.value);
+    }
+
+    function handleTalukaSelect(val) {
+      const customInp = document.getElementById('inpTaluka');
+      const placeInp = document.getElementById('inpPlace');
+      if (val === 'custom') {
+        customInp.style.display = 'block';
+        customInp.value = '';
+      } else {
+        customInp.style.display = 'none';
+        customInp.value = val;
+        if (!placeInp.value || placeInp.value === 'कणकवली') {
+          placeInp.value = val;
+        }
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleBankSelect(bank) {
+      const inpBank = document.getElementById('inpBankName');
+      const inpIfsc = document.getElementById('inpIfsc');
+      const inpBranch = document.getElementById('inpBranch');
+
+      if (bank === 'custom') {
+        inpBank.style.display = 'block';
+        inpBank.value = '';
+        inpBank.focus();
+      } else {
+        inpBank.style.display = 'none';
+        inpBank.value = bank;
+        const def = bankDefaults[bank];
+        if (def) {
+          if (!inpIfsc.value || inpIfsc.value === 'SIDC0001015' || Object.values(bankDefaults).some(b => b.ifsc === inpIfsc.value)) {
+            inpIfsc.value = def.ifsc;
+          }
+          if (!inpBranch.value || inpBranch.value === 'कणकवली') {
+            const curTal = document.getElementById('selTaluka').value;
+            inpBranch.value = (curTal && curTal !== 'custom') ? curTal : def.branch;
+          }
+        }
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function copyVillageToMouje() {
+      const v = document.getElementById('inpResidenceVillage').value.trim();
+      if (!v) {
+        showToast('कृपया आधी राहणारे गाव टाका');
+        return;
+      }
+      document.getElementById('inpMouje').value = v;
+      handleMoujeChange(v);
+      showToast(`✅ शेतीचे गाव '${v}' सेट केले आणि सर्व ७/१२ नोंदींत भरले`);
+    }
+
+    function handleVillageChange(val) {
+      const moujeEl = document.getElementById('inpMouje');
+      if (!moujeEl.value.trim()) {
+        moujeEl.value = val;
+        cropsData.forEach(row => { row.village = val; });
+        renderCropEditorCards();
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleMoujeChange(val) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        cropsData.forEach(row => { row.village = trimmed; });
+        renderCropEditorCards();
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function forceSyncMoujeToAllCrops() {
+      const mouje = document.getElementById('inpMouje').value.trim();
+      if (!mouje) {
+        showToast('कृपया प्रथम मौजे (शेतीचे गाव) भरा');
+        document.getElementById('inpMouje').focus();
+        return;
+      }
+      cropsData.forEach(row => { row.village = mouje; });
+      renderCropEditorCards();
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+      showToast(`✅ सर्व ७/१२ नोंदींमध्ये '${mouje}' गाव भरले!`);
+    }
+
+    // ==========================================
+    // AADHAAR 3-BOX + MOBILE + ACCOUNT + FARMER ID
+    // ==========================================
+    function getAadhaarValue() {
+      const a1 = (document.getElementById('inpAadhaar1')?.value || '').replace(/\D/g, '');
+      const a2 = (document.getElementById('inpAadhaar2')?.value || '').replace(/\D/g, '');
+      const a3 = (document.getElementById('inpAadhaar3')?.value || '').replace(/\D/g, '');
+      return (a1 + a2 + a3).slice(0, 12);
+    }
+
+    function setAadhaarValue(val) {
+      const clean = String(val || '').replace(/\D/g, '').slice(0, 12);
+      const b1 = document.getElementById('inpAadhaar1');
+      const b2 = document.getElementById('inpAadhaar2');
+      const b3 = document.getElementById('inpAadhaar3');
+      if (b1) b1.value = clean.slice(0, 4);
+      if (b2) b2.value = clean.slice(4, 8);
+      if (b3) b3.value = clean.slice(8, 12);
+      syncAadhaarCount(clean);
+    }
+
+    function syncAadhaarCount(cleanVal) {
+      const hidden = document.getElementById('inpAadhaar');
+      if (hidden) hidden.value = cleanVal;
+      const badge = document.getElementById('aadhaarCount');
+      if (badge) {
+        badge.textContent = cleanVal.length === 12 ? '12/12 ✅' : `${cleanVal.length}/12`;
+        badge.classList.toggle('valid', cleanVal.length === 12);
+      }
+      ['inpAadhaar1', 'inpAadhaar2', 'inpAadhaar3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('valid', cleanVal.length === 12);
+      });
+    }
+
+    function handleAadhaarSegment(el, nextId) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 4);
+      if (el.value.length === 4 && nextId) {
+        document.getElementById(nextId)?.focus();
+      }
+      syncAadhaarCount(getAadhaarValue());
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleAadhaarKeydown(e, el, prevId) {
+      if (e.key === 'Backspace' && el.value.length === 0 && prevId) {
+        document.getElementById(prevId)?.focus();
+      }
+    }
+
+    function handleAadhaarPaste(e) {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      const digits = text.replace(/\D/g, '');
+      if (digits.length > 4) {
+        e.preventDefault();
+        setAadhaarValue(digits);
+        updateFormMetrics();
+        triggerPikperaAutoSave();
+      }
+    }
+
+    function handleMobileInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 10);
+      el.classList.toggle('valid', el.value.length === 10);
+      const c = document.getElementById('mobileCount');
+      if (c) {
+        c.textContent = el.value.length === 10 ? '10/10 ✅' : `${el.value.length}/10`;
+        c.classList.toggle('valid', el.value.length === 10);
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleAccountInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 16);
+      el.classList.toggle('valid', el.value.length >= 6);
+      const c = document.getElementById('accountCount');
+      if (c) {
+        c.textContent = `${el.value.length} अंक`;
+        c.classList.toggle('valid', el.value.length >= 6);
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function handleFarmerIdInput(el) {
+      el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+      const c = document.getElementById('farmerIdCount');
+      if (c) {
+        c.textContent = `${el.value.length}/14`;
+        c.classList.toggle('valid', el.value.length >= 8);
+      }
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    // ==========================================
+    // 7/12 CROP EDITOR CARDS
+    // ==========================================
+    function renderCropEditorCards() {
+      const container = document.getElementById('cropEditorCards');
+      if (!container) return;
+      container.innerHTML = '';
+      window.cropsData = cropsData;
+
+      cropsData.forEach((row, idx) => {
+        const card = document.createElement('div');
+        card.className = 'crop-row-card';
+        const cropOpts = standardCrops.map(c =>
+          `<option value="${c}" ${row.crop === c ? 'selected' : ''}>${c}</option>`
+        ).join('');
+        const isCustomCrop = row.crop === 'इतर';
+        const displayCropName = isCustomCrop ? (row.customCrop || 'इतर पीक') : row.crop;
+
+        card.innerHTML = `
+          <div class="crop-card-top">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="crop-num-badge">${idx + 1}</span>
+              <strong style="font-size: 14.5px; color: #0f172a;">पीक #${idx + 1}: ${escapeHtml(displayCropName)}${row.gat ? ' • गट ' + escapeHtml(row.gat) : ''}</strong>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <button type="button" class="btn btn-sky-soft" style="padding: 5px 12px; font-size: 12px;" onclick="duplicateCropRow(${idx})" title="समान गटामध्ये दुसरे पीक जोडा">
+                <i class="fa fa-clone"></i> गट कॉपी
+              </button>
+              ${cropsData.length > 1 ? `<button type="button" class="btn btn-danger" style="padding: 5px 12px; font-size: 12px;" onclick="deleteCropRow(${idx})"><i class="fa fa-trash"></i> काढा</button>` : ''}
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">पिकाचे नाव</label>
+              <select style="padding: 8px 34px 8px 14px; font-size: 13.5px;" onchange="updateCropSelect(${idx}, this.value)">
+                ${cropOpts}
+              </select>
+              <input type="text" placeholder="पीक नाव टाईप करा" style="display: ${isCustomCrop ? 'block' : 'none'}; margin-top: 6px; padding: 8px 14px; font-size: 13px;" value="${escapeHtml(row.customCrop || '')}" oninput="updateCropField(${idx}, 'customCrop', this.value)" />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">गावाचे नाव (७/१२ गाव)</label>
+              <input type="text" list="savedMoujeList" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.village || '')}" placeholder="गावाचे नाव" oninput="updateCropField(${idx}, 'village', this.value)" />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">गट / सर्वे क्र.</label>
+              <input type="text" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.gat || '')}" placeholder="उदा. १४२" oninput="updateCropField(${idx}, 'gat', this.value)" />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">खाता नंबर</label>
+              <input type="text" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.khata || '')}" placeholder="उदा. ८६" oninput="updateCropField(${idx}, 'khata', this.value)" />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">गटाचे एकूण क्षेत्र</label>
+              <input type="text" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.area || '')}" placeholder="उदा. १.५०" oninput="updateCropField(${idx}, 'area', this.value)" />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label">लागवड दिनांक</label>
+              <input type="date" style="padding: 8px 14px; font-size: 13.5px;" value="${row.date || ''}" onchange="updateCropField(${idx}, 'date', this.value)" />
+            </div>
+
+            <div class="field-group" style="grid-column: 1 / -1; margin-bottom: 0;">
+              <label class="field-label">लागवड केलेले क्षेत्र (हेक्टर व आर)</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <input type="text" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.ha || '')}" placeholder="हेक्टर (उदा. १)" oninput="updateCropField(${idx}, 'ha', this.value)" />
+                <input type="text" style="padding: 8px 14px; font-size: 13.5px;" value="${escapeHtml(row.r || '')}" placeholder="आर (उदा. २०)" oninput="updateCropField(${idx}, 'r', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateCropSelect(idx, val) {
+      if (cropsData[idx]) {
+        cropsData[idx].crop = val;
+        renderCropEditorCards();
+        updateFormMetrics();
+        triggerPikperaAutoSave();
+      }
+    }
+
+    function updateCropField(idx, field, val) {
+      if (cropsData[idx]) {
+        cropsData[idx][field] = val;
+        updateFormMetrics();
+        triggerPikperaAutoSave();
+      }
+    }
+
+    function addCropRow(cropName = 'काजू') {
+      const moujeVal = document.getElementById('inpMouje')?.value?.trim();
+      const resVal = document.getElementById('inpResidenceVillage')?.value?.trim();
+      const defaultVillage = moujeVal || resVal || (cropsData[0]?.village || '');
+      cropsData.push({
+        village: defaultVillage,
+        gat: '',
+        khata: '',
+        area: '',
+        crop: cropName,
+        customCrop: '',
+        ha: '',
+        r: '',
+        date: document.getElementById('inpDate')?.value || ''
+      });
+      renderCropEditorCards();
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function duplicateCropRow(idx) {
+      const src = cropsData[idx];
+      if (!src) return;
+      const moujeVal = document.getElementById('inpMouje')?.value?.trim();
+      cropsData.push({
+        village: src.village || moujeVal || '',
+        gat: src.gat || '',
+        khata: src.khata || '',
+        area: src.area || '',
+        crop: 'हापूस आंबा',
+        customCrop: '',
+        ha: '',
+        r: '',
+        date: src.date || ''
+      });
+      renderCropEditorCards();
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+      showToast('✅ समान गट क्रमांकाची नवीन ओळ जोडली');
+    }
+
+    function deleteCropRow(idx) {
+      if (cropsData.length <= 1) return;
+      cropsData.splice(idx, 1);
+      renderCropEditorCards();
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+    }
+
+    function applyQuickCrop(cropName) {
+      const emptyRow = cropsData.find(r => (!r.gat && !r.ha && !r.r));
+      if (emptyRow) {
+        emptyRow.crop = cropName;
+        if (!emptyRow.village) {
+          emptyRow.village = document.getElementById('inpMouje')?.value?.trim() || '';
+        }
+        renderCropEditorCards();
+        updateFormMetrics();
+        triggerPikperaAutoSave();
+      } else {
+        addCropRow(cropName);
+      }
+    }
+
+    function autoCalculateTotalAreaFromCrops() {
+      const totals = computeCropsTotals();
+      if (totals.ha > 0 || totals.r > 0) {
+        const formatted = `${toDevanagariDigits(totals.ha)}.${toDevanagariDigits(String(totals.r).padStart(2, '0'))} हे.आर.`;
+        document.getElementById('inpTotalArea').value = formatted;
+        updateFormMetrics();
+        triggerPikperaAutoSave();
+        showToast(`✅ एकूण क्षेत्र ${formatted} भरले`);
+      } else {
+        showToast('कृपया आधी खालील पिकांमध्ये हेक्टर व आर भरा');
+      }
+    }
+
+    // ==========================================
+    // OFFICIAL A4 SHEET RENDERING & PRINT PREVIEW
+    // ==========================================
+    function renderDigitBoxes(containerId, totalBoxes, valueStr) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      const cleanVal = String(valueStr || '').replace(/\s+/g, '');
+      for (let i = 0; i < totalBoxes; i++) {
+        const div = document.createElement('div');
+        div.className = 'digit-cell';
+        div.textContent = cleanVal[i] || '';
+        container.appendChild(div);
+      }
+    }
+
+    function updateLivePreview() {
+      const scheme = document.getElementById('inpSchemeTitle').value.trim() || 'हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७';
+      document.getElementById('prevSchemeTitle').textContent = scheme;
+      document.getElementById('prevSeasonText').textContent = scheme.includes('खरीप') ? 'खरीप हंगाम २०२६-२७' : 'रब्बी हंगाम २०२६-२७';
+
+      const name = document.getElementById('inpFarmerName').value.trim();
+      document.getElementById('prevFarmerName').textContent = name || '___________________________';
+
+      const resVillage = document.getElementById('inpResidenceVillage').value.trim();
+      document.getElementById('prevResidenceVillage').textContent = resVillage || '________________';
+
+      let taluka = document.getElementById('selTaluka').value;
+      if (taluka === 'custom') taluka = document.getElementById('inpTaluka').value.trim();
+      document.getElementById('prevTaluka').textContent = taluka || 'कणकवली';
+
+      const dist = document.getElementById('inpDistrict').value.trim() || 'सिंधुदुर्ग';
+      document.getElementById('prevDistrict').textContent = dist;
+
+      const mouje = document.getElementById('inpMouje').value.trim();
+      document.getElementById('prevMouje').textContent = mouje || '________________';
+
+      const totalArea = document.getElementById('inpTotalArea').value.trim();
+      document.getElementById('prevTotalArea').textContent = totalArea || '________________';
+
+      const prevTbody = document.getElementById('prevCropTableBody');
+      prevTbody.innerHTML = '';
+      cropsData.forEach((rowData, i) => {
+        const tr = document.createElement('tr');
+        const displayDate = rowData.date ? formatDateDisplay(rowData.date) : '';
+        const rowNumMarathi = toDevanagariDigits(i + 1);
+        const finalCropName = rowData.crop === 'इतर' ? (rowData.customCrop || 'इतर पीक') : rowData.crop;
+
+        tr.innerHTML = `
+          <td style="font-weight: 800;">${rowNumMarathi}</td>
+          <td>${escapeHtml(rowData.village || '')}</td>
+          <td>${escapeHtml(rowData.gat || '')}</td>
+          <td>${escapeHtml(rowData.khata || '')}</td>
+          <td>${escapeHtml(rowData.area || '')}</td>
+          <td style="font-weight: 700;">${escapeHtml(finalCropName || '')}</td>
+          <td>${escapeHtml(rowData.ha || '')}</td>
+          <td>${escapeHtml(rowData.r || '')}</td>
+          <td style="font-size: 0.88rem;">${displayDate}</td>
+        `;
+        prevTbody.appendChild(tr);
+      });
+
+      renderDigitBoxes('prevAadhaarBoxes', 12, getAadhaarValue());
+      renderDigitBoxes('prevAccountBoxes', 16, document.getElementById('inpAccountNo').value.trim());
+      renderDigitBoxes('prevMobileBoxes', 10, document.getElementById('inpMobile').value.trim());
+      renderDigitBoxes('prevFarmerIdBoxes', 14, document.getElementById('inpFarmerId').value.trim());
+
+      document.getElementById('prevBankName').textContent = document.getElementById('inpBankName').value.trim() || '';
+      document.getElementById('prevIfsc').textContent = document.getElementById('inpIfsc').value.trim() || '';
+      document.getElementById('prevBranch').textContent = document.getElementById('inpBranch').value.trim() || '';
+      document.getElementById('prevPlace').textContent = document.getElementById('inpPlace').value.trim() || 'कणकवली';
+
+      const dateRaw = document.getElementById('inpDate').value;
+      if (dateRaw && dateRaw.includes('-')) {
+        const p = dateRaw.split('-');
+        document.getElementById('prevDate').textContent = `${p[2]} / ${p[1]} / ${p[0]}`;
+      } else {
+        document.getElementById('prevDate').textContent = '/ / 2026';
+      }
+    }
+
+    function handlePrintDensityChange(density) {
+      currentPrintDensity = density;
+      const radio = document.querySelector(`input[name="printDensityRadio"][value="${density}"]`);
+      if (radio) radio.checked = true;
+      const inner = document.getElementById('paperInnerBorder');
+      const table = document.getElementById('prevOfficialCropTable');
+      if (!inner || !table) return;
+      if (density === 'compact') {
+        inner.style.padding = '8px 12px 10px 12px';
+        table.style.fontSize = '0.88rem';
+      } else if (density === 'loose') {
+        inner.style.padding = '16px 20px 18px 20px';
+        table.style.fontSize = '0.98rem';
+      } else {
+        inner.style.padding = '12px 16px 14px 16px';
+        table.style.fontSize = '0.94rem';
+      }
+    }
+
+    function setPreviewZoom(val) {
+      const sheet = document.getElementById('printableA4Document');
+      if (!sheet) return;
+      document.querySelectorAll('.btn-zoom').forEach(b => b.classList.remove('active'));
+
+      if (val === 'fit') {
+        const availableW = Math.min(window.innerWidth - 40, 860);
+        const sheetW = 210 * 3.7795275591;
+        currentZoom = Math.min(1, Math.max(0.55, availableW / sheetW));
+      } else {
+        currentZoom = val;
+      }
+      sheet.style.transform = `scale(${currentZoom})`;
+      const btn = Array.from(document.querySelectorAll('.btn-zoom')).find(b =>
+        val === 'fit' ? b.textContent.trim() === 'Fit' : b.textContent.includes(Math.round(val * 100))
+      );
+      if (btn) btn.classList.add('active');
+    }
+
+    function getMissingRequired() {
+      const missing = [];
+      if (!document.getElementById('inpFarmerName').value.trim()) missing.push('शेतकऱ्याचे नाव');
+      if (!document.getElementById('inpResidenceVillage').value.trim()) missing.push('राहणारे गाव');
+      if (!document.getElementById('inpMouje').value.trim()) missing.push('मौजे (शेतीचे गाव)');
+      if (getAadhaarValue().length !== 12) missing.push('आधार नंबर (१२ अंक)');
+      if (document.getElementById('inpMobile').value.trim().length !== 10) missing.push('मोबाईल नंबर (१० अंक)');
+      if (!document.getElementById('inpAccountNo').value.trim()) missing.push('बँक खाते क्रमांक');
+      if (!document.getElementById('f-consent')?.checked) missing.push('घोषणापत्र संमती');
+      return missing;
+    }
+
+    function openPdfPreview(showWarningIfMissing = false) {
+      updateLivePreview();
+      const warnEl = document.getElementById('preview-warning');
+      const missing = getMissingRequired();
+      if (showWarningIfMissing && missing.length) {
+        warnEl.innerHTML = `⚠️ <strong>सूचना (Missing fields):</strong> ${missing.join(', ')} — आपण ती माहिती भरू शकता किंवा <strong>Print A4 Page</strong> दाबून थेट प्रिंट काढू शकता.`;
+        warnEl.classList.add('show');
+      } else {
+        warnEl.classList.remove('show');
+      }
+      document.getElementById('print-sheet-wrapper').classList.add('preview-active');
+      setPreviewZoom(window.innerWidth < 850 ? 'fit' : currentZoom);
+    }
+
+    function closePdfPreview() {
+      document.getElementById('print-sheet-wrapper').classList.remove('preview-active');
+    }
+
+    async function doDirectPrint() {
+      updateLivePreview();
+      await savePikperaToServer(false);
+      window.print();
+    }
+
+    async function validateAndPrint() {
+      updateLivePreview();
+      const missing = getMissingRequired();
+      if (missing.length) {
+        showToast('⚠️ अपूर्ण माहिती: ' + missing.join(', '), 3800);
+        openPdfPreview(true);
+        return;
+      }
+      await savePikperaToServer(false);
+      window.print();
+    }
+
+    function printBlankForm() {
+      const savedState = getFormState();
+      document.getElementById('prevFarmerName').textContent = '___________________________';
+      document.getElementById('prevResidenceVillage').textContent = '________________';
+      document.getElementById('prevTaluka').textContent = '________________';
+      document.getElementById('prevMouje').textContent = '________________';
+      document.getElementById('prevTotalArea').textContent = '________________';
+
+      const prevTbody = document.getElementById('prevCropTableBody');
+      prevTbody.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 800;">${toDevanagariDigits(i + 1)}</td>
+          <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+          <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        `;
+        prevTbody.appendChild(tr);
+      }
+
+      renderDigitBoxes('prevAadhaarBoxes', 12, '');
+      renderDigitBoxes('prevAccountBoxes', 16, '');
+      renderDigitBoxes('prevMobileBoxes', 10, '');
+      renderDigitBoxes('prevFarmerIdBoxes', 14, '');
+      document.getElementById('prevBankName').innerHTML = '&nbsp;';
+      document.getElementById('prevIfsc').innerHTML = '&nbsp;';
+      document.getElementById('prevBranch').innerHTML = '&nbsp;';
+      document.getElementById('prevPlace').textContent = '________________';
+      document.getElementById('prevDate').textContent = '    /    / 2026';
+
+      window.print();
+      let restored = false;
+      const doRestore = () => {
+        if (!restored) {
+          restored = true;
+          restoreFormState(savedState);
+          window.removeEventListener('afterprint', doRestore);
+        }
+      };
+      window.addEventListener('afterprint', doRestore);
+      setTimeout(doRestore, 400);
+    }
+
+    window.addEventListener('beforeprint', updateLivePreview);
+
+    // ==========================================
+    // FORM STATE SERIALIZATION (V1 COMPATIBLE)
+    // ==========================================
+    function getFormState() {
+      const schemeRadioVal = document.querySelector('input[name="schemeRadio"]:checked')?.value || 'हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७';
+      const distSel = document.getElementById('selDistrict').value;
+      const distActual = distSel === 'custom' ? document.getElementById('inpDistrict').value.trim() : distSel;
+
+      return {
+        schemeTitle: document.getElementById('inpSchemeTitle').value,
+        schemeSel: schemeRadioVal,
+        farmerName: document.getElementById('inpFarmerName').value,
+        residenceVillage: document.getElementById('inpResidenceVillage').value,
+        district: distActual,
+        districtSel: distSel,
+        districtCustom: document.getElementById('inpDistrict').value,
+        talukaSel: document.getElementById('selTaluka').value,
+        talukaCustom: document.getElementById('inpTaluka').value,
+        mouje: document.getElementById('inpMouje').value,
+        totalArea: document.getElementById('inpTotalArea').value,
+        cropsData: cropsData,
+        aadhaar: getAadhaarValue(),
+        mobile: document.getElementById('inpMobile').value,
+        accountNo: document.getElementById('inpAccountNo').value,
+        bankSel: document.getElementById('selBankName').value,
+        bankName: document.getElementById('inpBankName').value,
+        ifsc: document.getElementById('inpIfsc').value,
+        branch: document.getElementById('inpBranch').value,
+        farmerId: document.getElementById('inpFarmerId').value,
+        place: document.getElementById('inpPlace').value,
+        date: document.getElementById('inpDate').value,
+        printDensity: currentPrintDensity
+      };
+    }
+
+    function restoreFormState(state) {
+      if (!state) return;
+
+      if (state.schemeSel) {
+        const radio = document.querySelector(`input[name="schemeRadio"][value="${CSS.escape(state.schemeSel)}"]`);
+        if (radio) {
+          radio.checked = true;
+          handleSchemeRadio(state.schemeSel);
+        } else {
+          const customRadio = document.querySelector('input[name="schemeRadio"][value="custom"]');
+          if (customRadio) {
+            customRadio.checked = true;
+            handleSchemeRadio('custom');
+          }
+        }
+      }
+      if (state.schemeTitle) document.getElementById('inpSchemeTitle').value = state.schemeTitle;
+
+      document.getElementById('inpFarmerName').value = state.farmerName || '';
+      document.getElementById('inpResidenceVillage').value = state.residenceVillage || '';
+
+      if (state.districtSel) {
+        document.getElementById('selDistrict').value = state.districtSel;
+        handleDistrictChange(state.districtSel);
+      }
+      if (state.districtCustom) document.getElementById('inpDistrict').value = state.districtCustom;
+
+      if (state.talukaSel) {
+        document.getElementById('selTaluka').value = state.talukaSel;
+        handleTalukaSelect(state.talukaSel);
+      }
+      if (state.talukaCustom) document.getElementById('inpTaluka').value = state.talukaCustom;
+
+      const farmMouje = state.mouje || state.residenceVillage || '';
+      document.getElementById('inpMouje').value = farmMouje;
+      document.getElementById('inpTotalArea').value = state.totalArea || '';
+
+      const incomingCrops = state.cropsData || state._cropsData;
+      if (Array.isArray(incomingCrops) && incomingCrops.length > 0) {
+        cropsData = incomingCrops.map(c => ({
+          village: c.village || farmMouje,
+          gat: c.gat || '',
+          khata: c.khata || '',
+          area: c.area || '',
+          crop: c.crop || 'काजू',
+          customCrop: c.customCrop || '',
+          ha: c.ha || '',
+          r: c.r || '',
+          date: c.date || ''
+        }));
+      } else {
+        cropsData = [{ village: farmMouje, gat: '', khata: '', area: '', crop: 'काजू', customCrop: '', ha: '', r: '', date: '' }];
+      }
+      window.cropsData = cropsData;
+      renderCropEditorCards();
+
+      setAadhaarValue(state.aadhaar || '');
+      document.getElementById('inpMobile').value = state.mobile || '';
+      handleMobileInput(document.getElementById('inpMobile'));
+
+      document.getElementById('inpAccountNo').value = state.accountNo || '';
+      handleAccountInput(document.getElementById('inpAccountNo'));
+
+      if (state.bankSel) {
+        document.getElementById('selBankName').value = state.bankSel;
+        handleBankSelect(state.bankSel);
+      } else if (state.bankName) {
+        const bankSelEl = document.getElementById('selBankName');
+        const matched = Array.from(bankSelEl.options).find(o => o.value === state.bankName);
+        if (matched) {
+          bankSelEl.value = state.bankName;
+          handleBankSelect(state.bankName);
+        } else {
+          bankSelEl.value = 'custom';
+          handleBankSelect('custom');
+        }
+      }
+      if (state.bankName) document.getElementById('inpBankName').value = state.bankName;
+      if (state.ifsc) document.getElementById('inpIfsc').value = state.ifsc;
+      if (state.branch) document.getElementById('inpBranch').value = state.branch;
+
+      document.getElementById('inpFarmerId').value = state.farmerId || '';
+      handleFarmerIdInput(document.getElementById('inpFarmerId'));
+
+      if (state.place) document.getElementById('inpPlace').value = state.place;
+      if (state.date) document.getElementById('inpDate').value = state.date;
+      if (state.printDensity) handlePrintDensityChange(state.printDensity);
+
+      updateFormMetrics();
+    }
+    window.restoreFormState = restoreFormState;
+    window.renderCropEditorCards = renderCropEditorCards;
+    window.syncAll = updateLivePreview;
+
+    // ==========================================
+    // DEMO & RESET & LOAD DRAFT
+    // ==========================================
+    function fillSampleData() {
+      const rDefault = document.querySelector('input[name="schemeRadio"][value="हवामान आधारीत फळपिक विमा योजना रब्बी हंगाम २०२६-२७"]');
+      if (rDefault) { rDefault.checked = true; handleSchemeRadio(rDefault.value); }
+
+      document.getElementById('inpFarmerName').value = 'संजय बाबाजी सावंत';
+      document.getElementById('inpResidenceVillage').value = 'कळसुली';
+      document.getElementById('selDistrict').value = 'सिंधुदुर्ग';
+      handleDistrictChange('सिंधुदुर्ग');
+      document.getElementById('selTaluka').value = 'कणकवली';
+      handleTalukaSelect('कणकवली');
+
+      document.getElementById('inpMouje').value = 'कळसुली';
+      document.getElementById('inpTotalArea').value = '२.०० हे.आर.';
+
+      cropsData = [
+        { village: 'कळसुली', gat: '१४२', khata: '८६', area: '१.५०', crop: 'काजू', customCrop: '', ha: '१', r: '२०', date: '2026-09-15' },
+        { village: 'कळसुली', gat: '१४२', khata: '८६', area: '०.८५', crop: 'हापूस आंबा', customCrop: '', ha: '०', r: '८०', date: '2026-09-18' }
+      ];
+      window.cropsData = cropsData;
+      renderCropEditorCards();
+
+      setAadhaarValue('849201938472');
+      document.getElementById('inpMobile').value = '9421147820';
+      handleMobileInput(document.getElementById('inpMobile'));
+
+      document.getElementById('selBankName').value = 'सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या.';
+      handleBankSelect('सिंधुदुर्ग जिल्हा मध्यवर्ती सहकारी बँक मर्या.');
+      document.getElementById('inpAccountNo').value = '34829104859';
+      handleAccountInput(document.getElementById('inpAccountNo'));
+
+      document.getElementById('inpFarmerId').value = 'MH2689201847';
+      handleFarmerIdInput(document.getElementById('inpFarmerId'));
+      document.getElementById('inpPlace').value = 'कणकवली';
+
+      expandAll();
+      updateFormMetrics();
+      triggerPikperaAutoSave();
+      showToast('✨ नमुना माहिती भरली!');
+    }
+
+    function clearAll() {
+      if (!confirm('नवीन फॉर्म भरण्यासाठी सध्याची सर्व माहिती साफ करायची का?')) return;
+      currentAppId = null;
+      window.__CUSTOM_FORM_APP_ID__ = null;
+
+      document.getElementById('inpFarmerName').value = '';
+      document.getElementById('inpResidenceVillage').value = '';
+      document.getElementById('inpMouje').value = '';
+      document.getElementById('inpTotalArea').value = '';
+
+      cropsData = [{ village: '', gat: '', khata: '', area: '', crop: 'काजू', customCrop: '', ha: '', r: '', date: '' }];
+      window.cropsData = cropsData;
+      renderCropEditorCards();
+
+      setAadhaarValue('');
+      document.getElementById('inpMobile').value = '';
+      handleMobileInput(document.getElementById('inpMobile'));
+      document.getElementById('inpAccountNo').value = '';
+      handleAccountInput(document.getElementById('inpAccountNo'));
+      document.getElementById('inpFarmerId').value = '';
+      handleFarmerIdInput(document.getElementById('inpFarmerId'));
+
+      document.getElementById('inpDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('selSavedProfile').value = '';
+
+      localStorage.removeItem(PIKPERA_STORAGE_KEY);
+      updateFormMetrics();
+      showToast('🗑️ नवीन कोरा फॉर्म तयार!');
+    }
+
+    function loadSavedDraft() {
+      try {
+        const raw = localStorage.getItem(PIKPERA_STORAGE_KEY);
+        if (!raw) {
+          showToast('मागील सेव्ह केलेला ड्राफ्ट सापडला नाही; नोंदवही तपासू शकता');
+          return;
+        }
+        const state = JSON.parse(raw);
+        restoreFormState(state);
+        expandAll();
+        showToast('✅ मागील ड्राफ्ट लोड केला!');
+      } catch (e) {
+        console.error(e);
+        showToast('❌ ड्राफ्ट लोड करताना त्रुटी');
+      }
+    }
+
+    // ==========================================
+    // DATALISTS, QUICK PROFILES & SUPABASE SERVER
+    // ==========================================
+    function initVillageAndProfileDatalists() {
+      let villages = [];
+      try {
+        villages = JSON.parse(localStorage.getItem(PIKPERA_VILLAGES_KEY) || '[]');
+      } catch (e) {}
+
+      // Also include mouje/village from cached server/local profiles
+      let farmers = [];
+      try {
+        const rawProfs = JSON.parse(localStorage.getItem(PIKPERA_PROFILES_KEY) || '[]');
+        rawProfs.forEach(p => {
+          const fn = p.applicantName || p.fullName || p.formData?.farmerName;
+          const mv = p.formData?.mouje || p.formData?.residenceVillage;
+          if (fn) farmers.push(fn);
+          if (mv) villages.push(mv);
+        });
+      } catch (e) {}
+
+      const allVillages = Array.from(new Set([...villages, ...DEFAULT_VILLAGES])).filter(Boolean).sort();
+      const vOpts = allVillages.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+
+      const moujeList = document.getElementById('savedMoujeList');
+      const resList = document.getElementById('savedResidenceList');
+      if (moujeList) moujeList.innerHTML = vOpts;
+      if (resList) resList.innerHTML = vOpts;
+
+      const farmerList = document.getElementById('savedFarmerList');
+      if (farmerList) {
+        farmerList.innerHTML = Array.from(new Set(farmers)).map(f => `<option value="${escapeHtml(f)}"></option>`).join('');
+      }
+
+      refreshSavedProfilesDropdown();
+    }
+
+    function saveVillageToDatalist(v) {
+      if (!v || !v.trim()) return;
+      v = v.trim();
+      let villages = [];
+      try { villages = JSON.parse(localStorage.getItem(PIKPERA_VILLAGES_KEY) || '[]'); } catch (e) {}
+      if (!villages.includes(v)) {
+        villages.push(v);
+        localStorage.setItem(PIKPERA_VILLAGES_KEY, JSON.stringify(villages));
+        initVillageAndProfileDatalists();
+      }
+    }
+
+    function collectLocalPikperaRecords() {
+      let records = [];
+      try {
+        const all = JSON.parse(localStorage.getItem('emudra_form_history') || '[]');
+        records = all.filter(r => r.formType === 'pikpera' || r.formType === 'pikpera-v2' || (r.appId && r.appId.startsWith('PIK-')));
+      } catch (e) {}
+
+      try {
+        const profs = JSON.parse(localStorage.getItem(PIKPERA_PROFILES_KEY) || '[]');
+        profs.forEach(p => {
+          if (!records.some(r => r.appId === p.appId)) records.push(p);
+        });
+      } catch (e) {}
+
+      pikperaCachedRecords.forEach(s => {
+        if (!records.some(r => r.appId === s.appId)) records.push(s);
+      });
+
+      records.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      return records;
+    }
+
+    function refreshSavedProfilesDropdown() {
+      const sel = document.getElementById('selSavedProfile');
+      if (!sel) return;
+      const curSelected = sel.value;
+      const records = collectLocalPikperaRecords();
+
+      sel.innerHTML = '<option value="">-- सेव्ह केलेल्या शेतकऱ्यांमधून निवडा --</option>';
+      if (records.length === 0) {
+        sel.innerHTML += '<option value="" disabled>(अद्याप कोणताही शेतकरी सेव्ह नाही)</option>';
+      } else {
+        records.forEach(r => {
+          const name = r.applicantName || r.fullName || r.formData?.farmerName || 'अनामिक शेतकरी';
+          const mouje = r.formData?.mouje || r.formData?.residenceVillage || r.address || '';
+          const appId = r.appId || '';
+          sel.innerHTML += `<option value="${escapeHtml(appId)}">${escapeHtml(name)}${mouje ? ' • ' + escapeHtml(mouje) : ''} [${escapeHtml(appId)}]</option>`;
+        });
+      }
+      if (curSelected) sel.value = curSelected;
+      updateHistoryCountBadge(records.length);
+    }
+
+    function handleSelectSavedProfile(appId) {
+      if (!appId) return;
+      loadPikperaRecordIntoForm(appId);
+    }
+
+    function updateHistoryCountBadge(count) {
+      const numEl = document.getElementById('historyCountNum');
+      if (!numEl) return;
+      if (count === undefined) count = collectLocalPikperaRecords().length;
+      numEl.textContent = count;
+    }
+
+    async function syncServerProfilesSilently() {
+      if (window.DB && typeof window.DB.getFormHistory === 'function') {
+        try {
+          const allForms = await window.DB.getFormHistory();
+          if (Array.isArray(allForms)) {
+            pikperaCachedRecords = allForms.filter(f =>
+              f.formType === 'pikpera' || f.formType === 'pikpera-v2' || (f.appId && f.appId.startsWith('PIK-'))
+            );
+            refreshSavedProfilesDropdown();
+            // Cache villages from server records
+            pikperaCachedRecords.forEach(r => {
+              if (r.formData?.mouje) saveVillageToDatalist(r.formData.mouje);
+            });
+          }
+        } catch (e) {
+          console.warn('Silent server sync warning:', e);
+        }
+      }
+    }
+
+    async function savePikperaToServer(showFeedback = true) {
+      const farmerName = document.getElementById('inpFarmerName').value.trim();
+      const formState = getFormState();
+
+      // Always keep local draft safe even if farmer name is not typed yet
+      try {
+        localStorage.setItem(PIKPERA_STORAGE_KEY, JSON.stringify(formState));
+      } catch (e) {}
+
+      if (!farmerName) {
+        if (showFeedback) showToast('⚠️ सर्व्हरवर सेव्ह करण्यासाठी कृपया शेतकऱ्याचे नाव भरा.');
+        return false;
+      }
+
+      const resVillage = formState.residenceVillage.trim();
+      const mouje = formState.mouje.trim();
+      if (resVillage) saveVillageToDatalist(resVillage);
+      if (mouje) saveVillageToDatalist(mouje);
+      cropsData.forEach(c => { if (c.village) saveVillageToDatalist(c.village); });
+
+      if (!currentAppId) {
+        currentAppId = 'PIK-' + Date.now().toString().slice(-6);
+      }
+      window.__CUSTOM_FORM_APP_ID__ = currentAppId;
+
+      const formRecord = {
+        appId: currentAppId,
+        prefix: 'PIK',
+        formType: 'pikpera-v2',
+        formTitle: 'ई-पीक पाहणी / फळपिक विमा पिकपेरा स्वयंघोषणापत्र (v2.0)',
+        applicantName: farmerName,
+        mobile: formState.mobile,
+        aadhaar: formState.aadhaar,
+        address: mouje ? `मौजे ${mouje}, ता. ${formState.talukaSel === 'custom' ? formState.talukaCustom : formState.talukaSel}` : resVillage,
+        purpose: formState.schemeTitle || 'फळपिक विमा योजना २०२६-२७',
+        timestamp: new Date().toISOString(),
+        status: 'saved',
+        formData: formState,
+        _cropsData: cropsData
+      };
+
+      try {
+        let profiles = JSON.parse(localStorage.getItem(PIKPERA_PROFILES_KEY) || '[]');
+        const idx = profiles.findIndex(p => p.appId === currentAppId);
+        if (idx >= 0) profiles[idx] = formRecord;
+        else profiles.unshift(formRecord);
+        if (profiles.length > 60) profiles = profiles.slice(0, 60);
+        localStorage.setItem(PIKPERA_PROFILES_KEY, JSON.stringify(profiles));
+      } catch (e) {}
+
+      if (window.DB && typeof window.DB.saveFormHistory === 'function') {
+        try {
+          await window.DB.saveFormHistory(formRecord);
+        } catch (err) {
+          console.warn('Supabase saveFormHistory warning:', err);
+        }
+      }
+
+      const timeStr = new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const kpiSaved = document.getElementById('kpi-saved');
+      if (kpiSaved) kpiSaved.textContent = timeStr;
+
+      const badge = document.getElementById('pikperaAutoSaveBadge');
+      if (badge) {
+        badge.innerHTML = '<i class="fa fa-circle-check" style="color: #16a34a;"></i> सर्व्हर सिंक';
+        badge.style.borderColor = '#86efac';
+        badge.style.background = '#ffffff';
+      }
+
+      refreshSavedProfilesDropdown();
+
+      if (showFeedback) {
+        showToast(`✅ ${farmerName} यांची माहिती सर्व्हरवर सेव्ह झाली! [${currentAppId}]`);
+      }
+      return true;
+    }
+
+    function triggerPikperaAutoSave() {
+      const badge = document.getElementById('pikperaAutoSaveBadge');
+      if (badge) {
+        badge.innerHTML = '<i class="fa fa-arrows-rotate fa-spin" style="color: #0284c7;"></i> सेव्ह होत आहे...';
+        badge.style.borderColor = '#7dd3fc';
+        badge.style.background = '#f0f9ff';
+      }
+      clearTimeout(pikperaAutoSaveTimer);
+      pikperaAutoSaveTimer = setTimeout(() => {
+        savePikperaToServer(false);
+      }, 700);
+    }
+
+    // ==========================================
+    // SERVER HISTORY MODAL
+    // ==========================================
+    function openPikperaHistoryModal() {
+      const modal = document.getElementById('pikperaHistoryModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        loadPikperaServerRecords();
+      }
+    }
+
+    function closePikperaHistoryModal() {
+      const modal = document.getElementById('pikperaHistoryModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function loadPikperaServerRecords() {
+      const container = document.getElementById('pikperaHistoryListContainer');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div style="text-align: center; padding: 30px; color: #64748b;">
+          <i class="fa fa-circle-notch fa-spin" style="font-size: 28px; color: #059669; margin-bottom: 8px;"></i>
+          <p style="font-weight: 700;">क्लाउड सर्व्हरवरून नोंदी लोड होत आहेत...</p>
+        </div>
+      `;
+
+      await syncServerProfilesSilently();
+      const records = collectLocalPikperaRecords();
+      pikperaCachedRecords = records;
+      renderPikperaHistoryTable(records);
+    }
+
+    function renderPikperaHistoryTable(list) {
+      const container = document.getElementById('pikperaHistoryListContainer');
+      if (!container) return;
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+            <i class="fa fa-wheat-awn" style="font-size: 42px; color: #cbd5e1; margin-bottom: 10px;"></i>
+            <h4 style="color: #475569; margin-bottom: 4px;">अद्याप कोणतीही पिकपेरा नोंद सेव्ह नाही</h4>
+            <p style="font-size: 13px;">शेतकऱ्याची माहिती भरून Save किंवा Print केल्यास नोंदी येथे व ड्रॉपडाऊनमध्ये दिसतील.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rowsHtml = list.map((item, idx) => {
+        const appId = item.appId || 'PIK-' + (idx + 1);
+        const name = item.applicantName || item.fullName || item.formData?.farmerName || 'अनामिक शेतकरी';
+        const mobile = item.mobile || item.formData?.mobile || '-';
+        const mouje = item.formData?.mouje || item.formData?.residenceVillage || item.address || '-';
+        const crops = item.formData?.cropsData || item._cropsData || [];
+        const cropsSummary = crops.map(c => c.crop + (c.gat ? ' (' + c.gat + ')' : '')).join(', ') || 'माहिती उपलब्ध';
+        const dateFormatted = item.dateFormatted || (item.timestamp ? item.timestamp.split('T')[0] : '-');
+
+        return `
+          <tr>
+            <td style="font-weight: 800;">${idx + 1}</td>
+            <td><span class="badge-app-id">${escapeHtml(appId)}</span></td>
+            <td>
+              <strong style="color: #064e3b;">${escapeHtml(name)}</strong>
+              <div style="font-size: 11.5px; color: #64748b;">मोबाईल: ${escapeHtml(mobile)}</div>
+            </td>
+            <td><strong>${escapeHtml(mouje)}</strong></td>
+            <td>
+              <div style="font-size: 12.5px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(cropsSummary)}">
+                🌾 ${escapeHtml(cropsSummary)}
+              </div>
+            </td>
+            <td style="font-size: 12px; color: #475569;">
+              ${escapeHtml(dateFormatted)}<br>
+              <span class="badge-cloud-sync"><i class="fa fa-cloud"></i> सेव्ह</span>
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button type="button" class="btn-table-action" style="background: #1a73e8; color: #fff; margin-right: 4px;" onclick="loadPikperaRecordIntoForm('${escapeHtml(appId)}')">
+                <i class="fa fa-pen-to-square"></i> लोड करा
+              </button>
+              <button type="button" class="btn-table-action" style="background: #fee2e2; color: #dc2626;" onclick="deletePikperaRecord('${escapeHtml(appId)}')">
+                <i class="fa fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="history-records-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;">#</th>
+              <th>नोंद क्र.</th>
+              <th>शेतकऱ्याचे नाव</th>
+              <th>मौजे (गाव)</th>
+              <th>७/१२ पिके व गट</th>
+              <th>दिनांक</th>
+              <th style="text-align: right;">कृती</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function filterPikperaHistory(q) {
+      const records = collectLocalPikperaRecords();
+      if (!q || !q.trim()) {
+        renderPikperaHistoryTable(records);
+        return;
+      }
+      q = q.trim().toLowerCase();
+      const filtered = records.filter(r => {
+        const hay = [
+          r.applicantName, r.fullName, r.appId, r.mobile, r.address,
+          r.formData?.farmerName, r.formData?.mouje, r.formData?.residenceVillage,
+          JSON.stringify(r.formData?.cropsData || r._cropsData || [])
+        ].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+      renderPikperaHistoryTable(filtered);
+    }
+
+    function loadPikperaRecordIntoForm(appId) {
+      const records = collectLocalPikperaRecords();
+      const found = records.find(r => r.appId === appId);
+      if (!found) {
+        showToast('❌ नोंद सापडली नाही');
+        return;
+      }
+
+      currentAppId = found.appId;
+      window.__CUSTOM_FORM_APP_ID__ = currentAppId;
+
+      if (found.formData) {
+        restoreFormState(found.formData);
+      }
+      const selProf = document.getElementById('selSavedProfile');
+      if (selProf) selProf.value = appId;
+
+      expandAll();
+      closePikperaHistoryModal();
+      showToast(`✅ ${document.getElementById('inpFarmerName').value || 'शेतकरी'} यांची माहिती लोड केली!`);
+    }
+
+    async function deletePikperaRecord(appId) {
+      if (!confirm('ही नोंद सर्व्हर व स्थानिक नोंदवहीतून कायमची काढून टाकायची का?')) return;
+
+      try {
+        const list = JSON.parse(localStorage.getItem('emudra_form_history') || '[]').filter(r => r.appId !== appId);
+        localStorage.setItem('emudra_form_history', JSON.stringify(list));
+      } catch (e) {}
+
+      try {
+        const profs = JSON.parse(localStorage.getItem(PIKPERA_PROFILES_KEY) || '[]').filter(p => p.appId !== appId);
+        localStorage.setItem(PIKPERA_PROFILES_KEY, JSON.stringify(profs));
+      } catch (e) {}
+
+      if (window.DB && typeof window.DB.deleteFormRecord === 'function') {
+        try { await window.DB.deleteFormRecord(appId); } catch (e) {}
+      }
+
+      pikperaCachedRecords = pikperaCachedRecords.filter(r => r.appId !== appId);
+      renderPikperaHistoryTable(collectLocalPikperaRecords());
+      refreshSavedProfilesDropdown();
+      showToast('🗑️ नोंद यशस्वीरीत्या काढून टाकली');
+    }
+
+    // ==========================================
+    // KEYBOARD SHORTCUTS & INITIALIZATION
+    // ==========================================
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closePdfPreview();
+        closePikperaHistoryModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('inpDate').value = today;
+
+      handleDistrictChange('सिंधुदुर्ग');
+      initVillageAndProfileDatalists();
+      renderCropEditorCards();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get('edit_app_id');
+
+      if (!editId) {
+        const rawDraft = localStorage.getItem(PIKPERA_STORAGE_KEY);
+        if (rawDraft) {
+          try {
+            restoreFormState(JSON.parse(rawDraft));
+            showToast('💾 मागील Draft लोड केला', 2800);
+          } catch (e) {}
+        }
+      } else {
+        currentAppId = editId;
+        window.__CUSTOM_FORM_APP_ID__ = editId;
+      }
+
+      updateFormMetrics();
+      setTimeout(syncServerProfilesSilently, 500);
+    });
+  </script>
+
+  <!-- Supabase Cloud Server Database Client -->
+  <script src="js/supabase-db.js"></script>
+  <!-- Universal Form History Tracker -->
+  <script src="js/universal-form-history.js"></script>
+</body>
+</html>

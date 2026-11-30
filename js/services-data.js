@@ -1111,6 +1111,18 @@ const DEFAULT_IMPORTANT_LINKS = [
     url: "agristek-id-card.html",
     isInternal: true
   },
+  // ✨ फळपिक विमा पीकपेरा स्वयंघोषणापत्र v2.0
+  {
+    id: "link-pikpera-v2",
+    category: "शेतकरी व कृषी योजना",
+    icon: "fa-solid fa-wheat-awn",
+    title_mr: "✨ फळपिक विमा पीकपेरा स्वयंघोषणापत्र v2.0 (New App)",
+    title_en: "Pikpera v2.0 Crop Sowing Declaration Application",
+    desc_mr: "प्रगत मल्टी-सेक्शन फॉर्म अ‍ॅप: सर्व्हरवर सेव्ह केलेले शेतकरी प्रोफाइल ड्रॉपडाऊन, ७/१२ गाव ऑटो-फेच, ३-बॉक्स आधार इनपुट आणि १-क्लिक A4 प्रिंट प्रीव्ह्यू.",
+    desc_en: "Modern Pikpera v2.0 multi-section form app with server farmer profile selector, auto farm-village sync across 7/12 crop cards, and full-screen A4 print preview.",
+    url: "pikpera-v2.html",
+    isInternal: true
+  },
   // 🌾 फळपिक विमा पीकपेरा स्वयंघोषणापत्र २०२६-२७ (हवामान आधारीत रब्बी हंगाम)
   {
     id: "link-pikpera",
