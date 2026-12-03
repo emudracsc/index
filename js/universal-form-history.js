@@ -49,6 +49,7 @@
       'ghareli-kamgar': 'GHR',
       'ghareli-kamgar-sangnakikaran': 'GKS',
       'pikpera': 'PIK',
+      'pikpera-v2': 'PIK',
       'samaik-sahmatipatra': 'SMP',
       'eaadhaar-print': 'EAD',
       'aero': 'AER',
@@ -84,6 +85,7 @@
       'ghareli-kamgar': 'महाराष्ट्र घरेलू कामगार नोंदणी अर्ज (नमुना च)',
       'ghareli-kamgar-sangnakikaran': 'घरेलू कामगार संगणकीकरण माहिती व मालकाचे प्रमाणपत्र',
       'pikpera': 'ई-पीक पाहणी / पीकपेरा स्वयंघोषणापत्र',
+      'pikpera-v2': 'ई-पीक पाहणी / पीकपेरा स्वयंघोषणापत्र (v2.0)',
       'samaik-sahmatipatra': 'फळपिक विमा सामाईक सहमतीपत्र',
       'eaadhaar-print': 'e-Aadhaar PVC कार्ड प्रिंट',
       'aero': 'Aero ई-सेवा अहवाल',
@@ -389,10 +391,13 @@
     var urlParams = new URLSearchParams(window.location.search);
     var existingAppId = urlParams.get('edit_app_id');
 
+    if (window.__CUSTOM_FORM_APP_ID__) {
+      currentSessionAppId = window.__CUSTOM_FORM_APP_ID__;
+    }
     if (!currentSessionAppId) {
       currentSessionAppId = existingAppId || (prefix + '-' + Math.floor(100000 + Math.random() * 900000));
     }
-    var targetAppId = existingAppId || currentSessionAppId;
+    var targetAppId = window.__CUSTOM_FORM_APP_ID__ || existingAppId || currentSessionAppId;
 
     var userMobile = loggedInUser ? loggedInUser.mobile : (meta.mobile || '');
     var userName = loggedInUser ? loggedInUser.name : (meta.applicantName || '');

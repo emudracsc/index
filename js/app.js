@@ -3233,6 +3233,9 @@ function getFormTargetPage(formType) {
   if (normalized.includes("gharelu") || normalized.includes("ghareli") || normalized.includes("domestic") || normalized.includes("gharkamgar")) {
     return "gharelu-kamgar.html";
   }
+  if (normalized.includes("pikpera-v2") || normalized.includes("pikpera v2")) {
+    return "pikpera-v2.html";
+  }
   if (normalized.includes("pikpera")) {
     return "Pikpera.html";
   }
