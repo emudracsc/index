@@ -1955,6 +1955,23 @@ const DEFAULT_SOFTWARES_DATA = [
     isDefault: true
   },
   {
+    id: "soft-dsc-auto-pin",
+    name_mr: "DSC Auto-PIN Setup (ऑटो पिन व 1-Month सबस्क्रिप्शन)",
+    name_en: "DSC Auto-PIN Auto-Filler Setup (1-Month License)",
+    category: "dsc",
+    category_mr: "डिजिटल सिग्नेचर (DSC)",
+    category_en: "Digital Signature (DSC)",
+    version: "v1.0.0",
+    size: "105 KB",
+    icon: "fa-solid fa-key",
+    os: "Windows 10 / 11",
+    downloadUrl: "softwares/DscPinAutoFillSetup.exe",
+    fileName: "DscPinAutoFillSetup.exe",
+    desc_mr: "DSC Signer / NICDSign / Watchdata PROXKey पॉपअपमध्ये RAM मेमरीद्वारे आपोआप PIN भरून सबमिट करणारे सॉफ्टवेअर (Pause/Resume व १ महिना सबस्क्रिप्शन).",
+    desc_en: "Automatically fills & submits DSC Signer / NICDSign / PROXKey PIN popups from RAM with Pause/Resume and 1-month subscription.",
+    isDefault: true
+  },
+  {
     id: "soft-java-jre",
     name_mr: "Java JRE 8 (32-bit & 64-bit) for MahaOnline",
     name_en: "Java JRE 8 for MahaOnline & Land Records",
