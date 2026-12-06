@@ -407,7 +407,7 @@
     .cropper-placeholder { text-align: center; color: var(--text-muted); padding: 2rem; }
     .cropper-placeholder i { font-size: 3.4rem; color: rgba(56, 189, 248, 0.3); margin-bottom: 0.8rem; display: block; }
 
-    /* Nudge Toolbar */
+    /* Nudge Toolbar & Live Coordinate Inputs */
     .nudge-toolbar {
       margin-top: 8px;
       display: flex;
@@ -417,6 +417,55 @@
       flex-wrap: wrap;
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+    .crop-coords-bar {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .crop-coords-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(72px, 1fr)) auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .crop-coords-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .crop-coord-field label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .crop-coord-field input[type="number"] {
+      width: 100%;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+    }
+    .crop-coord-field input[type="number"]:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .crop-coords-hint {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: #94a3b8;
     }
 
     /* Dual PVC Live Previews */
@@ -1029,7 +1078,7 @@
           </div>
         </div>
 
-        <div class="cropper-stage-wrapper" id="cropper-wrapper">
+        <div class="cropper-stage-wrapper" id="cropper-wrapper" tabindex="0" title="बाण (Arrow keys) = 1 px, Shift + बाण = 10 px हलवा">
           <div class="cropper-placeholder" id="placeholder-box">
             <i class="fa-solid fa-file-shield"></i>
             <h3 style="color: #fff; margin-bottom: 4px;">ई-आधार PDF फाईल निवडा</h3>
@@ -1037,9 +1086,33 @@
           </div>
           <img id="source-image" style="display: none;" alt="Source e-Aadhaar" />
         </div>
-        <div class="nudge-toolbar">
-          <span>💡 बॉक्स हलवल्यास वरील कार्ड प्रिव्ह्यू आपोआप अपडेट होईल.</span>
-          <span id="detect-method-badge" style="color: var(--primary-light); font-weight: 700;"></span>
+        <div class="crop-coords-bar">
+          <div class="crop-coords-grid">
+            <div class="crop-coord-field">
+              <label for="crop-input-x">X (px)</label>
+              <input type="number" id="crop-input-x" min="0" step="1" value="0" onchange="onCoordInputChanged()" />
+            </div>
+            <div class="crop-coord-field">
+              <label for="crop-input-y">Y (px)</label>
+              <input type="number" id="crop-input-y" min="0" step="1" value="0" onchange="onCoordInputChanged()" />
+            </div>
+            <div class="crop-coord-field">
+              <label for="crop-input-w">रुंदी (px)</label>
+              <input type="number" id="crop-input-w" min="20" step="1" value="0" onchange="onCoordInputChanged()" />
+            </div>
+            <div class="crop-coord-field">
+              <label for="crop-input-h">उंची (px)</label>
+              <input type="number" id="crop-input-h" min="20" step="1" value="0" onchange="onCoordInputChanged()" />
+            </div>
+            <label class="toggle-row" style="font-size: 0.78rem; color: #e2e8f0; padding: 5px 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 7px; white-space: nowrap;">
+              <span>CR80 लॉक</span>
+              <input type="checkbox" id="chk-lock-cr80" onchange="onToggleAspectLock()" />
+            </label>
+          </div>
+          <div class="crop-coords-hint">
+            <span>चौकट हलवा किंवा कोपरा ओढा. Arrow keys = 1 px; Shift = 10 px. निवडलेला मजकूर न ताणता पूर्ण बसवला जातो; गरजेनुसार पांढरी जागा राहते.</span>
+            <span id="detect-method-badge" style="color: var(--primary-light); font-weight: 700;"></span>
+          </div>
         </div>
       </div>
 
@@ -1285,7 +1358,7 @@
       showToast('⏳ उच्च गुणवत्तेत PDF रेंडर करून ऑटो-क्रॉप करत आहे...', 2500);
       currentPdfDoc.getPage(pageNumber).then(page => {
         const baseVp = page.getViewport({ scale: 1.0 });
-        const maxScale = Math.min(4.2, 3400 / Math.max(baseVp.width, baseVp.height));
+        const maxScale = Math.min(4.3, 3508 / Math.max(baseVp.width, baseVp.height));
         const scale = Math.max(3.0, maxScale);
         const viewport = page.getViewport({ scale });
 
@@ -1607,7 +1680,7 @@
       const leftInfo  = detectCardInfo(Math.round(pW * 0.015), splitX - 2, yStartCards, yBottomLimit);
       const rightInfo = detectCardInfo(splitX + 2, Math.round(pW * 0.985), yStartCards, yBottomLimit);
 
-      function buildSafeCr80Box(info, sideLimitMinX, sideLimitMaxX, defaultXFrac, peerWidthProbe) {
+      function buildSafeCardBox(info, sideLimitMinX, sideLimitMaxX, defaultXFrac, peerBoxProbe, lockCr80 = false) {
         if (!info || (info.oMaxX - info.oMinX) < pW * 0.28 || (info.oMaxY - info.oMinY) < pH * 0.12) {
           const defW = W * 0.398;
           return { x: W * defaultXFrac, y: H * 0.665, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
@@ -1618,68 +1691,120 @@
         const hasLeftCut  = stripCutLines && info.leftCutRight >= info.oMinX;
         const hasRightCut = stripCutLines && info.rightCutLeft <= info.oMaxX;
 
-        const padPx = Math.round(pW * 0.003); // ~3px safety clearance strictly inside cut borders
-        const safeTop   = hasTopCut   ? (info.topCutBottom + padPx) : 0;
-        const safeBot   = hasBotCut   ? (info.botCutTop - padPx)    : pH;
-        const safeLeft  = hasLeftCut  ? (info.leftCutRight + padPx) : Math.max(0, sideLimitMinX);
-        const safeRight = hasRightCut ? (info.rightCutLeft - padPx) : Math.min(pW, sideLimitMaxX);
+        const padPxX   = Math.max(2, Math.round(pW * 0.0022)); // ~2.5 probe px (~6px at 300 DPI) strictly inside vertical borders
+        const padPxTop = Math.max(2, Math.round(pW * 0.0025)); // ~3 probe px strictly below scissor dashes
+        const gapBot   = Math.max(0, info.botCutTop - info.iMaxY);
+        const padPxBot = hasBotCut ? Math.max(1, Math.min(3, Math.floor(gapBot / 2))) : 2;
 
-        const contentW = info.iMaxX - info.iMinX;
-        const contentH = info.iMaxY - info.iMinY;
-        const padFrac = (1.5 + padPercent) / 100;
+        const rawSafeTop   = hasTopCut   ? (info.topCutBottom + padPxTop) : Math.max(0, info.iMinY - Math.round(pH * 0.02));
+        const rawSafeBot   = hasBotCut   ? (info.botCutTop - padPxBot)    : Math.min(pH, info.iMaxY + Math.round(pH * 0.02));
+        const rawSafeLeft  = hasLeftCut  ? (info.leftCutRight + padPxX)   : Math.max(0, sideLimitMinX);
+        const rawSafeRight = hasRightCut ? (info.rightCutLeft - padPxX)   : Math.min(pW, sideLimitMaxX);
 
-        let w = Math.max(contentW * (1 + padFrac * 2), contentH * (1 + padFrac * 2) * CR80_RATIO);
-        if (hasLeftCut && hasRightCut) {
-          const frameW = safeRight - safeLeft;
-          w = Math.min(frameW, Math.max(w, frameW * (0.985 + padPercent / 100)));
-        } else if (peerWidthProbe && peerWidthProbe > contentW) {
-          w = Math.max(w, peerWidthProbe * (1 + padPercent / 100));
+        // Protect inner artwork (such as rotated "Details as on" / "Aadhaar no. issued" text) from ever being clipped
+        const safeLeft  = (hasLeftCut && info.iMinX > info.leftCutRight + 1) ? Math.min(rawSafeLeft, info.iMinX - 1) : rawSafeLeft;
+        const safeRight = (hasRightCut && info.iMaxX < info.rightCutLeft - 1) ? Math.max(rawSafeRight, info.iMaxX + 1) : rawSafeRight;
+        const safeTop   = (hasTopCut && info.iMinY > info.topCutBottom + 1) ? Math.min(rawSafeTop, info.iMinY - 1) : rawSafeTop;
+        const safeBot   = (hasBotCut && info.iMaxY < info.botCutTop - 1) ? Math.max(rawSafeBot, info.iMaxY + 1) : rawSafeBot;
+
+        const contentW = Math.max(20, info.iMaxX - info.iMinX);
+        const contentH = Math.max(20, info.iMaxY - info.iMinY);
+
+        let left, right, top, bot;
+        if (stripCutLines) {
+          const trimFrac = padPercent < 0 ? (-padPercent / 100) : 0;
+          const trimX = Math.round(contentW * trimFrac);
+          const trimY = Math.round(contentH * trimFrac);
+
+          left = hasLeftCut
+            ? Math.min(Math.max(safeLeft, info.iMinX - 1), safeLeft + trimX)
+            : Math.max(safeLeft, info.iMinX - Math.round(contentW * (0.025 + Math.max(0, padPercent) / 100)));
+
+          if (hasRightCut) {
+            right = Math.max(Math.min(safeRight, info.iMaxX + 1), safeRight - trimX);
+          } else if (peerBoxProbe && peerBoxProbe.probeW > contentW) {
+            right = Math.min(safeRight, left + peerBoxProbe.probeW);
+          } else {
+            right = Math.min(safeRight, info.iMaxX + Math.round(contentW * (0.025 + Math.max(0, padPercent) / 100)));
+          }
+
+          top = hasTopCut
+            ? Math.min(Math.max(safeTop, info.iMinY - 1), safeTop + trimY)
+            : Math.max(0, info.iMinY - Math.round(contentH * (0.02 + Math.max(0, padPercent) / 100)));
+
+          bot = hasBotCut
+            ? Math.max(Math.min(safeBot, info.iMaxY + 1), safeBot - trimY)
+            : Math.min(pH, info.iMaxY + Math.round(contentH * (0.02 + Math.max(0, padPercent) / 100)));
+        } else {
+          const expandX = Math.round(contentW * ((1.5 + padPercent) / 100));
+          const expandY = Math.round(contentH * ((1.5 + padPercent) / 100));
+          left  = Math.max(Math.max(0, sideLimitMinX), info.oMinX - expandX);
+          right = Math.min(Math.min(pW, sideLimitMaxX), info.oMaxX + expandX);
+          top   = Math.max(0, info.oMinY - expandY);
+          bot   = Math.min(pH, info.oMaxY + expandY);
         }
 
-        const maxW = Math.max(40, safeRight - safeLeft);
-        if (w > maxW) w = maxW;
-        let h = w / CR80_RATIO;
+        let w = Math.max(40, right - left);
+        let h = Math.max(40, bot - top);
+        let x = left;
+        let y = top;
 
-        const maxH = Math.max(40, safeBot - safeTop);
-        if (h > maxH) {
-          h = maxH;
-          w = h * CR80_RATIO;
+        // Optional CR80 lock (off by default so tall UIDAI artwork isn't cropped tightly or widened into cut borders)
+        if (lockCr80) {
+          const maxW = Math.max(40, safeRight - safeLeft);
+          const maxH = Math.max(40, safeBot - safeTop);
+          h = w / CR80_RATIO;
+          if (h > maxH) {
+            h = maxH;
+            w = h * CR80_RATIO;
+          }
+          if (w > maxW) {
+            w = maxW;
+            h = w / CR80_RATIO;
+          }
+          x = Math.max(safeLeft, Math.min(safeRight - w, (left + right) / 2 - w / 2));
+          y = Math.max(safeTop, Math.min(safeBot - h, (top + bot) / 2 - h / 2));
         }
-
-        let x = (hasLeftCut && hasRightCut)
-          ? ((safeLeft + safeRight) / 2 - w / 2)
-          : ((info.iMinX + info.iMaxX) / 2 - w / 2);
-
-        // Keep inner artwork safely inside crop without touching borders
-        if (x > info.iMinX - 4 && info.iMinX - 4 >= safeLeft) x = info.iMinX - 4;
-        if (x < safeLeft) x = safeLeft;
-        if (x + w > safeRight) x = safeRight - w;
-
-        let y = (info.iMinY + info.iMaxY) / 2 - h / 2;
-        if (y < safeTop) y = safeTop;
-        if (y + h > safeBot) y = safeBot - h;
 
         return {
           x: x / scale,
           y: y / scale,
           width: w / scale,
           height: h / scale,
+          innerTop: info.iMinY / scale,
+          innerBot: info.iMaxY / scale,
           probeW: w,
+          probeH: h,
           method: 'vision'
         };
       }
 
-      // Detect Back first if it has both outer borders so Front can match its exact CR80 frame scale cleanly
-      const backProbeBox = buildSafeCr80Box(rightInfo, splitX + 4, pW, 0.520, null);
-      const frontBox     = buildSafeCr80Box(leftInfo, 0, splitX - 4, 0.068, backProbeBox.probeW || null);
+      const lockCr80 = (typeof document !== 'undefined' && document.getElementById)
+        ? (document.getElementById('chk-lock-cr80')?.checked === true)
+        : false;
+
+      // Detect Back first if it has both outer borders so Front can match its frame width cleanly
+      const backProbeBox = buildSafeCardBox(rightInfo, splitX + 4, pW, 0.520, null, lockCr80);
+      const frontBox     = buildSafeCardBox(leftInfo, 0, splitX - 4, 0.068, backProbeBox, lockCr80);
       const backBox      = backProbeBox;
 
-      // Sync top Y if within 1.5% page height so Front & Back align identically
+      // Sync top Y & height if both cards align within 1.5% page height without clipping inner text
       if (frontBox.method === 'vision' && backBox.method === 'vision') {
         if (Math.abs(frontBox.y - backBox.y) < H * 0.015) {
-          const syncedY = Math.max(frontBox.y, backBox.y);
-          frontBox.y = syncedY;
-          backBox.y = syncedY;
+          const maxSafeSyncY = Math.min(frontBox.innerTop, backBox.innerTop) - (1 / scale);
+          const syncedY = Math.min(maxSafeSyncY, Math.max(frontBox.y, backBox.y));
+          if (syncedY >= Math.min(frontBox.y, backBox.y)) {
+            const frontBot = frontBox.y + frontBox.height;
+            const backBot = backBox.y + backBox.height;
+            const minSafeSyncBot = Math.max(frontBox.innerBot, backBox.innerBot) + (1 / scale);
+            const syncedBot = Math.max(minSafeSyncBot, Math.min(frontBot, backBot));
+            frontBox.y = syncedY;
+            backBox.y = syncedY;
+            if (syncedBot > syncedY + 40 && Math.abs(frontBot - backBot) < H * 0.015) {
+              frontBox.height = syncedBot - syncedY;
+              backBox.height = syncedBot - syncedY;
+            }
+          }
         }
       }
 
@@ -1757,6 +1882,7 @@
         cropperInstance.setData(cropBoxBySide[currentSide]);
         setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 120);
       }
+      syncCoordInputsFromData(cropBoxBySide[currentSide], true);
 
       const badge = document.getElementById('detect-method-badge');
       if (badge) {
@@ -1771,7 +1897,8 @@
       }
     }
 
-    function extractSideFromFullCanvas(box) {
+    // Proportional non-stretched contain fit onto CR80 (1011x638) white background
+    function drawContainOnCardCanvas(sourceEl, sx, sy, sw, sh) {
       const out = document.createElement('canvas');
       out.width = OUTPUT_W;
       out.height = OUTPUT_H;
@@ -1780,12 +1907,60 @@
       ctx.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(
-        fullPageCanvas,
-        box.x, box.y, box.width, box.height,
-        0, 0, OUTPUT_W, OUTPUT_H
-      );
+
+      const safeSw = Math.max(1, sw);
+      const safeSh = Math.max(1, sh);
+      const fitScale = Math.min(OUTPUT_W / safeSw, OUTPUT_H / safeSh);
+      const dw = safeSw * fitScale;
+      const dh = safeSh * fitScale;
+      const dx = (OUTPUT_W - dw) / 2;
+      const dy = (OUTPUT_H - dh) / 2;
+      ctx.drawImage(sourceEl, sx, sy, safeSw, safeSh, dx, dy, dw, dh);
       return out;
+    }
+
+    function extractSideFromFullCanvas(box) {
+      return drawContainOnCardCanvas(fullPageCanvas, box.x, box.y, box.width, box.height);
+    }
+
+    function syncCoordInputsFromData(d, forceAll = false) {
+      if (!d) return;
+      const fields = [
+        ['crop-input-x', Math.round(d.x || 0)],
+        ['crop-input-y', Math.round(d.y || 0)],
+        ['crop-input-w', Math.round(d.width || 0)],
+        ['crop-input-h', Math.round(d.height || 0)]
+      ];
+      for (const [id, val] of fields) {
+        const el = document.getElementById(id);
+        if (el && (forceAll || document.activeElement !== el)) {
+          el.value = val;
+        }
+      }
+    }
+
+    function onCoordInputChanged() {
+      if (!cropperInstance || !fullPageCanvas) return;
+      const cur = cropperInstance.getData(true);
+      const x = Math.max(0, Math.min(fullPageCanvas.width - 20, parseInt(document.getElementById('crop-input-x')?.value, 10) || 0));
+      const y = Math.max(0, Math.min(fullPageCanvas.height - 20, parseInt(document.getElementById('crop-input-y')?.value, 10) || 0));
+      const w = Math.max(20, Math.min(fullPageCanvas.width - x, parseInt(document.getElementById('crop-input-w')?.value, 10) || 20));
+      const h = Math.max(20, Math.min(fullPageCanvas.height - y, parseInt(document.getElementById('crop-input-h')?.value, 10) || 20));
+
+      isUpdatingCropperProgrammatically = true;
+      cropperInstance.setData({ ...cur, x, y, width: w, height: h });
+      setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 80);
+      applyCurrentCrop(false, false);
+    }
+
+    function onToggleAspectLock() {
+      if (!cropperInstance) {
+        if (fullPageCanvas) runSmartAutoCrop(false);
+        return;
+      }
+      const locked = document.getElementById('chk-lock-cr80')?.checked === true;
+      cropperInstance.setAspectRatio(locked ? CR80_RATIO : NaN);
+      applyCurrentCrop(false);
     }
 
     // =====================================================
@@ -1801,10 +1976,11 @@
       }
       document.querySelectorAll('.cropper-container').forEach(el => el.remove());
 
+      const locked = document.getElementById('chk-lock-cr80')?.checked === true;
       sourceImage.onload = function() {
         if (cropperInstance) cropperInstance.destroy();
         cropperInstance = new Cropper(sourceImage, {
-          aspectRatio: CR80_RATIO,
+          aspectRatio: locked ? CR80_RATIO : NaN,
           viewMode: 1,
           autoCropArea: 0.42,
           responsive: true,
@@ -1816,6 +1992,11 @@
           cropBoxResizable: true,
           ready: function() {
             if (onReadyCallback) onReadyCallback();
+          },
+          crop: function(e) {
+            if (!isUpdatingCropperProgrammatically && e && e.detail) {
+              syncCoordInputsFromData(e.detail, false);
+            }
           },
           cropend: function() {
             if (!isUpdatingCropperProgrammatically) {
@@ -1844,25 +2025,29 @@
       if (cropperInstance && cropBoxBySide[side]) {
         isUpdatingCropperProgrammatically = true;
         cropperInstance.setData(cropBoxBySide[side]);
+        syncCoordInputsFromData(cropBoxBySide[side], true);
         setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 120);
       }
     }
 
-    function applyCurrentCrop(notify = true) {
+    function applyCurrentCrop(notify = true, syncInputs = true) {
       if (!cropperInstance) {
         if (notify) showToast('कृपया आधी PDF किंवा इमेज अपलोड करा');
         return;
       }
 
-      cropBoxBySide[currentSide] = cropperInstance.getData(true);
-      const cropped = cropperInstance.getCroppedCanvas({
-        width: OUTPUT_W,
-        height: OUTPUT_H,
+      const d = cropperInstance.getData(true);
+      cropBoxBySide[currentSide] = d;
+      if (syncInputs) syncCoordInputsFromData(d, true);
+
+      const rawCropped = cropperInstance.getCroppedCanvas({
         fillColor: '#ffffff',
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high'
       });
-      if (!cropped) return;
+      if (!rawCropped) return;
+
+      const cropped = drawContainOnCardCanvas(rawCropped, 0, 0, rawCropped.width, rawCropped.height);
 
       if (currentSide === 'front') {
         frontBaseCanvas = cropped;
@@ -1888,8 +2073,16 @@
     function nudgeCropBox(dx, dy) {
       if (!cropperInstance) return;
       const d = cropperInstance.getData();
-      cropperInstance.setData({ ...d, x: Math.max(0, d.x + dx), y: Math.max(0, d.y + dy) });
-      applyCurrentCrop(false);
+      const maxX = fullPageCanvas ? Math.max(0, fullPageCanvas.width - d.width) : 99999;
+      const maxY = fullPageCanvas ? Math.max(0, fullPageCanvas.height - d.height) : 99999;
+      isUpdatingCropperProgrammatically = true;
+      cropperInstance.setData({
+        ...d,
+        x: Math.max(0, Math.min(maxX, d.x + dx)),
+        y: Math.max(0, Math.min(maxY, d.y + dy))
+      });
+      setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 60);
+      applyCurrentCrop(false, true);
     }
 
     function rotateCropper(deg) {
@@ -2359,6 +2552,34 @@
           if (e.key === 'Escape') closePasswordModal();
         });
       }
+
+      // Shift+Up/Down = +/-10px inside X/Y/W/H coordinate inputs
+      ['crop-input-x', 'crop-input-y', 'crop-input-w', 'crop-input-h'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => {
+          if (e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            const delta = e.key === 'ArrowUp' ? 10 : -10;
+            el.value = Math.max(parseInt(el.min || '0', 10), (parseInt(el.value, 10) || 0) + delta);
+            onCoordInputChanged();
+          }
+        });
+      });
+
+      // Arrow keys = 1px, Shift+Arrow = 10px crop box nudge on stage
+      document.addEventListener('keydown', e => {
+        if (!cropperInstance || !fullPageCanvas) return;
+        const active = document.activeElement;
+        if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        if (e.key === 'ArrowLeft')  nudgeCropBox(-step, 0);
+        if (e.key === 'ArrowRight') nudgeCropBox(step, 0);
+        if (e.key === 'ArrowUp')    nudgeCropBox(0, -step);
+        if (e.key === 'ArrowDown')  nudgeCropBox(0, step);
+      });
     });
   </script>
 </body>
