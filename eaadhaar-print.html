@@ -1,446 +1,399 @@
 <!DOCTYPE html>
 <html lang="mr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ई-आधार PVC स्मार्ट कार्ड क्रॉप व प्रिंट स्टुडिओ | 85mm x 55mm e-Aadhaar Print Pro</title>
-  <meta name="description" content="e-Aadhaar PDF किंवा इमेज अपलोड करून 85mm x 55mm अचूक PVC स्मार्ट कार्ड साइजमध्ये Front आणि Back बाजू त्वरित क्रॉप व प्रिंट करा.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ई-आधार PDF ऑटो-क्रॉप व PVC स्मार्ट कार्ड प्रिंट स्टुडिओ | 85.6 × 53.98 mm Pro</title>
+  <meta name="description" content="e-Aadhaar PDF अपलोड करताच Front आणि Back बाजू ऑटोमॅटिक क्रॉप करून Epson PVC Tray, Dragon Mirror Sheet, CR80 Thermal Printer व A4 वर 300 DPI प्रिंट करा." />
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-  <!-- Cropper.js CSS & JS -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+  <!-- Cropper.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
-  <!-- PDF.js for rendering e-Aadhaar PDF -->
+  <!-- PDF.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
 
-  <!-- jsPDF for High-Resolution PDF Download -->
+  <!-- jsPDF for 300 DPI PDF Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Dynamic Print Page Size CSS (Updated per PVC Print Mode) -->
+  <style id="dynamic-print-page-style">
+    @page {
+      size: A4 portrait;
+      margin: 0mm;
+    }
+  </style>
 
   <style>
     :root {
       --primary: #0284c7;
-      --primary-dark: #0369a1;
       --primary-light: #38bdf8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
       --accent: #f59e0b;
-      --accent-glow: rgba(245, 158, 11, 0.35);
-      --success: #10b981;
       --danger: #ef4444;
-      --bg-dark: #090e17;
-      --bg-surface: #111827;
-      --bg-card: rgba(17, 24, 39, 0.85);
-      --border-color: rgba(255, 255, 255, 0.12);
+      --bg-dark: #070c17;
+      --bg-card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.18);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --card-radius: 16px;
-      /* CR80 Standard PVC Card Ratio 85.6mm x 53.98mm (~1.585) */
-      --card-ratio: 1.5858;
+      --cr80-ratio: 1.58577;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Mukta', 'Poppins', sans-serif;
+      font-family: 'Mukta', 'Outfit', sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      background-image: 
-        radial-gradient(circle at 10% 20%, rgba(2, 132, 199, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 40%);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(2, 132, 199, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 80%, rgba(16, 185, 129, 0.14) 0%, transparent 45%);
     }
 
-    /* Top Tricolor Glow Bar */
+    /* Tricolor Header Strip */
     .gov-tricolor-bar {
       height: 4px;
-      background: linear-gradient(90deg, #ff7700 0%, #ff7700 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%, #138808 100%);
       width: 100%;
-      box-shadow: 0 0 12px rgba(255, 119, 0, 0.6);
-      z-index: 100;
+      background: linear-gradient(90deg, #ff7700 0%, #ff7700 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%, #138808 100%);
+      position: sticky;
+      top: 0;
+      z-index: 120;
     }
 
-    /* Header */
+    /* Navbar */
     .app-navbar {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 18, 32, 0.94);
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.4rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 4px;
+      z-index: 110;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
     }
 
+    .brand-group { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%);
+      background: linear-gradient(135deg, #0284c7, #10b981);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.4rem;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
     }
-
     .brand-titles h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 50%, #38bdf8 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 55%, #34d399 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       line-height: 1.2;
     }
-
     .brand-titles p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn {
-      padding: 0.55rem 1.2rem;
+      padding: 0.55rem 1.05rem;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      gap: 7px;
+      transition: all 0.2s ease;
       border: none;
       text-decoration: none;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
+    .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); }
+    .btn-accent { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
+    .btn-accent:hover { transform: translateY(-1px); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6366f1); color: #fff; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: #ef4444; color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.06); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.28); }
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Privacy Notice Pill */
+    .privacy-banner {
+      max-width: 1460px;
+      width: calc(100% - 2.5rem);
+      margin: 0.85rem auto 0;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #a7f3d0;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5);
-    }
-
-    .btn-accent {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #0f172a;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-    }
-
-    .btn-accent:hover {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-    }
-
-    .btn-success:hover {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      transform: translateY(-2px);
-    }
-
-    /* Main Grid Layout */
+    /* Main Workspace Grid */
     .studio-container {
-      max-width: 1440px;
+      max-width: 1460px;
       width: 100%;
-      margin: 1.5rem auto;
+      margin: 1rem auto 2rem;
       padding: 0 1.25rem;
-      flex: 1;
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 380px 1fr;
+      gap: 1.25rem;
+      flex: 1;
     }
 
-    @media (max-width: 1024px) {
-      .studio-container {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 1060px) {
+      .studio-container { grid-template-columns: 1fr; }
     }
 
-    /* Control Sidebar Panel */
+    /* Left Sidebar Controls */
     .control-panel {
       background: var(--bg-card);
       backdrop-filter: blur(12px);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
       border-radius: var(--card-radius);
-      padding: 1.25rem;
+      padding: 1.15rem;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.1rem;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       height: fit-content;
     }
 
     .panel-section-title {
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--accent);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 0.5rem;
-      margin-bottom: 0.5rem;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.55rem;
     }
 
-    /* Upload Box */
+    /* Drop Zone */
     .drop-zone {
-      border: 2px dashed rgba(56, 189, 248, 0.4);
+      border: 2px dashed rgba(56, 189, 248, 0.45);
       border-radius: 12px;
-      padding: 1.5rem 1rem;
+      padding: 1.2rem 0.9rem;
       text-align: center;
-      background: rgba(2, 132, 199, 0.06);
+      background: rgba(2, 132, 199, 0.08);
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
       position: relative;
     }
-
     .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--primary-light);
-      background: rgba(2, 132, 199, 0.12);
-      transform: scale(1.01);
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
     }
-
     .drop-zone input[type="file"] {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       opacity: 0;
       cursor: pointer;
     }
+    .drop-icon { font-size: 2rem; color: var(--primary-light); margin-bottom: 0.35rem; }
+    .drop-text { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .drop-subtext { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 
-    .drop-icon {
-      font-size: 2.2rem;
-      color: var(--primary-light);
-      margin-bottom: 0.5rem;
-    }
-
-    .drop-text {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .drop-subtext {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Preset Quick Buttons */
-    .preset-buttons-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .file-status-chip {
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-    }
-
-    .preset-btn {
-      padding: 0.6rem 0.5rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s ease;
+      color: #6ee7b7;
     }
+    .file-status-chip.show { display: flex; }
 
-    .preset-btn i {
-      font-size: 1rem;
-      color: var(--primary-light);
-    }
-
-    .preset-btn:hover, .preset-btn.active {
-      background: rgba(2, 132, 199, 0.2);
-      border-color: var(--primary-light);
-      color: #ffffff;
-    }
-
-    /* Cropper Modes Selector */
+    /* Side Tabs */
     .crop-mode-tabs {
       display: flex;
       border-radius: 10px;
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.45);
       padding: 4px;
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
+      gap: 4px;
     }
-
     .crop-tab {
       flex: 1;
       text-align: center;
       padding: 0.45rem 0.5rem;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       transition: all 0.2s ease;
     }
-
     .crop-tab.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.5);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
     }
 
-    /* Image Adjustments */
-    .slider-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    /* Sliders & Controls */
+    .slider-group { display: flex; flex-direction: column; gap: 8px; }
     .slider-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      gap: 8px;
     }
+    .slider-item label { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .slider-item input[type="range"] { width: 48%; accent-color: var(--primary-light); cursor: pointer; }
+    .slider-val { min-width: 36px; text-align: right; font-weight: 700; color: var(--primary-light); font-size: 0.78rem; }
 
-    .slider-item label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-muted);
-    }
-
-    .slider-item input[type="range"] {
-      width: 55%;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    /* Print Paper Size & Layout Options */
+    /* PVC Print Modes Grid */
     .layout-options-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-
     .layout-card {
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
       background: rgba(255, 255, 255, 0.03);
       cursor: pointer;
       text-align: center;
       transition: all 0.2s ease;
     }
-
     .layout-card:hover, .layout-card.selected {
       border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.1);
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.15);
     }
+    .layout-card .layout-icon { font-size: 1.1rem; margin-bottom: 2px; color: var(--accent); }
+    .layout-card .layout-label { font-size: 0.78rem; font-weight: 800; display: block; color: #fff; }
+    .layout-card .layout-sub { font-size: 0.68rem; color: var(--text-muted); display: block; }
 
-    .layout-card .layout-icon {
-      font-size: 1.2rem;
-      margin-bottom: 4px;
-      color: var(--accent);
+    /* Sub-options box (Tray calibration / Mirror / Gap) */
+    .sub-settings-box {
+      margin-top: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
     }
-
-    .layout-card .layout-label {
-      font-size: 0.75rem;
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    .num-input-sm {
+      width: 66px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.8rem;
       font-weight: 700;
-      display: block;
+      text-align: center;
     }
 
-    /* Workspace / Preview Canvas Area */
+    /* Right Workspace */
     .workspace-area {
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.2rem;
+      min-width: 0;
     }
 
     .workspace-card {
       background: var(--bg-card);
       backdrop-filter: blur(12px);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
       border-radius: var(--card-radius);
-      padding: 1.25rem;
+      padding: 1.15rem;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      position: relative;
     }
 
     .workspace-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .workspace-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    /* Main Cropping Viewport */
+    /* Crop Stage */
     .cropper-stage-wrapper {
       width: 100%;
-      height: 480px;
+      height: 440px;
       background: #020617;
       border-radius: 12px;
       overflow: hidden;
@@ -448,261 +401,177 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
     }
+    .cropper-stage-wrapper img { max-width: 100%; max-height: 100%; display: block; }
+    .cropper-placeholder { text-align: center; color: var(--text-muted); padding: 2rem; }
+    .cropper-placeholder i { font-size: 3.4rem; color: rgba(56, 189, 248, 0.3); margin-bottom: 0.8rem; display: block; }
 
-    .cropper-stage-wrapper img {
-      max-width: 100%;
-      max-height: 100%;
-      display: block;
-    }
-
-    .cropper-placeholder {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 2rem;
-    }
-
-    .cropper-placeholder i {
-      font-size: 3.5rem;
-      color: rgba(56, 189, 248, 0.3);
-      margin-bottom: 1rem;
-    }
-
-    .cropper-toolbar {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
-      border-radius: 30px;
+    /* Nudge Toolbar */
+    .nudge-toolbar {
+      margin-top: 8px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      border: 1px solid var(--border-color);
-      z-index: 10;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
-    .tool-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tool-btn:hover {
-      background: var(--primary);
-      transform: scale(1.1);
-    }
-
-    /* Dual Card Output Live Preview (85mm x 55mm CR80) */
+    /* Dual PVC Live Previews */
     .dual-cards-preview-section {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-top: 1rem;
+      gap: 1.1rem;
     }
-
-    @media (max-width: 768px) {
-      .dual-cards-preview-section {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 720px) {
+      .dual-cards-preview-section { grid-template-columns: 1fr; }
     }
 
     .card-preview-box {
       background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       text-align: center;
       position: relative;
     }
-
     .card-preview-tag {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      background: rgba(2, 132, 199, 0.8);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.7rem;
+      display: inline-block;
+      background: rgba(2, 132, 199, 0.85);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      margin-bottom: 8px;
     }
-
-    /* The exact 85mm x 55mm Card Frame */
     .pvc-card-container {
       width: 100%;
-      aspect-ratio: var(--card-ratio);
+      aspect-ratio: var(--cr80-ratio);
       background: #ffffff;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 1.5rem auto 0.5rem auto;
       position: relative;
     }
-
-    .pvc-card-container canvas, .pvc-card-container img {
+    .pvc-card-container canvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
       display: block;
     }
-
-    .card-dimension-badge {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      font-family: 'Inter', sans-serif;
-    }
-
-    /* Modal for Password Input */
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      opacity: 0;
+    .card-empty-hint {
+      position: absolute;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 600;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+    }
+    .card-dimension-badge {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
     }
 
-    .modal-backdrop.show {
-      opacity: 1;
-      pointer-events: all;
+    /* Batch Queue Strip */
+    .batch-strip {
+      display: none;
+      margin-top: 0.9rem;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-
-    .modal-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--card-radius);
-      padding: 1.5rem;
-      max-width: 420px;
-      width: 90%;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-      text-align: center;
-      transform: scale(0.95);
-      transition: transform 0.3s ease;
+    .batch-strip.show { display: block; }
+    .batch-items-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
     }
-
-    .modal-backdrop.show .modal-box {
-      transform: scale(1);
-    }
-
-    .modal-icon {
-      font-size: 2.5rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
-    }
-
-    .modal-input {
-      width: 100%;
-      padding: 0.75rem 1rem;
+    .batch-item-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid var(--border-color);
-      color: #ffffff;
-      font-size: 1.1rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-align: center;
-      margin: 1rem 0;
-      outline: none;
+      padding: 4px 8px;
+      font-size: 0.78rem;
     }
 
-    .modal-input:focus {
-      border-color: var(--primary-light);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    /* Print Preview Staging Area (Screen Preview + Actual Print Source) */
+    .print-preview-card-wrap {
+      overflow-x: auto;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
     }
 
-    /* Print Paper Styles */
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-
-      #printable-sheet, #printable-sheet * {
-        visibility: visible;
-      }
-
-      #printable-sheet {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        background: #ffffff !important;
-      }
-
-      @page {
-        size: A4 portrait;
-        margin: 10mm;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-    }
-
-    /* Printable A4 Sheet Styles for Screen & Print */
     .print-sheet-wrapper {
       background: #ffffff;
       color: #000000;
-      padding: 15mm;
-      width: 100%;
-      max-width: 210mm;
-      margin: 0 auto;
-      border-radius: 8px;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
-      display: none;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm;
+      box-sizing: border-box;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+      transform-origin: top center;
     }
 
-    .print-sheet-wrapper.active {
-      display: block;
+    .print-sheet-wrapper.mode-epson-tray {
+      padding: 0 !important;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+    }
+
+    .print-sheet-wrapper.mode-cr80-direct {
+      width: 85.6mm !important;
+      min-height: auto !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
     }
 
     .print-cards-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10mm;
-      margin: 10mm 0;
+      gap: 6mm;
+      margin: 6mm auto;
       flex-wrap: wrap;
     }
+    .print-cards-row.mirrored .print-pvc-card img {
+      transform: scaleX(-1);
+    }
 
-    /* EXACT 85.6mm x 53.98mm PRINT CARD */
+    /* EXACT 85.6mm x 53.98mm CR80 PRINT CARD */
     .print-pvc-card {
       width: 85.6mm !important;
       height: 53.98mm !important;
-      border: 0.5px dashed #999999;
+      border: 0.35mm dashed #64748b;
       border-radius: 3.18mm;
       overflow: hidden;
       position: relative;
       background: #ffffff;
       box-sizing: border-box;
+      flex-shrink: 0;
     }
-
+    .print-pvc-card.borderless-card {
+      border: none !important;
+      border-radius: 0 !important;
+    }
     .print-pvc-card img {
       width: 100% !important;
       height: 100% !important;
@@ -710,273 +579,548 @@
       display: block;
     }
 
+    .epson-tray-card {
+      position: absolute !important;
+      width: 85.6mm !important;
+      height: 53.98mm !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: hidden;
+    }
+    .epson-tray-card img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: fill !important;
+      display: block;
+    }
+
+    .cr80-page-card {
+      width: 85.6mm !important;
+      height: 53.98mm !important;
+      overflow: hidden;
+      background: #ffffff;
+      margin: 0 auto 6mm auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .cr80-page-card img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: fill !important;
+      display: block;
+    }
+
     .print-cutting-guide {
-      font-size: 8pt;
-      color: #666666;
+      font-size: 8.5pt;
+      color: #475569;
       text-align: center;
-      margin-top: 2mm;
-      font-family: Arial, sans-serif;
+      margin-top: 4mm;
+      font-family: 'Mukta', Arial, sans-serif;
+    }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.show { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 1.6rem;
+      max-width: 430px;
+      width: 92%;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .password-wrap {
+      position: relative;
+      margin: 1rem 0;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 0.75rem 2.8rem 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--border);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--primary-light); }
+    .pass-eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    /* Toast */
+    .toast-popup {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 3000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-popup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print Rules */
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .gov-tricolor-bar,
+      .app-navbar,
+      .privacy-banner,
+      .control-panel,
+      .crop-stage-card,
+      .preview-dual-card,
+      .print-sheet-header-bar,
+      .modal-backdrop,
+      .toast-popup,
+      .no-print {
+        display: none !important;
+      }
+      .studio-container, .workspace-area, .workspace-card, .print-preview-card-wrap {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        max-width: none !important;
+        overflow: visible !important;
+      }
+      .print-sheet-wrapper {
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+      .cr80-page-card {
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .cr80-page-break {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Tricolor Bar -->
-  <div class="gov-tricolor-bar"></div>
+  <div class="gov-tricolor-bar no-print"></div>
 
   <!-- Navbar -->
   <header class="app-navbar no-print">
     <div class="brand-group">
-      <div class="brand-badge">🆔</div>
+      <div class="brand-badge">🪪</div>
       <div class="brand-titles">
-        <h1>ई-आधार PVC स्मार्ट कार्ड प्रिंट स्टुडिओ</h1>
-        <p>e-Aadhaar 85mm x 55mm (CR80 PVC) Smart Card Direct Print & Cropper Pro</p>
+        <h1>ई-आधार PDF ऑटो-क्रॉप व PVC स्मार्ट कार्ड प्रिंट</h1>
+        <p>e-Aadhaar Auto-Detect Cropper • 85.60 × 53.98 mm (CR80) • Epson PVC Tray &amp; Dragon Sheet Pro</p>
       </div>
     </div>
+
     <div class="nav-actions">
       <a href="index.html" class="btn btn-outline">
-        <i class="fa-solid fa-arrow-left"></i> <span>मुख्य पोर्टल</span>
+        <i class="fa-solid fa-house"></i> मुख्य पोर्टल
       </a>
-      
-      <div style="display: flex; gap: 10px; width: 100%;">
-            <button class="btn btn-primary" onclick="getCropMeasurements()" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-size: 0.9rem;">
-              <i class="fa-solid fa-ruler-combined"></i> मोजमाप
-            </button>
-            <button class="btn btn-accent" onclick="smartAutoCrop()" style="flex: 1; font-size: 0.9rem;">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ ऑटो क्रॉप
-            </button>
-          </div>
-      <button class="btn btn-success" onclick="triggerDirectPrint()" id="btn-print-now">
-        <i class="fa-solid fa-print"></i> <span>🖨️ प्रिंट कार्ड (Print)</span>
+      <button type="button" class="btn btn-accent" onclick="runSmartAutoCrop(true)" title="e-Aadhaar PDF मधून Front व Back कार्ड पुन्हा ऑटो-क्रॉप करा">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ ऑटो क्रॉप
+      </button>
+      <button type="button" class="btn btn-purple" onclick="downloadPrintPdf()" title="प्रिंटसाठी तयार 300 DPI PDF डाउनलोड करा">
+        <i class="fa-solid fa-file-pdf"></i> PVC PDF डाउनलोड
+      </button>
+      <button type="button" class="btn btn-success" onclick="triggerDirectPrint()">
+        <i class="fa-solid fa-print"></i> 🖨️ प्रिंट PVC कार्ड
       </button>
     </div>
   </header>
 
-  <!-- Main Studio Layout -->
-  <main class="studio-container no-print">
-    <!-- Left Sidebar: Controls -->
-    <aside class="control-panel">
-      <!-- 1. Upload Section -->
+  <!-- Privacy Banner -->
+  <div class="privacy-banner no-print">
+    <span><i class="fa-solid fa-shield-halved"></i> <strong>१००% सुरक्षित ऑफलाईन प्रोसेसिंग:</strong> तुमची e-Aadhaar PDF फाईल आणि पासवर्ड कोणत्याही सर्व्हरवर पाठवले किंवा सेव्ह केले जात नाहीत.</span>
+    <span style="font-size: 0.78rem; color: #cbd5e1;">CR80 प्रमाणित साइज: <strong>85.60 × 53.98 mm (300 DPI)</strong></span>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="studio-container">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="control-panel no-print">
+
+      <!-- 1. File Upload -->
       <div>
         <div class="panel-section-title">
-          <i class="fa-solid fa-cloud-arrow-up"></i> १. ई-आधार फाइल निवडा
+          <span><i class="fa-solid fa-cloud-arrow-up"></i> १. e-Aadhaar PDF / इमेज अपलोड</span>
         </div>
         <div class="drop-zone" id="drop-zone">
-          <input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg,image/jpg">
+          <input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg,image/jpg,image/webp" />
           <i class="fa-solid fa-file-pdf drop-icon"></i>
-          <div class="drop-text">e-Aadhaar PDF किंवा इमेज येथे टाका</div>
-          <div class="drop-subtext">PDF / JPG / PNG (पासवर्ड संरक्षित PDF सपोर्टेड)</div>
+          <div class="drop-text">e-Aadhaar PDF येथे ड्रॉप करा किंवा निवडा</div>
+          <div class="drop-subtext">PDF टाकताच Front व Back बाजू आपोआप क्रॉप होईल</div>
+        </div>
+        <div class="file-status-chip" id="file-status-chip">
+          <span id="file-status-name" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">loaded.pdf</span>
+          <div id="pdf-page-controls" style="display: none; gap: 4px; align-items: center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="changePdfPage(-1)">◀</button>
+            <span id="pdf-page-label">1/1</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="changePdfPage(1)">▶</button>
+          </div>
         </div>
       </div>
 
-      <!-- 2. Side Selector -->
+      <!-- 2. Fine-tune Crop Controls -->
       <div>
         <div class="panel-section-title">
-          <i class="fa-solid fa-crop-simple"></i> २. बाजू निवडा व क्रॉप करा
+          <span><i class="fa-solid fa-crop-simple"></i> २. क्रॉप बाजू व फाईन-ट्यून</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="swapFrontBack()" title="Front आणि Back अदलाबदल करा">
+            <i class="fa-solid fa-right-left"></i> Swap
+          </button>
         </div>
+
         <div class="crop-mode-tabs">
           <div class="crop-tab active" id="tab-front" onclick="switchCropSide('front')">
             <i class="fa-solid fa-id-card"></i> Front बाजू
           </div>
           <div class="crop-tab" id="tab-back" onclick="switchCropSide('back')">
-            <i class="fa-solid fa-barcode"></i> Back बाजू
+            <i class="fa-solid fa-qrcode"></i> Back बाजू
           </div>
         </div>
 
-        <div style="margin-top: 10px; display: flex; gap: 8px;">
-          <button class="btn btn-primary" style="flex: 1; padding: 0.5rem;" onclick="applyCurrentCrop()">
-            <i class="fa-solid fa-check"></i> ही बाजू सेव्ह करा
+        <div class="slider-group" style="margin-top: 10px;">
+          <div class="slider-item">
+            <label><i class="fa-solid fa-expand"></i> बॉर्डर मार्जिन (Padding):</label>
+            <input type="range" id="slider-padding" min="-2" max="5" step="0.5" value="1" oninput="onPaddingChange(this.value)" />
+            <span class="slider-val" id="val-padding">+1%</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 8px; display: flex; gap: 6px;">
+          <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="applyCurrentCrop(true)">
+            <i class="fa-solid fa-check"></i> बदल कार्डवर लावा
           </button>
-          <button class="btn btn-outline" style="padding: 0.5rem 0.8rem;" onclick="resetCropBox()" title="रिसेट क्रॉप">
-            <i class="fa-solid fa-arrows-rotate"></i>
+          <button type="button" class="btn btn-outline btn-sm" onclick="runSmartAutoCrop(true)" title="पुन्हा ऑटो-क्रॉप करा">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> ऑटो री-क्रॉप
           </button>
         </div>
       </div>
 
-      <!-- 3. Image Quality & Filters -->
+      <!-- 3. Print Quality Enhancement -->
       <div>
         <div class="panel-section-title">
-          <i class="fa-solid fa-sliders"></i> ३. कार्ड क्वालिटी सुधारणा
+          <span><i class="fa-solid fa-sliders"></i> ३. PVC प्रिंट क्वालिटी व स्पष्टता</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()" title="मूळ रंग रिसेट करा">रिसेट</button>
         </div>
+
         <div class="slider-group">
           <div class="slider-item">
-            <label><i class="fa-solid fa-sun"></i> ब्राईटनेस (Brightness)</label>
-            <input type="range" id="slider-brightness" min="80" max="150" value="100" oninput="updateCardFilters()">
+            <label><i class="fa-solid fa-sun"></i> ब्राईटनेस</label>
+            <input type="range" id="slider-brightness" min="80" max="140" value="100" oninput="updateCardFilters()" />
+            <span class="slider-val" id="val-brightness">100%</span>
           </div>
           <div class="slider-item">
-            <label><i class="fa-solid fa-circle-half-stroke"></i> कॉन्ट्रास्ट (Contrast)</label>
-            <input type="range" id="slider-contrast" min="80" max="160" value="105" oninput="updateCardFilters()">
+            <label><i class="fa-solid fa-circle-half-stroke"></i> कॉन्ट्रास्ट</label>
+            <input type="range" id="slider-contrast" min="85" max="155" value="108" oninput="updateCardFilters()" />
+            <span class="slider-val" id="val-contrast">108%</span>
           </div>
           <div class="slider-item">
-            <label><i class="fa-solid fa-palette"></i> सॅच्युरेशन (Color)</label>
-            <input type="range" id="slider-saturation" min="80" max="150" value="105" oninput="updateCardFilters()">
+            <label><i class="fa-solid fa-palette"></i> रंग (Color)</label>
+            <input type="range" id="slider-saturation" min="80" max="160" value="108" oninput="updateCardFilters()" />
+            <span class="slider-val" id="val-saturation">108%</span>
+          </div>
+          <div class="slider-item">
+            <label><i class="fa-solid fa-wand-sparkles"></i> शार्पनेस (Text/QR)</label>
+            <input type="range" id="slider-sharpen" min="0" max="100" value="25" oninput="updateCardFilters()" />
+            <span class="slider-val" id="val-sharpen">25%</span>
           </div>
         </div>
+
+        <button type="button" class="btn btn-accent btn-sm" style="width: 100%; margin-top: 8px; justify-content: center;" onclick="applyPvcBoostPreset()">
+          <i class="fa-solid fa-bolt"></i> ⚡ PVC प्रिंट HD बूस्ट लागू करा
+        </button>
       </div>
 
-      <!-- 4. Print Layouts -->
+      <!-- 4. PVC Print Layout Mode -->
       <div>
         <div class="panel-section-title">
-          <i class="fa-solid fa-layer-group"></i> ४. प्रिंट लेआऊट (85 x 55 mm)
+          <span><i class="fa-solid fa-print"></i> ४. PVC प्रिंट मोड निवडा</span>
         </div>
+
         <div class="layout-options-grid">
-          <div class="layout-card selected" onclick="setLayout('side-by-side')" id="layout-side">
+          <div class="layout-card selected" onclick="setPrintMode('side-by-side')" id="mode-side-by-side">
             <div class="layout-icon"><i class="fa-solid fa-table-columns"></i></div>
-            <span class="layout-label">Side-by-Side (A4)</span>
+            <span class="layout-label">A4 Side-by-Side</span>
+            <span class="layout-sub">लॅमिनेशन व कटिंग</span>
           </div>
-          <div class="layout-card" onclick="setLayout('vertical')" id="layout-vert">
-            <div class="layout-icon"><i class="fa-solid fa-table-cells-large"></i></div>
-            <span class="layout-label">Vertical Stack</span>
+          <div class="layout-card" onclick="setPrintMode('epson-tray')" id="mode-epson-tray">
+            <div class="layout-icon"><i class="fa-solid fa-credit-card"></i></div>
+            <span class="layout-label">Epson PVC Tray</span>
+            <span class="layout-sub">L805 / L8050 ट्रे</span>
           </div>
-          <div class="layout-card" onclick="setLayout('single-front')" id="layout-sf">
-            <div class="layout-icon"><i class="fa-regular fa-id-card"></i></div>
-            <span class="layout-label">Front Only (PVC)</span>
+          <div class="layout-card" onclick="setPrintMode('dragon-mirror')" id="mode-dragon-mirror">
+            <div class="layout-icon"><i class="fa-solid fa-arrows-left-right-to-line"></i></div>
+            <span class="layout-label">Dragon PVC Sheet</span>
+            <span class="layout-sub">Mirror / Normal शीट</span>
           </div>
-          <div class="layout-card" onclick="setLayout('single-back')" id="layout-sb">
-            <div class="layout-icon"><i class="fa-solid fa-barcode"></i></div>
-            <span class="layout-label">Back Only (PVC)</span>
+          <div class="layout-card" onclick="setPrintMode('cr80-direct')" id="mode-cr80-direct">
+            <div class="layout-icon"><i class="fa-solid fa-id-badge"></i></div>
+            <span class="layout-label">Direct PVC Printer</span>
+            <span class="layout-sub">85.6 × 53.98 mm थेट</span>
+          </div>
+          <div class="layout-card" onclick="setPrintMode('batch-a4')" id="mode-batch-a4" style="grid-column: 1 / -1;">
+            <div class="layout-icon"><i class="fa-solid fa-layer-group"></i></div>
+            <span class="layout-label">बॅच A4 शीट (एकाच A4 वर ५ ग्राहक कार्ड्सपर्यंत)</span>
+            <span class="layout-sub">Dragon Sheet / A4 वाया न घालवता मल्टी-कार्ड प्रिंट</span>
+          </div>
+        </div>
+
+        <!-- Mode Specific Settings -->
+        <div class="sub-settings-box" id="mode-sub-settings">
+          <label class="toggle-row">
+            <span>🪞 मिरर फ्लिप (Mirror Flip — Dragon Film)</span>
+            <input type="checkbox" id="chk-mirror" onchange="renderPrintSheet()" />
+          </label>
+          <label class="toggle-row">
+            <span>✂️ डॅश कटिंग बॉर्डर दाखवा</span>
+            <input type="checkbox" id="chk-border" checked onchange="renderPrintSheet()" />
+          </label>
+          <div class="toggle-row" id="gap-control-row">
+            <span>दोन्ही बाजूंमधील अंतर (Gap mm):</span>
+            <input type="number" id="inp-card-gap" class="num-input-sm" min="0" max="25" step="1" value="4" oninput="renderPrintSheet()" />
+          </div>
+          <div id="epson-cal-controls" style="display: none; border-top: 1px dashed var(--border); padding-top: 8px;">
+            <div style="font-weight: 800; color: var(--primary-light); margin-bottom: 6px;">Epson PVC Tray कस्टमाईज Offset (mm):</div>
+            <div class="toggle-row" style="margin-bottom: 4px;">
+              <span>X-Offset (+उजवीकडे / -डावीकडे):</span>
+              <input type="number" id="inp-tray-x" class="num-input-sm" min="-15" max="15" step="0.5" value="0" oninput="saveTrayCalibration(); renderPrintSheet()" />
+            </div>
+            <div class="toggle-row">
+              <span>Y-Offset (+खाली / -वर):</span>
+              <input type="number" id="inp-tray-y" class="num-input-sm" min="-15" max="15" step="0.5" value="0" oninput="saveTrayCalibration(); renderPrintSheet()" />
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 5. Export Actions -->
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button class="btn btn-outline" onclick="downloadImages('front')">
-          <i class="fa-solid fa-download"></i> Front HD इमेज डाऊनलोड
+      <!-- 5. Downloads & Batch -->
+      <div style="display: flex; flex-direction: column; gap: 7px;">
+        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center; padding: 0.5rem;" onclick="addCurrentPairToBatch()">
+          <i class="fa-solid fa-plus-circle" style="color: #a78bfa;"></i> + बॅच शीटमध्ये जोडा (Batch A4)
         </button>
-        <button class="btn btn-outline" onclick="downloadImages('back')">
-          <i class="fa-solid fa-download"></i> Back HD इमेज डाऊनलोड
-        </button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="downloadCardJpg('front')">
+            <i class="fa-solid fa-download"></i> Front JPG
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="downloadCardJpg('back')">
+            <i class="fa-solid fa-download"></i> Back JPG
+          </button>
+        </div>
       </div>
+
     </aside>
 
-    <!-- Right Workspace: Crop Stage & Live Card Previews -->
+    <!-- RIGHT WORKSPACE -->
     <section class="workspace-area">
-      <!-- 1. Interactive Cropper Canvas -->
-      <div class="workspace-card">
+
+      <!-- 1. Dual CR80 Preview Cards (Shown at Top so Auto-Crop Result is Instant!) -->
+      <div class="workspace-card preview-dual-card no-print">
         <div class="workspace-header">
           <div class="workspace-title">
-            <i class="fa-solid fa-scissors" style="color: var(--primary-light);"></i> 
-            <span id="crop-stage-heading">मूळ आधार दस्तऐवज (Crop Stage)</span>
+            <i class="fa-solid fa-id-card-clip" style="color: var(--emerald);"></i>
+            <span>१. ऑटो-क्रॉप झालेले PVC कार्ड प्रिव्ह्यू (CR80: 85.60 × 53.98 mm)</span>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button class="btn btn-outline btn-sm" onclick="rotateCropper(-90)" title="डावीकडे फिरवा">
-              <i class="fa-solid fa-rotate-left"></i>
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="rotateCropper(90)" title="उजवीकडे फिरवा">
-              <i class="fa-solid fa-rotate-right"></i>
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="zoomCropper(0.1)" title="झूम इन">
-              <i class="fa-solid fa-magnifying-glass-plus"></i>
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="zoomCropper(-0.1)" title="झूम आऊट">
-              <i class="fa-solid fa-magnifying-glass-minus"></i>
-            </button>
+          <span id="crop-quality-badge" style="font-size: 0.8rem; color: var(--emerald); font-weight: 800;">
+            <i class="fa-solid fa-circle-check"></i> 300 DPI प्रिंट रेडी
+          </span>
+        </div>
+
+        <div class="dual-cards-preview-section">
+          <div class="card-preview-box">
+            <span class="card-preview-tag">FRONT SIDE (पुढील बाजू)</span>
+            <div class="pvc-card-container">
+              <span class="card-empty-hint" id="front-empty-hint">e-Aadhaar PDF टाकताच येथे दिसेल</span>
+              <canvas id="front-card-canvas"></canvas>
+            </div>
+            <div class="card-dimension-badge">85.60 × 53.98 mm • 1011 × 638 px</div>
+          </div>
+
+          <div class="card-preview-box">
+            <span class="card-preview-tag" style="background: rgba(245, 158, 11, 0.85); color: #0f172a;">BACK SIDE (मागील बाजू)</span>
+            <div class="pvc-card-container">
+              <span class="card-empty-hint" id="back-empty-hint">e-Aadhaar PDF टाकताच येथे दिसेल</span>
+              <canvas id="back-card-canvas"></canvas>
+            </div>
+            <div class="card-dimension-badge">85.60 × 53.98 mm • 1011 × 638 px</div>
+          </div>
+        </div>
+
+        <!-- Batch Multi-Card Queue Strip -->
+        <div class="batch-strip" id="batch-strip">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <strong style="font-size: 0.85rem; color: #ddd6fe;">
+              <i class="fa-solid fa-layer-group"></i> बॅच शीट रांग: <span id="batch-count-text">0/5 कार्ड्स</span>
+            </strong>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-purple btn-sm" onclick="setPrintMode('batch-a4')">बॅच लेआऊट पहा</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearBatchQueue()">रांग साफ करा</button>
+            </div>
+          </div>
+          <div class="batch-items-grid" id="batch-items-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2. Interactive Crop Editor -->
+      <div class="workspace-card crop-stage-card no-print">
+        <div class="workspace-header">
+          <div class="workspace-title">
+            <i class="fa-solid fa-scissors" style="color: var(--primary-light);"></i>
+            <span id="crop-stage-heading">२. मूळ दस्तऐवज क्रॉप एडिटर (आवश्यक असल्यास बदला)</span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="nudgeCropBox(-4, 0)" title="डावीकडे हलवा"><i class="fa-solid fa-arrow-left"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="nudgeCropBox(0, -4)" title="वर हलवा"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="nudgeCropBox(0, 4)" title="खाली हलवा"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="nudgeCropBox(4, 0)" title="उजवीकडे हलवा"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="rotateCropper(-90)" title="डावीकडे फिरवा"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="rotateCropper(90)" title="उजवीकडे फिरवा"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="zoomCropper(0.1)" title="झूम इन"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="zoomCropper(-0.1)" title="झूम आऊट"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
           </div>
         </div>
 
         <div class="cropper-stage-wrapper" id="cropper-wrapper">
           <div class="cropper-placeholder" id="placeholder-box">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <h3>ई-आधार फाईल अपलोड करा</h3>
-            <p>डाव्या बाजूला PDF किंवा इमेज सिलेक्ट करा. पासवर्ड असल्यास तो टाका.</p>
+            <i class="fa-solid fa-file-shield"></i>
+            <h3 style="color: #fff; margin-bottom: 4px;">ई-आधार PDF फाईल निवडा</h3>
+            <p style="font-size: 0.88rem;">PDF निवडताच पासवर्ड टाका — कार्ड आपोआप Front व Back मध्ये क्रॉप होईल!</p>
           </div>
-          <img id="source-image" style="display: none;" alt="Source e-Aadhaar">
+          <img id="source-image" style="display: none;" alt="Source e-Aadhaar" />
+        </div>
+        <div class="nudge-toolbar">
+          <span>💡 बॉक्स हलवल्यास वरील कार्ड प्रिव्ह्यू आपोआप अपडेट होईल.</span>
+          <span id="detect-method-badge" style="color: var(--primary-light); font-weight: 700;"></span>
         </div>
       </div>
 
-      <!-- 2. Live Dual Card Previews (Exact 85mm x 55mm Ratio) -->
+      <!-- 3. Print Output Preview Sheet -->
       <div class="workspace-card">
-        <div class="workspace-header">
+        <div class="workspace-header print-sheet-header-bar no-print">
           <div class="workspace-title">
-            <i class="fa-solid fa-id-card-clip" style="color: var(--accent);"></i>
-            <span>लाईव्ह कार्ड प्रिव्ह्यू (CR80 Smart PVC Card Size: 85.60 × 53.98 mm)</span>
+            <i class="fa-solid fa-sheet-plastic" style="color: var(--accent);"></i>
+            <span id="print-sheet-title">३. अचूक प्रिंट लेआऊट प्रिव्ह्यू (A4 / PVC Tray / CR80)</span>
           </div>
-          <span style="font-size: 0.8rem; color: var(--success); font-weight: 700;">
-            <i class="fa-solid fa-circle-check"></i> ३०० DPI प्रिंट रेडी
-          </span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-purple btn-sm" onclick="downloadPrintPdf()">
+              <i class="fa-solid fa-file-pdf"></i> PDF डाउनलोड
+            </button>
+            <button type="button" class="btn btn-success btn-sm" onclick="triggerDirectPrint()">
+              <i class="fa-solid fa-print"></i> प्रिंट करा
+            </button>
+          </div>
         </div>
 
-        <div class="dual-cards-preview-section">
-          <!-- Front Card Preview -->
-          <div class="card-preview-box">
-            <span class="card-preview-tag">FRONT SIDE</span>
-            <div class="pvc-card-container">
-              <canvas id="front-card-canvas"></canvas>
-            </div>
-            <div class="card-dimension-badge">साइज: 85.60 mm × 53.98 mm (Standard PVC)</div>
-          </div>
-
-          <!-- Back Card Preview -->
-          <div class="card-preview-box">
-            <span class="card-preview-tag" style="background: rgba(245, 158, 11, 0.8);">BACK SIDE</span>
-            <div class="pvc-card-container">
-              <canvas id="back-card-canvas"></canvas>
-            </div>
-            <div class="card-dimension-badge">साइज: 85.60 mm × 53.98 mm (Standard PVC)</div>
+        <div class="print-preview-card-wrap">
+          <div id="printable-sheet" class="print-sheet-wrapper">
+            <!-- Rendered dynamically by renderPrintSheet() -->
           </div>
         </div>
       </div>
+
     </section>
   </main>
 
-  <!-- Printable A4 Sheet Section (Pure 100% Accurate Millimeter Scale for Printing) -->
-  <div id="printable-sheet" class="print-sheet-wrapper">
-    <div style="text-align: center; margin-bottom: 5mm; font-family: Arial, sans-serif; font-size: 9pt; color: #555555;" class="no-print-guide">
-      ★ eMudra CSC & Aaple Sarkar Seva Kendra • Standard CR80 PVC Smart Card Print (85.6mm × 53.98mm) ★
-    </div>
-
-    <!-- Layout Container for Front and Back -->
-    <div id="print-layout-container" class="print-cards-row">
-      <!-- Front Card -->
-      <div class="print-pvc-card" id="print-front-card-box">
-        <img id="print-front-img" src="" alt="Aadhaar Front">
-      </div>
-
-      <!-- Back Card -->
-      <div class="print-pvc-card" id="print-back-card-box">
-        <img id="print-back-img" src="" alt="Aadhaar Back">
-      </div>
-    </div>
-
-    <div class="print-cutting-guide">
-      ✂️ कापण्यासाठी डॅश बॉर्डर गाइड दिलेली आहे. लॅमिनेशन किंवा PVC कार्ड प्रिंटरसाठी अचूक माप.
-    </div>
-  </div>
-
-  <!-- Password Prompt Modal for Encrypted PDFs -->
+  <!-- Password Modal -->
   <div class="modal-backdrop" id="password-modal">
     <div class="modal-box">
-      <i class="fa-solid fa-lock modal-icon"></i>
-      <h3 style="font-size: 1.25rem; font-weight: 800;">e-Aadhaar PDF पासवर्ड टाका</h3>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-        नावची पहिली ४ अक्षरे (CAPITAL) + जन्माचे वर्ष (उदा. SANT1985)
+      <div style="font-size: 2.3rem; color: var(--accent); margin-bottom: 0.4rem;">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 800;">e-Aadhaar PDF पासवर्ड टाका</h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">
+        नावाची पहिली ४ अक्षरे (CAPITAL) + जन्मवर्ष<br />
+        (उदा. नाव: <strong>Ramesh</strong>, वर्ष: <strong>1992</strong> → पासवर्ड: <strong>RAME1992</strong>)
       </p>
-      <input type="password" id="pdf-password-input" class="modal-input" placeholder="उदा. SANT1985" maxlength="20">
-      <div id="modal-error-msg" style="display: none; color: #ef4444; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px;"></div>
+      <div class="password-wrap">
+        <input type="password" id="pdf-password-input" class="modal-input" placeholder="उदा. RAME1992" maxlength="24" autocomplete="off" />
+        <button type="button" class="pass-eye-btn" onclick="togglePasswordVisibility()" title="पासवर्ड पहा/लपवा">
+          <i class="fa-solid fa-eye" id="pass-eye-icon"></i>
+        </button>
+      </div>
+      <div id="modal-error-msg" style="display: none; color: #f87171; font-size: 0.84rem; font-weight: 700; margin-bottom: 10px;"></div>
       <div style="display: flex; gap: 8px;">
-        <button class="btn btn-primary" style="flex: 1;" onclick="submitPdfPassword()">
-          <i class="fa-solid fa-unlock"></i> अनलॉक करा
+        <button type="button" class="btn btn-primary" style="flex: 1; justify-content: center;" onclick="submitPdfPassword()">
+          <i class="fa-solid fa-unlock"></i> अनलॉक व ऑटो-क्रॉप करा
         </button>
-        <button class="btn btn-outline" onclick="closePasswordModal()">
-          रद्द करा
-        </button>
+        <button type="button" class="btn btn-outline" onclick="closePasswordModal()">रद्द करा</button>
       </div>
     </div>
   </div>
 
+  <!-- Toast Popup -->
+  <div id="toast" class="toast-popup"></div>
+
   <script>
-    // State Variables
+    // =====================================================
+    // STATE VARIABLES (100% Client-Side Memory Only)
+    // =====================================================
+    const CR80_RATIO = 85.60 / 53.98;
+    const OUTPUT_W = 1011; // 85.60 mm @ 300 DPI
+    const OUTPUT_H = 638;  // 53.98 mm @ 300 DPI
+    const CAL_STORAGE_KEY = 'eaadhaar_pvc_printer_cal';
+
     let currentPdfDoc = null;
     let currentPdfBytes = null;
-    let fullPageCanvas = null;
+    let currentPdfPage = 1;
+    let fullPageCanvas = null; // High-res rendered PDF or uploaded image canvas
     let cropperInstance = null;
-    let currentSide = 'front'; // 'front' or 'back'
-    let currentLayout = 'side-by-side';
-    
-    // Stored Cropped Canvas / Data
-    let frontCanvasData = null;
-    let backCanvasData = null;
+    let currentSide = 'front';
+    let currentPrintMode = 'side-by-side';
+
+    // Stored natural crop boxes { x, y, width, height, rotate, scaleX, scaleY }
+    let cropBoxBySide = { front: null, back: null };
+    let frontBaseCanvas = null;
+    let backBaseCanvas = null;
+    let isUpdatingCropperProgrammatically = false;
+
+    // Multi-card Batch A4 Sheet queue (up to 5 pairs per sheet)
+    let batchPairs = [];
 
     const fileInput = document.getElementById('file-input');
     const dropZone = document.getElementById('drop-zone');
@@ -985,140 +1129,509 @@
     const frontCanvas = document.getElementById('front-card-canvas');
     const backCanvas = document.getElementById('back-card-canvas');
 
-    // Drag and Drop listeners
-    dropZone.addEventListener('dragover', (e) => {
+    // =====================================================
+    // TOAST & UI HELPERS
+    // =====================================================
+    function showToast(msg, duration = 3000) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function loadTrayCalibration() {
+      try {
+        const raw = localStorage.getItem(CAL_STORAGE_KEY);
+        if (raw) {
+          const cal = JSON.parse(raw);
+          if (typeof cal.x === 'number') document.getElementById('inp-tray-x').value = cal.x;
+          if (typeof cal.y === 'number') document.getElementById('inp-tray-y').value = cal.y;
+        }
+      } catch (e) {}
+    }
+
+    function saveTrayCalibration() {
+      try {
+        const x = parseFloat(document.getElementById('inp-tray-x').value) || 0;
+        const y = parseFloat(document.getElementById('inp-tray-y').value) || 0;
+        localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify({ x, y }));
+      } catch (e) {}
+    }
+
+    // =====================================================
+    // FILE UPLOAD & PDF / IMAGE LOADING
+    // =====================================================
+    dropZone.addEventListener('dragover', e => {
       e.preventDefault();
       dropZone.classList.add('dragover');
     });
-
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-
-    dropZone.addEventListener('drop', (e) => {
+    dropZone.addEventListener('drop', e => {
       e.preventDefault();
       dropZone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) {
-        handleFile(e.dataTransfer.files[0]);
-      }
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
     });
-
-    fileInput.addEventListener('change', (e) => {
+    fileInput.addEventListener('change', e => {
       if (e.target.files.length) {
         handleFile(e.target.files[0]);
+        fileInput.value = '';
       }
     });
 
-    // File Handler
     function handleFile(file) {
       if (!file) return;
+      document.getElementById('file-status-name').textContent = file.name;
+      document.getElementById('file-status-chip').classList.add('show');
 
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        document.getElementById('pdf-page-controls').style.display = 'inline-flex';
         const reader = new FileReader();
-        reader.onload = function(ev) {
-          // Store original ArrayBuffer copy
+        reader.onload = ev => {
           currentPdfBytes = new Uint8Array(ev.target.result);
+          currentPdfPage = 1;
           loadPdfWithPassword(currentPdfBytes, '');
         };
         reader.readAsArrayBuffer(file);
       } else if (file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
+        document.getElementById('pdf-page-controls').style.display = 'none';
+        currentPdfDoc = null;
         const reader = new FileReader();
-        reader.onload = function(ev) {
-          setupImageOnStage(ev.target.result);
-        };
+        reader.onload = ev => loadImageIntoStageCanvas(ev.target.result);
         reader.readAsDataURL(file);
+      } else {
+        showToast('⚠️ कृपया फक्त PDF किंवा JPG/PNG इमेज निवडा.');
       }
     }
 
-    // Load PDF using PDF.js with password handling & buffer clone protection
     function loadPdfWithPassword(pdfData, password) {
       if (!pdfData || !pdfData.length) return;
-
-      // CRITICAL FIX: Clone the typed array buffer so worker transfer does not detach currentPdfBytes!
       const dataCopy = new Uint8Array(pdfData.buffer.slice(0));
 
-      const loadingTask = pdfjsLib.getDocument({
-        data: dataCopy,
-        password: password
-      });
+      pdfjsLib.getDocument({ data: dataCopy, password }).promise
+        .then(pdf => {
+          currentPdfDoc = pdf;
+          closePasswordModal();
+          updatePdfPageLabel();
+          renderPdfPage(currentPdfPage);
+        })
+        .catch(err => {
+          if (err && (err.name === 'PasswordException' || (err.message && err.message.toLowerCase().includes('password')))) {
+            openPasswordModal(password !== '' ? 'पासवर्ड चुकीचा आहे. नावाची पहिली ४ अक्षरे (CAPITAL) + जन्मवर्ष तपासा.' : '');
+          } else {
+            console.error('PDF load error:', err);
+            showToast('❌ PDF लोड करताना त्रुटी: ' + (err.message || 'अवैध फाईल'));
+          }
+        });
+    }
 
-      loadingTask.promise.then(function(pdf) {
-        currentPdfDoc = pdf;
-        closePasswordModal();
-        renderPdfPage(1);
-      }).catch(function(err) {
-        if (err && (err.name === 'PasswordException' || (err.message && err.message.toLowerCase().includes('password')))) {
-          openPasswordModal(password !== '' ? 'पासवर्ड चुकीचा आहे. कृपया पुन्हा तपासा.' : '');
-        } else {
-          console.error('PDF error:', err);
-          alert('PDF लोड करताना अडचण आली: ' + (err.message || 'अवैध फाईल किंवा पासवर्ड'));
-        }
-      });
+    function updatePdfPageLabel() {
+      if (!currentPdfDoc) return;
+      document.getElementById('pdf-page-label').textContent = `${currentPdfPage}/${currentPdfDoc.numPages}`;
+    }
+
+    function changePdfPage(delta) {
+      if (!currentPdfDoc) return;
+      const next = currentPdfPage + delta;
+      if (next >= 1 && next <= currentPdfDoc.numPages) {
+        currentPdfPage = next;
+        updatePdfPageLabel();
+        renderPdfPage(currentPdfPage);
+      }
     }
 
     function openPasswordModal(errorMessage) {
       document.getElementById('password-modal').classList.add('show');
       const input = document.getElementById('pdf-password-input');
       const errorEl = document.getElementById('modal-error-msg');
-      if (errorEl) {
-        errorEl.innerText = errorMessage || '';
-        errorEl.style.display = errorMessage ? 'block' : 'none';
-      }
+      errorEl.textContent = errorMessage || '';
+      errorEl.style.display = errorMessage ? 'block' : 'none';
       input.value = '';
-      input.focus();
+      setTimeout(() => input.focus(), 80);
     }
 
     function closePasswordModal() {
       document.getElementById('password-modal').classList.remove('show');
     }
 
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('pdf-password-input');
+      const icon = document.getElementById('pass-eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
     function submitPdfPassword() {
-      const pass = document.getElementById('pdf-password-input').value.trim();
+      const pass = document.getElementById('pdf-password-input').value.trim().toUpperCase();
       if (!pass) {
-        alert('कृपया पासवर्ड टाका (उदा. SANT1985)');
+        showToast('कृपया PDF पासवर्ड टाका (उदा. RAME1992)');
         return;
       }
       loadPdfWithPassword(currentPdfBytes, pass);
     }
 
-    // Allow pressing Enter in password input
-    document.addEventListener('DOMContentLoaded', () => {
-      const passInput = document.getElementById('pdf-password-input');
-      if (passInput) {
-        passInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            submitPdfPassword();
-          }
-        });
-      }
-    });
-
-    // Render PDF page to high-res canvas (300 DPI equivalent scale)
+    // Render PDF page cleanly at ~300 DPI
     function renderPdfPage(pageNumber) {
-      currentPdfDoc.getPage(pageNumber).then(function(page) {
-        // High scale for crisp 300 DPI text & QR codes
-        const scale = 3.0;
-        const viewport = page.getViewport({ scale: scale });
+      showToast('⏳ उच्च गुणवत्तेत PDF रेंडर करून ऑटो-क्रॉप करत आहे...', 2500);
+      currentPdfDoc.getPage(pageNumber).then(page => {
+        const baseVp = page.getViewport({ scale: 1.0 });
+        const maxScale = Math.min(4.2, 3400 / Math.max(baseVp.width, baseVp.height));
+        const scale = Math.max(3.0, maxScale);
+        const viewport = page.getViewport({ scale });
 
-        fullPageCanvas = document.createElement('canvas');
-        fullPageCanvas.width = viewport.width;
-        fullPageCanvas.height = viewport.height;
-        const ctx = fullPageCanvas.getContext('2d');
+        const cnv = document.createElement('canvas');
+        cnv.width = Math.round(viewport.width);
+        cnv.height = Math.round(viewport.height);
+        const ctx = cnv.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cnv.width, cnv.height);
 
-        const renderContext = {
-          canvasContext: ctx,
-          viewport: viewport
-        };
-
-        page.render(renderContext).promise.then(function() {
-          const imgUrl = fullPageCanvas.toDataURL('image/jpeg', 0.98);
-          setupImageOnStage(imgUrl);
-          // Perform 1-click auto crop by default for convenience
-          setTimeout(smartAutoCrop, 500);
+        page.render({ canvasContext: ctx, viewport }).promise.then(() => {
+          fullPageCanvas = cnv;
+          const imgUrl = cnv.toDataURL('image/png');
+          setupImageOnStage(imgUrl, () => {
+            runSmartAutoCrop(false);
+          });
         });
       });
     }
 
-    // Setup Cropper.js on Image
-    function setupImageOnStage(imgSrc) {
+    function loadImageIntoStageCanvas(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        const cnv = document.createElement('canvas');
+        cnv.width = img.naturalWidth;
+        cnv.height = img.naturalHeight;
+        const ctx = cnv.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cnv.width, cnv.height);
+        ctx.drawImage(img, 0, 0);
+        fullPageCanvas = cnv;
+
+        setupImageOnStage(dataUrl, () => {
+          runSmartAutoCrop(false);
+        });
+      };
+      img.src = dataUrl;
+    }
+
+    // =====================================================
+    // COMPUTER-VISION AUTO-CROP DETECTOR (UIDAI e-Aadhaar)
+    // =====================================================
+    function detectBottomDualCards(srcCanvas, padPercent) {
+      const W = srcCanvas.width;
+      const H = srcCanvas.height;
+
+      // Fast probe canvas (~800px wide)
+      const pW = Math.min(800, W);
+      const scale = pW / W;
+      const pH = Math.round(H * scale);
+
+      const probe = document.createElement('canvas');
+      probe.width = pW;
+      probe.height = pH;
+      const pCtx = probe.getContext('2d', { willReadFrequently: true });
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillRect(0, 0, pW, pH);
+      pCtx.drawImage(srcCanvas, 0, 0, pW, pH);
+
+      const data = pCtx.getImageData(0, 0, pW, pH).data;
+      const isInk = (x, y) => {
+        const idx = (y * pW + x) * 4;
+        return data[idx] < 240 || data[idx + 1] < 240 || data[idx + 2] < 240;
+      };
+
+      // 1. Find vertical split X near center (44% to 56% of width) in lower page (65%..95%)
+      let splitX = Math.round(pW * 0.50);
+      let minCenterInk = Infinity;
+      const scanY1 = Math.round(pH * 0.65);
+      const scanY2 = Math.round(pH * 0.94);
+
+      for (let x = Math.round(pW * 0.44); x <= Math.round(pW * 0.56); x++) {
+        // Check 3-pixel window so a 1px dashed scissor line doesn't shift center artificially
+        let count = 0;
+        for (let y = scanY1; y < scanY2; y++) {
+          if (isInk(x, y)) count++;
+        }
+        // Prefer closer to center when density is very low
+        const centerPenalty = Math.abs(x - pW * 0.50) * 0.4;
+        if (count + centerPenalty < minCenterInk) {
+          minCenterInk = count + centerPenalty;
+          splitX = x;
+        }
+      }
+
+      // 2. Locate the horizontal transition separating upper tear-off section from bottom cards
+      // Compute ink pixel count per row on left card band & right card band
+      const rowLeftStart = Math.round(pW * 0.06);
+      const rowLeftEnd = splitX - Math.round(pW * 0.02);
+      const rowRightStart = splitX + Math.round(pW * 0.02);
+      const rowRightEnd = Math.round(pW * 0.94);
+
+      const rowInk = new Int32Array(pH);
+      for (let y = Math.round(pH * 0.50); y < pH; y++) {
+        let cnt = 0;
+        for (let x = rowLeftStart; x < rowLeftEnd; x++) {
+          if (isInk(x, y)) cnt++;
+        }
+        for (let x = rowRightStart; x < rowRightEnd; x++) {
+          if (isInk(x, y)) cnt++;
+        }
+        rowInk[y] = cnt;
+      }
+
+      // Find quiet white bands (>= 6 consecutive rows with low ink, ignoring <=3px scissor dashes)
+      // Specifically look in y = 55% .. 71% where both cards start below the horizontal cut line
+      let cardsTopRow = Math.round(pH * 0.648);
+      const searchStartY = Math.round(pH * 0.55);
+      const searchEndY = Math.round(pH * 0.72);
+
+      // Find the LAST clean quiet gap before dense continuous card content starts
+      let lastQuietEnd = -1;
+      for (let y = searchStartY; y <= searchEndY; y++) {
+        // Count how many of next 5 rows are nearly blank (< 18 ink pixels)
+        let quietRows = 0;
+        for (let k = 0; k < 5 && y + k < pH; k++) {
+          if (rowInk[y + k] < 18) quietRows++;
+        }
+        if (quietRows >= 4) {
+          lastQuietEnd = y + 4;
+        }
+      }
+
+      if (lastQuietEnd > 0) {
+        // Advance from lastQuietEnd until dense card pixels appear (>= 18 ink pixels)
+        for (let y = lastQuietEnd; y < Math.round(pH * 0.76); y++) {
+          if (rowInk[y] >= 18 && rowInk[Math.min(pH - 1, y + 3)] >= 15) {
+            cardsTopRow = y;
+            break;
+          }
+        }
+      }
+
+      // 3. Scan independent ink bounding boxes for Left Card (Front) and Right Card (Back)
+      function scanCardBox(xStart, xEnd, yStart, yEnd) {
+        const colCounts = new Int32Array(xEnd - xStart + 1);
+        const rCounts = new Int32Array(yEnd - yStart + 1);
+        let totalInk = 0;
+
+        for (let y = yStart; y <= yEnd; y++) {
+          for (let x = xStart; x <= xEnd; x++) {
+            if (isInk(x, y)) {
+              colCounts[x - xStart]++;
+              rCounts[y - yStart]++;
+              totalInk++;
+            }
+          }
+        }
+        if (totalInk < 250) return null;
+
+        let minX = xEnd, maxX = xStart, minY = yEnd, maxY = yStart;
+        for (let i = 0; i < colCounts.length; i++) {
+          if (colCounts[i] >= 3) {
+            minX = xStart + i;
+            break;
+          }
+        }
+        for (let i = colCounts.length - 1; i >= 0; i--) {
+          if (colCounts[i] >= 3) {
+            maxX = xStart + i;
+            break;
+          }
+        }
+        for (let j = 0; j < rCounts.length; j++) {
+          if (rCounts[j] >= 4) {
+            minY = yStart + j;
+            break;
+          }
+        }
+        for (let j = rCounts.length - 1; j >= 0; j--) {
+          if (rCounts[j] >= 4) {
+            maxY = yStart + j;
+            break;
+          }
+        }
+
+        if (maxX <= minX || maxY <= minY) return null;
+        return { minX, maxX, minY, maxY };
+      }
+
+      const safePadCenter = Math.round(pW * 0.014);
+      const yBottomLimit = Math.round(pH * 0.965);
+      const leftBox = scanCardBox(Math.round(pW * 0.02), splitX - safePadCenter, cardsTopRow, yBottomLimit);
+      const rightBox = scanCardBox(splitX + safePadCenter, Math.round(pW * 0.98), cardsTopRow, yBottomLimit);
+
+      function normalizeToCr80(box, defaultXFrac) {
+        if (!box) {
+          const defW = W * 0.408;
+          return { x: W * defaultXFrac, y: H * 0.648, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
+        }
+
+        const rawW = (box.maxX - box.minX) / scale;
+        const rawH = (box.maxY - box.minY) / scale;
+
+        // Sanity guard against partial/bad detection
+        if (rawW < W * 0.28 || rawW > W * 0.47 || rawH < H * 0.12) {
+          const defW = W * 0.408;
+          return { x: W * defaultXFrac, y: H * 0.648, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
+        }
+
+        const cx = ((box.minX + box.maxX) / 2) / scale;
+        const cy = ((box.minY + box.maxY) / 2) / scale;
+
+        // Add slight user margin padding (e.g. +1% around tight ink bounds if no outer border box)
+        const padFactor = 1 + (padPercent / 100);
+        let finalW = Math.max(rawW * padFactor, rawH * CR80_RATIO);
+        // Clamp within max half-page width so middle cut line isn't crossed
+        finalW = Math.min(finalW, W * 0.445);
+        const finalH = finalW / CR80_RATIO;
+
+        let fx = cx - finalW / 2;
+        let fy = cy - finalH / 2;
+
+        // Ensure top/bottom of detected ink stays safely inside crop
+        const boxTopOrig = box.minY / scale;
+        const boxBotOrig = box.maxY / scale;
+        if (fy > boxTopOrig) fy = Math.max(0, boxTopOrig - finalH * 0.02);
+        if (fy + finalH < boxBotOrig) fy = Math.min(H - finalH, boxBotOrig - finalH * 0.98);
+
+        fx = Math.max(0, Math.min(W - finalW, fx));
+        fy = Math.max(0, Math.min(H - finalH, fy));
+
+        return { x: fx, y: fy, width: finalW, height: finalH, method: 'vision' };
+      }
+
+      const front = normalizeToCr80(leftBox, 0.068);
+      const back = normalizeToCr80(rightBox, 0.522);
+
+      // Align top Y nicely if both detected similarly (within 1.5% page height) so both cards align evenly
+      if (front.method === 'vision' && back.method === 'vision') {
+        if (Math.abs(front.y - back.y) < H * 0.015) {
+          const minTop = Math.min(front.y, back.y);
+          const avgW = Math.max(front.width, back.width);
+          front.y = minTop;
+          back.y = minTop;
+          front.width = avgW;
+          front.height = avgW / CR80_RATIO;
+          back.width = avgW;
+          back.height = avgW / CR80_RATIO;
+        }
+      }
+
+      return { front, back };
+    }
+
+    function detectWideSideBySide(srcCanvas, padPercent) {
+      const W = srcCanvas.width;
+      const H = srcCanvas.height;
+      const halfW = W / 2;
+      const padFactor = 1 + (padPercent / 100);
+      const cardW = Math.min(halfW * 0.94 * padFactor, H * CR80_RATIO * 0.98);
+      const cardH = cardW / CR80_RATIO;
+      const topY = Math.max(0, (H - cardH) / 2);
+
+      return {
+        front: { x: Math.max(0, (halfW - cardW) / 2), y: topY, width: cardW, height: cardH, method: 'wide-split' },
+        back:  { x: Math.min(W - cardW, halfW + (halfW - cardW) / 2), y: topY, width: cardW, height: cardH, method: 'wide-split' }
+      };
+    }
+
+    function runSmartAutoCrop(notify = true) {
+      if (!fullPageCanvas) {
+        if (notify) showToast('⚠️ कृपया आधी e-Aadhaar PDF किंवा इमेज अपलोड करा!');
+        return;
+      }
+
+      const padPercent = parseFloat(document.getElementById('slider-padding').value) || 0;
+      const W = fullPageCanvas.width;
+      const H = fullPageCanvas.height;
+      const ratioHW = H / W;
+
+      let detected;
+      if (ratioHW >= 1.22 && ratioHW <= 1.58) {
+        // Standard A4 e-Aadhaar PDF / Scan
+        detected = detectBottomDualCards(fullPageCanvas, padPercent);
+      } else if (W / H >= 1.80) {
+        // Wide side-by-side cards image
+        detected = detectWideSideBySide(fullPageCanvas, padPercent);
+      } else {
+        // Single card / arbitrary aspect ratio image
+        const cardW = Math.min(W * 0.94, H * 0.94 * CR80_RATIO);
+        const cardH = cardW / CR80_RATIO;
+        const singleBox = {
+          x: (W - cardW) / 2,
+          y: (H - cardH) / 2,
+          width: cardW,
+          height: cardH,
+          method: 'single-fit'
+        };
+        detected = {
+          front: cropBoxBySide.front || { ...singleBox },
+          back:  cropBoxBySide.back || { ...singleBox }
+        };
+      }
+
+      cropBoxBySide.front = { ...detected.front, rotate: 0, scaleX: 1, scaleY: 1 };
+      cropBoxBySide.back  = { ...detected.back,  rotate: 0, scaleX: 1, scaleY: 1 };
+
+      // Extract high-res 300 DPI canvases for BOTH sides immediately!
+      frontBaseCanvas = extractSideFromFullCanvas(cropBoxBySide.front);
+      backBaseCanvas  = extractSideFromFullCanvas(cropBoxBySide.back);
+
+      document.getElementById('front-empty-hint').style.display = 'none';
+      document.getElementById('back-empty-hint').style.display = 'none';
+
+      renderFilteredPreviews();
+      renderPrintSheet();
+
+      // Update active Cropper box visually
+      if (cropperInstance && cropBoxBySide[currentSide]) {
+        isUpdatingCropperProgrammatically = true;
+        cropperInstance.reset();
+        cropperInstance.setData(cropBoxBySide[currentSide]);
+        setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 120);
+      }
+
+      const badge = document.getElementById('detect-method-badge');
+      if (badge) {
+        const m = detected.front.method;
+        badge.textContent = m === 'vision'
+          ? '🎯 स्मार्ट पिक्सेल डिटेक्शन यशस्वी'
+          : (m === 'fallback' ? '📐 मानक UIDAI A4 साचा लागू' : '✂️ कार्ड बॉक्स ऑटो-फिट');
+      }
+
+      if (notify) {
+        showToast('✅ आधार Front व Back दोन्ही बाजू 300 DPI मध्ये ऑटो-क्रॉप झाल्या!');
+      }
+    }
+
+    function extractSideFromFullCanvas(box) {
+      const out = document.createElement('canvas');
+      out.width = OUTPUT_W;
+      out.height = OUTPUT_H;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        fullPageCanvas,
+        box.x, box.y, box.width, box.height,
+        0, 0, OUTPUT_W, OUTPUT_H
+      );
+      return out;
+    }
+
+    // =====================================================
+    // CROPPER.JS INTERACTIVE STAGE
+    // =====================================================
+    function setupImageOnStage(imgSrc, onReadyCallback) {
       placeholderBox.style.display = 'none';
       sourceImage.style.display = 'block';
 
@@ -1126,20 +1639,14 @@
         cropperInstance.destroy();
         cropperInstance = null;
       }
-      
-      // Remove any existing cropper containers if they got stuck
-      const existingContainers = document.querySelectorAll('.cropper-container');
-      existingContainers.forEach(c => c.remove());
+      document.querySelectorAll('.cropper-container').forEach(el => el.remove());
 
-      // Define onload before setting src
       sourceImage.onload = function() {
-        if (cropperInstance) {
-          cropperInstance.destroy();
-        }
+        if (cropperInstance) cropperInstance.destroy();
         cropperInstance = new Cropper(sourceImage, {
-          aspectRatio: 85.60 / 53.98, // Standard CR80 ID Card aspect ratio
+          aspectRatio: CR80_RATIO,
           viewMode: 1,
-          autoCropArea: 0.45,
+          autoCropArea: 0.42,
           responsive: true,
           restore: false,
           guides: true,
@@ -1148,259 +1655,551 @@
           cropBoxMovable: true,
           cropBoxResizable: true,
           ready: function() {
-            setInitialCropBoxPosition(currentSide);
+            if (onReadyCallback) onReadyCallback();
+          },
+          cropend: function() {
+            if (!isUpdatingCropperProgrammatically) {
+              applyCurrentCrop(false);
+            }
           }
         });
       };
-      
+
       sourceImage.src = imgSrc;
     }
 
-    // Set Initial Crop Box depending on Front or Back side of standard e-Aadhaar
-    function setInitialCropBoxPosition(side) {
-      if (!cropperInstance) return;
-      const containerData = cropperInstance.getContainerData();
-      const imgData = cropperInstance.getImageData();
-
-      // Standard eAadhaar card is located at the bottom 30% of the page
-      // Left bottom is Front, Right bottom is Back
-      const cardWidth = imgData.width * 0.44;
-      const cardHeight = cardWidth / (85.60 / 53.98);
-      const topPos = imgData.top + (imgData.height * 0.65);
-
-      if (side === 'front') {
-        const leftPos = imgData.left + (imgData.width * 0.05);
-        cropperInstance.setCropBoxData({
-          left: leftPos,
-          top: topPos,
-          width: cardWidth,
-          height: cardHeight
-        });
-      } else {
-        const leftPos = imgData.left + (imgData.width * 0.51);
-        cropperInstance.setCropBoxData({
-          left: leftPos,
-          top: topPos,
-          width: cardWidth,
-          height: cardHeight
-        });
-      }
-    }
-
-    // Switch between Front & Back Crop modes
     function switchCropSide(side) {
+      // Save current side crop data before switching
+      if (cropperInstance && fullPageCanvas) {
+        cropBoxBySide[currentSide] = cropperInstance.getData(true);
+      }
+
       currentSide = side;
       document.getElementById('tab-front').classList.toggle('active', side === 'front');
       document.getElementById('tab-back').classList.toggle('active', side === 'back');
-      document.getElementById('crop-stage-heading').innerText = side === 'front' 
-        ? 'Front बाजू क्रॉप करा (Name, Photo, Aadhaar No)' 
-        : 'Back बाजू क्रॉप करा (Address, QR Code)';
+      document.getElementById('crop-stage-heading').textContent = side === 'front'
+        ? '२. Front बाजू क्रॉप एडिटर (नाव, फोटो, आधार नंबर)'
+        : '२. Back बाजू क्रॉप एडिटर (पत्ता, QR कोड)';
 
-      setInitialCropBoxPosition(side);
+      if (cropperInstance && cropBoxBySide[side]) {
+        isUpdatingCropperProgrammatically = true;
+        cropperInstance.setData(cropBoxBySide[side]);
+        setTimeout(() => { isUpdatingCropperProgrammatically = false; }, 120);
+      }
     }
 
-    // Apply the current crop box to Front or Back card
-    function applyCurrentCrop() {
-      if (!cropperInstance) return;
+    function applyCurrentCrop(notify = true) {
+      if (!cropperInstance) {
+        if (notify) showToast('कृपया आधी PDF किंवा इमेज अपलोड करा');
+        return;
+      }
 
-      const croppedCanvas = cropperInstance.getCroppedCanvas({
-        width: 1011, // 85.6mm at 300 DPI
-        height: 638, // 53.98mm at 300 DPI
+      cropBoxBySide[currentSide] = cropperInstance.getData(true);
+      const cropped = cropperInstance.getCroppedCanvas({
+        width: OUTPUT_W,
+        height: OUTPUT_H,
+        fillColor: '#ffffff',
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high'
       });
+      if (!cropped) return;
 
       if (currentSide === 'front') {
-        frontCanvasData = croppedCanvas;
-        renderToCanvas(croppedCanvas, frontCanvas);
-        document.getElementById('print-front-img').src = croppedCanvas.toDataURL('image/jpeg', 0.98);
-        // Automatically suggest switching to back side if back is not cropped yet
-        if (!backCanvasData) {
-          setTimeout(() => switchCropSide('back'), 300);
-        }
+        frontBaseCanvas = cropped;
+        document.getElementById('front-empty-hint').style.display = 'none';
       } else {
-        backCanvasData = croppedCanvas;
-        renderToCanvas(croppedCanvas, backCanvas);
-        document.getElementById('print-back-img').src = croppedCanvas.toDataURL('image/jpeg', 0.98);
+        backBaseCanvas = cropped;
+        document.getElementById('back-empty-hint').style.display = 'none';
+      }
+
+      renderFilteredPreviews();
+      renderPrintSheet();
+      if (notify) showToast(`✅ ${currentSide === 'front' ? 'Front' : 'Back'} बाजू अद्ययावत केली!`);
+    }
+
+    function onPaddingChange(val) {
+      const n = parseFloat(val) || 0;
+      document.getElementById('val-padding').textContent = (n >= 0 ? '+' : '') + n + '%';
+      if (fullPageCanvas) {
+        runSmartAutoCrop(false);
       }
     }
 
-    // Measure current crop box and alert percentages
-    function getCropMeasurements() {
+    function nudgeCropBox(dx, dy) {
       if (!cropperInstance) return;
-      const imgData = cropperInstance.getImageData();
-      const cropBox = cropperInstance.getCropBoxData();
-      
-      const widthPercent = (cropBox.width / imgData.width) * 100;
-      const leftPercent = ((cropBox.left - imgData.left) / imgData.width) * 100;
-      const topPercent = ((cropBox.top - imgData.top) / imgData.height) * 100;
-      
-      const result = `मोजमाप (Measurements):\n\nWidth: ${widthPercent.toFixed(2)}%\nLeft Offset: ${leftPercent.toFixed(2)}%\nTop Offset: ${topPercent.toFixed(2)}%\n\nकृपया हे आकडे मला चॅटमध्ये पाठवा!`;
-      alert(result);
-      console.log(result);
+      const d = cropperInstance.getData();
+      cropperInstance.setData({ ...d, x: Math.max(0, d.x + dx), y: Math.max(0, d.y + dy) });
+      applyCurrentCrop(false);
     }
 
-    // ⚡ 1-Click Smart Auto Crop
-    function smartAutoCrop() {
-      if (!cropperInstance) {
-        if (!sourceImage.src || sourceImage.src.includes('none')) {
-          alert('कृपया आधी ई-आधार PDF किंवा इमेज अपलोड करा!');
-          return;
-        }
-      }
-
-      const imgData = cropperInstance.getImageData();
-      const pageRatio = imgData.height / imgData.width;
-      
-      let cardWidth, cardHeight, frontLeft, frontTop, backLeft, backTop;
-
-      // Check if it's an A4 sized PDF (e-Aadhaar) (A4 ratio is ~1.41)
-      if (pageRatio > 1.3 && pageRatio < 1.5) {
-        // Standard A4 e-Aadhaar PDF (Cards are at the bottom left)
-        cardWidth = imgData.width * 0.370; 
-        cardHeight = cardWidth / (85.60 / 53.98);
-        frontLeft = imgData.left + (imgData.width * 0.042);
-        backLeft = frontLeft;
-        frontTop = imgData.top + (imgData.height * 0.651); 
-        backTop = frontTop + cardHeight; 
-      } else {
-        // User uploaded a Photo / WhatsApp image / Custom Cropped file
-        // Use the user's custom measurements!
-        cardWidth = imgData.width * (44.22 / 100); 
-        cardHeight = cardWidth / (85.60 / 53.98);
-        
-        frontLeft = imgData.left + (imgData.width * (1.78 / 100)); 
-        frontTop = imgData.top + (imgData.height * (1.05 / 100)); 
-        
-        backLeft = imgData.left + (imgData.width * (7.38 / 100)); 
-        backTop = imgData.top + (imgData.height * (0.64 / 100)); 
-      }
-
-      // 1. Crop Front Side
-      currentSide = 'front';
-      cropperInstance.setCropBoxData({ left: frontLeft, top: frontTop, width: cardWidth, height: cardHeight });
-      
-      setTimeout(() => {
-        applyCurrentCrop();
-
-        // 2. Crop Back Side
-        setTimeout(() => {
-          currentSide = 'back';
-          cropperInstance.setCropBoxData({ left: backLeft, top: backTop, width: cardWidth, height: cardHeight });
-          
-          setTimeout(() => {
-            applyCurrentCrop();
-            
-            // Return UI active tab to front and update visuals
-            setTimeout(() => {
-              switchCropSide('front');
-              alert("✅ आधार कार्ड अचूक ऑटो-क्रॉप झाले आहे!");
-            }, 200);
-          }, 100);
-        }, 150);
-      }, 100);
-    }
-
-    // Draw to target preview canvas with filters
-    function renderToCanvas(srcCanvas, targetCanvas) {
-      targetCanvas.width = srcCanvas.width;
-      targetCanvas.height = srcCanvas.height;
-      const ctx = targetCanvas.getContext('2d');
-
-      const brightness = document.getElementById('slider-brightness').value;
-      const contrast = document.getElementById('slider-contrast').value;
-      const saturation = document.getElementById('slider-saturation').value;
-
-      ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
-      ctx.drawImage(srcCanvas, 0, 0);
-    }
-
-    // Update filters across both preview canvases
-    function updateCardFilters() {
-      if (frontCanvasData) renderToCanvas(frontCanvasData, frontCanvas);
-      if (backCanvasData) renderToCanvas(backCanvasData, backCanvas);
-    }
-
-    // Layout Selector
-    function setLayout(layout) {
-      currentLayout = layout;
-      document.querySelectorAll('.layout-card').forEach(c => c.classList.remove('selected'));
-      
-      const container = document.getElementById('print-layout-container');
-      const frontBox = document.getElementById('print-front-card-box');
-      const backBox = document.getElementById('print-back-card-box');
-
-      frontBox.style.display = 'block';
-      backBox.style.display = 'block';
-
-      if (layout === 'side-by-side') {
-        document.getElementById('layout-side').classList.add('selected');
-        container.style.flexDirection = 'row';
-      } else if (layout === 'vertical') {
-        document.getElementById('layout-vert').classList.add('selected');
-        container.style.flexDirection = 'column';
-      } else if (layout === 'single-front') {
-        document.getElementById('layout-sf').classList.add('selected');
-        backBox.style.display = 'none';
-      } else if (layout === 'single-back') {
-        document.getElementById('layout-sb').classList.add('selected');
-        frontBox.style.display = 'none';
-      }
-    }
-
-    // Cropper Toolbar actions
-    function rotateCropper(degree) {
-      if (cropperInstance) cropperInstance.rotate(degree);
+    function rotateCropper(deg) {
+      if (!cropperInstance) return;
+      cropperInstance.rotate(deg);
+      setTimeout(() => applyCurrentCrop(false), 60);
     }
 
     function zoomCropper(ratio) {
       if (cropperInstance) cropperInstance.zoom(ratio);
     }
 
-    function resetCropBox() {
-      if (cropperInstance) cropperInstance.reset();
+    function swapFrontBack() {
+      if (!frontBaseCanvas && !backBaseCanvas) {
+        showToast('आधी आधार फाईल अपलोड करा');
+        return;
+      }
+      [frontBaseCanvas, backBaseCanvas] = [backBaseCanvas, frontBaseCanvas];
+      [cropBoxBySide.front, cropBoxBySide.back] = [cropBoxBySide.back, cropBoxBySide.front];
+      renderFilteredPreviews();
+      renderPrintSheet();
+      switchCropSide(currentSide);
+      showToast('🔄 Front आणि Back बाजूंची अदलाबदल केली!');
     }
 
-    // Download cropped images
-    function downloadImages(side) {
-      const canvas = side === 'front' ? frontCanvas : backCanvas;
-      if (!canvas || !canvas.width) {
-        alert('आधी ही बाजू क्रॉप करा!');
+    // =====================================================
+    // IMAGE ENHANCEMENT & SHARPEN FILTER
+    // =====================================================
+    function applySharpenConvolution(ctx, w, h, amount) {
+      if (!amount || amount <= 0) return;
+      const strength = (amount / 100) * 0.75; // Safe crisp range so QR edges stay clean
+      const src = ctx.getImageData(0, 0, w, h);
+      const dst = ctx.createImageData(w, h);
+      const s = src.data;
+      const d = dst.data;
+      const c = 1 + 4 * strength;
+      const n = -strength;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (x === 0 || x === w - 1 || y === 0 || y === h - 1) {
+            d[i] = s[i]; d[i + 1] = s[i + 1]; d[i + 2] = s[i + 2]; d[i + 3] = s[i + 3];
+            continue;
+          }
+          const top = i - w * 4;
+          const bot = i + w * 4;
+          const left = i - 4;
+          const right = i + 4;
+          for (let ch = 0; ch < 3; ch++) {
+            const v = s[i + ch] * c + (s[top + ch] + s[bot + ch] + s[left + ch] + s[right + ch]) * n;
+            d[i + ch] = v < 0 ? 0 : (v > 255 ? 255 : v);
+          }
+          d[i + 3] = s[i + 3];
+        }
+      }
+      ctx.putImageData(dst, 0, 0);
+    }
+
+    function renderToFilteredCanvas(srcCanvas, targetCanvas) {
+      if (!srcCanvas || !targetCanvas) return;
+      targetCanvas.width = srcCanvas.width;
+      targetCanvas.height = srcCanvas.height;
+      const ctx = targetCanvas.getContext('2d');
+
+      const b = document.getElementById('slider-brightness').value;
+      const c = document.getElementById('slider-contrast').value;
+      const s = document.getElementById('slider-saturation').value;
+      const sh = parseInt(document.getElementById('slider-sharpen').value, 10) || 0;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+      ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+      ctx.drawImage(srcCanvas, 0, 0);
+      ctx.filter = 'none';
+
+      if (sh > 0) {
+        applySharpenConvolution(ctx, targetCanvas.width, targetCanvas.height, sh);
+      }
+    }
+
+    function renderFilteredPreviews() {
+      if (frontBaseCanvas) renderToFilteredCanvas(frontBaseCanvas, frontCanvas);
+      if (backBaseCanvas)  renderToFilteredCanvas(backBaseCanvas, backCanvas);
+    }
+
+    function updateCardFilters() {
+      document.getElementById('val-brightness').textContent = document.getElementById('slider-brightness').value + '%';
+      document.getElementById('val-contrast').textContent = document.getElementById('slider-contrast').value + '%';
+      document.getElementById('val-saturation').textContent = document.getElementById('slider-saturation').value + '%';
+      document.getElementById('val-sharpen').textContent = document.getElementById('slider-sharpen').value + '%';
+      renderFilteredPreviews();
+      renderPrintSheet();
+    }
+
+    function applyPvcBoostPreset() {
+      document.getElementById('slider-brightness').value = 102;
+      document.getElementById('slider-contrast').value = 116;
+      document.getElementById('slider-saturation').value = 114;
+      document.getElementById('slider-sharpen').value = 45;
+      updateCardFilters();
+      showToast('⚡ PVC Print HD Boost लागू केले!');
+    }
+
+    function resetFilters() {
+      document.getElementById('slider-brightness').value = 100;
+      document.getElementById('slider-contrast').value = 100;
+      document.getElementById('slider-saturation').value = 100;
+      document.getElementById('slider-sharpen').value = 0;
+      updateCardFilters();
+      showToast('फिल्टर रिसेट केले');
+    }
+
+    // =====================================================
+    // BATCH MULTI-CARD A4 QUEUE
+    // =====================================================
+    function addCurrentPairToBatch() {
+      if (!frontBaseCanvas && !backBaseCanvas) {
+        showToast('⚠️ आधी आधार फाईल अपलोड करून क्रॉप करा');
+        return;
+      }
+      if (batchPairs.length >= 5) {
+        showToast('⚠️ एका A4 शीटवर जास्तीत जास्त ५ कार्ड्स (१० बाजू) बसतात');
+        return;
+      }
+      const label = (document.getElementById('file-status-name').textContent || 'Card').replace(/\.(pdf|jpg|jpeg|png)$/i, '').slice(0, 14);
+      batchPairs.push({
+        label: label || `कार्ड #${batchPairs.length + 1}`,
+        front: frontBaseCanvas && frontCanvas.width ? frontCanvas.toDataURL('image/jpeg', 0.98) : null,
+        back:  backBaseCanvas  && backCanvas.width  ? backCanvas.toDataURL('image/jpeg', 0.98) : null
+      });
+      renderBatchQueueUI();
+      if (currentPrintMode !== 'batch-a4') setPrintMode('batch-a4');
+      else renderPrintSheet();
+      showToast(`✅ '${label}' बॅच शीटमध्ये जोडले (${batchPairs.length}/5)`);
+    }
+
+    function removeBatchItem(idx) {
+      batchPairs.splice(idx, 1);
+      renderBatchQueueUI();
+      renderPrintSheet();
+    }
+
+    function clearBatchQueue() {
+      batchPairs = [];
+      renderBatchQueueUI();
+      renderPrintSheet();
+    }
+
+    function renderBatchQueueUI() {
+      const strip = document.getElementById('batch-strip');
+      const grid = document.getElementById('batch-items-grid');
+      const countText = document.getElementById('batch-count-text');
+      strip.classList.toggle('show', batchPairs.length > 0);
+      countText.textContent = `${batchPairs.length}/5 कार्ड्स`;
+      grid.innerHTML = batchPairs.map((p, i) => `
+        <div class="batch-item-pill">
+          <span>🪪 #${i + 1}: ${escapeHtml(p.label)}</span>
+          <button type="button" onclick="removeBatchItem(${i})" style="background:none;border:none;color:#fca5a5;cursor:pointer;font-weight:800;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // =====================================================
+    // PVC PRINT MODES & PRINT SHEET RENDERER
+    // =====================================================
+    function setPrintMode(mode) {
+      currentPrintMode = mode;
+      document.querySelectorAll('.layout-card').forEach(el => el.classList.remove('selected'));
+      document.getElementById('mode-' + mode)?.classList.add('selected');
+
+      const epsonCal = document.getElementById('epson-cal-controls');
+      const gapRow = document.getElementById('gap-control-row');
+      const chkMirror = document.getElementById('chk-mirror');
+      const chkBorder = document.getElementById('chk-border');
+
+      epsonCal.style.display = mode === 'epson-tray' ? 'block' : 'none';
+      gapRow.style.display = (mode === 'side-by-side' || mode === 'dragon-mirror') ? 'flex' : 'none';
+
+      if (mode === 'dragon-mirror') {
+        chkMirror.checked = true;
+        chkBorder.checked = true;
+      } else if (mode === 'epson-tray' || mode === 'cr80-direct') {
+        chkMirror.checked = false;
+        chkBorder.checked = false;
+      } else if (mode === 'side-by-side') {
+        chkMirror.checked = false;
+        chkBorder.checked = true;
+      }
+
+      updateDynamicPageCss(mode);
+      renderPrintSheet();
+    }
+
+    function updateDynamicPageCss(mode) {
+      const styleEl = document.getElementById('dynamic-print-page-style');
+      if (!styleEl) return;
+      if (mode === 'cr80-direct') {
+        styleEl.textContent = `@page { size: 85.6mm 53.98mm; margin: 0mm; }`;
+      } else {
+        styleEl.textContent = `@page { size: A4 portrait; margin: 0mm; }`;
+      }
+    }
+
+    function getCurrentCardUrls() {
+      return {
+        frontUrl: frontBaseCanvas && frontCanvas.width ? frontCanvas.toDataURL('image/jpeg', 0.99) : '',
+        backUrl:  backBaseCanvas  && backCanvas.width  ? backCanvas.toDataURL('image/jpeg', 0.99)  : ''
+      };
+    }
+
+    function renderPrintSheet() {
+      const sheet = document.getElementById('printable-sheet');
+      if (!sheet) return;
+
+      const { frontUrl, backUrl } = getCurrentCardUrls();
+      const mirror = document.getElementById('chk-mirror').checked;
+      const showBorder = document.getElementById('chk-border').checked;
+      const gapMm = Math.max(0, Math.min(25, parseFloat(document.getElementById('inp-card-gap').value) || 0));
+      const borderCls = showBorder ? '' : 'borderless-card';
+      const mirrorStyle = mirror ? 'transform: scaleX(-1);' : '';
+
+      sheet.className = 'print-sheet-wrapper';
+
+      if (currentPrintMode === 'epson-tray') {
+        sheet.classList.add('mode-epson-tray');
+        const offX = parseFloat(document.getElementById('inp-tray-x').value) || 0;
+        const offY = parseFloat(document.getElementById('inp-tray-y').value) || 0;
+        const xMm = (31.2 + offX).toFixed(2);
+        const y1Mm = (32.5 + offY).toFixed(2);
+        const y2Mm = (129.5 + offY).toFixed(2);
+
+        sheet.innerHTML = `
+          <div class="no-print" style="position:absolute;top:6mm;left:12mm;right:12mm;text-align:center;font-size:8.5pt;color:#64748b;">
+            🖨️ Epson L805 / L8050 2-Card PVC Tray (A4, Actual Size 100%, Paper Source: Disc/ID Card Tray) • Slot 1: (${xMm}, ${y1Mm} mm) | Slot 2: (${xMm}, ${y2Mm} mm)
+          </div>
+          <div class="epson-tray-card" style="left:${xMm}mm;top:${y1Mm}mm;outline:1px dashed #cbd5e1;">
+            ${frontUrl ? `<img src="${frontUrl}" style="${mirrorStyle}" alt="Front Slot 1" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:9pt;">Front Slot</div>`}
+          </div>
+          <div class="epson-tray-card" style="left:${xMm}mm;top:${y2Mm}mm;outline:1px dashed #cbd5e1;">
+            ${backUrl ? `<img src="${backUrl}" style="${mirrorStyle}" alt="Back Slot 2" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:9pt;">Back Slot</div>`}
+          </div>
+        `;
         return;
       }
 
+      if (currentPrintMode === 'cr80-direct') {
+        sheet.classList.add('mode-cr80-direct');
+        let html = '';
+        if (frontUrl) {
+          html += `<div class="cr80-page-card"><img src="${frontUrl}" style="${mirrorStyle}" alt="CR80 Front" /></div>`;
+        }
+        if (backUrl) {
+          html += `<div class="cr80-page-card ${frontUrl ? 'cr80-page-break' : ''}"><img src="${backUrl}" style="${mirrorStyle}" alt="CR80 Back" /></div>`;
+        }
+        if (!html) {
+          html = `<div style="background:#fff;padding:10mm;border-radius:8px;color:#475569;text-align:center;font-size:9pt;">CR80 Direct PVC Preview (85.6 × 53.98 mm)</div>`;
+        }
+        sheet.innerHTML = html;
+        return;
+      }
+
+      if (currentPrintMode === 'batch-a4') {
+        const list = batchPairs.length > 0
+          ? batchPairs
+          : (frontUrl || backUrl ? [{ label: 'सध्याचे कार्ड', front: frontUrl, back: backUrl }] : []);
+
+        const rowsHtml = list.map((p, idx) => `
+          <div style="display:flex;justify-content:center;gap:6mm;margin-bottom:3.5mm;">
+            <div class="print-pvc-card ${borderCls}">
+              ${p.front ? `<img src="${p.front}" style="${mirrorStyle}" alt="Front ${idx + 1}" />` : ''}
+            </div>
+            <div class="print-pvc-card ${borderCls}">
+              ${p.back ? `<img src="${p.back}" style="${mirrorStyle}" alt="Back ${idx + 1}" />` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        sheet.innerHTML = `
+          <div style="text-align:center;margin-bottom:3mm;font-size:8.5pt;color:#64748b;" class="no-print">
+            ★ बॅच A4 PVC शीट (${list.length}/5 कार्ड्स • 85.60 × 53.98 mm ${mirror ? '• MIRROR ON' : ''}) ★
+          </div>
+          <div style="padding-top:2mm;">${rowsHtml || '<p style="text-align:center;color:#64748b;padding:20mm;">कृपया कार्ड क्रॉप करून "+ बॅच शीटमध्ये जोडा" दाबा.</p>'}</div>
+        `;
+        return;
+      }
+
+      // Default: 'side-by-side' OR 'dragon-mirror'
+      const titleBar = currentPrintMode === 'dragon-mirror'
+        ? `★ Dragon PVC Sheet प्रिंट (${mirror ? 'MIRROR FLIP ON — ट्रांसपरंट फिल्मसाठी' : 'NORMAL MODE'}) • 85.60 × 53.98 mm ★`
+        : `★ e-Aadhaar CR80 स्मार्ट कार्ड (85.60 × 53.98 mm • ${gapMm === 0 ? 'Fold-Laminate Join' : 'Cut & Laminate'}) ★`;
+
+      sheet.innerHTML = `
+        <div style="text-align:center;margin-bottom:6mm;font-size:9pt;color:#475569;">${titleBar}</div>
+        <div class="print-cards-row" style="gap:${gapMm}mm;">
+          <div class="print-pvc-card ${borderCls}">
+            ${frontUrl ? `<img src="${frontUrl}" style="${mirrorStyle}" alt="Aadhaar Front" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:9pt;">Front Side</div>`}
+          </div>
+          <div class="print-pvc-card ${borderCls}">
+            ${backUrl ? `<img src="${backUrl}" style="${mirrorStyle}" alt="Aadhaar Back" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:9pt;">Back Side</div>`}
+          </div>
+        </div>
+        <div class="print-cutting-guide">
+          ✂️ अचूक 85.60 × 53.98 mm (CR80) प्रमाणित साइज • प्रिंट सेटिंग्जमध्ये Scale: 100% / Actual Size ठेवा.
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // DOWNLOADS (300 DPI JPG & READY-TO-PRINT PDF)
+    // =====================================================
+    function downloadCardJpg(side) {
+      const cnv = side === 'front' ? frontCanvas : backCanvas;
+      const base = side === 'front' ? frontBaseCanvas : backBaseCanvas;
+      if (!base || !cnv.width) {
+        showToast('⚠️ आधी e-Aadhaar PDF किंवा इमेज अपलोड करा');
+        return;
+      }
       const link = document.createElement('a');
-      link.download = `Aadhaar_${side.toUpperCase()}_85x55mm.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 1.0);
+      link.download = `eAadhaar_${side.toUpperCase()}_300DPI_CR80.jpg`;
+      link.href = cnv.toDataURL('image/jpeg', 0.99);
       link.click();
+      showToast(`✅ ${side.toUpperCase()} 300 DPI इमेज डाउनलोड झाली!`);
     }
 
-    // Direct Print
-    function triggerDirectPrint() {
-      if (!frontCanvasData && !backCanvasData) {
-        alert('कृपया आधी आधार कार्डची Front किंवा Back बाजू क्रॉप करा!');
+    function mirrorDataUrlIfNeeded(dataUrl, mirror) {
+      if (!dataUrl || !mirror) return Promise.resolve(dataUrl);
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext('2d');
+          ctx.translate(c.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(img, 0, 0);
+          resolve(c.toDataURL('image/jpeg', 0.99));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function downloadPrintPdf() {
+      const { frontUrl, backUrl } = getCurrentCardUrls();
+      if (!frontUrl && !backUrl && batchPairs.length === 0) {
+        showToast('⚠️ आधी e-Aadhaar PDF अपलोड करून क्रॉप करा');
         return;
       }
 
-      // Ensure printable sheet has the latest filter-applied image data
-      if (frontCanvasData) {
-        document.getElementById('print-front-img').src = frontCanvas.toDataURL('image/jpeg', 1.0);
-      }
-      if (backCanvasData) {
-        document.getElementById('print-back-img').src = backCanvas.toDataURL('image/jpeg', 1.0);
+      const { jsPDF } = window.jspdf;
+      const mirror = document.getElementById('chk-mirror').checked;
+      const showBorder = document.getElementById('chk-border').checked;
+      const gapMm = Math.max(0, Math.min(25, parseFloat(document.getElementById('inp-card-gap').value) || 0));
+
+      showToast('⏳ 300 DPI PVC PDF तयार करत आहे...', 2200);
+
+      if (currentPrintMode === 'cr80-direct') {
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [85.6, 53.98] });
+        let pageAdded = false;
+        if (frontUrl) {
+          const f = await mirrorDataUrlIfNeeded(frontUrl, mirror);
+          doc.addImage(f, 'JPEG', 0, 0, 85.6, 53.98, undefined, 'FAST');
+          pageAdded = true;
+        }
+        if (backUrl) {
+          if (pageAdded) doc.addPage([85.6, 53.98], 'landscape');
+          const b = await mirrorDataUrlIfNeeded(backUrl, mirror);
+          doc.addImage(b, 'JPEG', 0, 0, 85.6, 53.98, undefined, 'FAST');
+        }
+        doc.save('eAadhaar_CR80_Direct_PVC.pdf');
+        showToast('✅ CR80 Direct PVC 2-Page PDF डाउनलोड झाली!');
+        return;
       }
 
-      const printSheet = document.getElementById('printable-sheet');
-      printSheet.classList.add('active');
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const CARD_W = 85.6;
+      const CARD_H = 53.98;
 
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => printSheet.classList.remove('active'), 1000);
-      }, 300);
+      if (currentPrintMode === 'epson-tray') {
+        const offX = parseFloat(document.getElementById('inp-tray-x').value) || 0;
+        const offY = parseFloat(document.getElementById('inp-tray-y').value) || 0;
+        const x = 31.2 + offX;
+        const y1 = 32.5 + offY;
+        const y2 = 129.5 + offY;
+
+        if (frontUrl) {
+          const f = await mirrorDataUrlIfNeeded(frontUrl, mirror);
+          doc.addImage(f, 'JPEG', x, y1, CARD_W, CARD_H, undefined, 'FAST');
+        }
+        if (backUrl) {
+          const b = await mirrorDataUrlIfNeeded(backUrl, mirror);
+          doc.addImage(b, 'JPEG', x, y2, CARD_W, CARD_H, undefined, 'FAST');
+        }
+        doc.save('eAadhaar_Epson_PVC_Tray_A4.pdf');
+        showToast('✅ Epson PVC Tray A4 PDF डाउनलोड झाली!');
+        return;
+      }
+
+      if (currentPrintMode === 'batch-a4') {
+        const list = batchPairs.length > 0 ? batchPairs : [{ front: frontUrl, back: backUrl }];
+        const totalW = CARD_W * 2 + 6;
+        const startX = (210 - totalW) / 2;
+        let y = 10;
+        for (const p of list) {
+          if (p.front) {
+            const f = await mirrorDataUrlIfNeeded(p.front, mirror);
+            doc.addImage(f, 'JPEG', startX, y, CARD_W, CARD_H, undefined, 'FAST');
+            if (showBorder) doc.rect(startX, y, CARD_W, CARD_H);
+          }
+          if (p.back) {
+            const b = await mirrorDataUrlIfNeeded(p.back, mirror);
+            doc.addImage(b, 'JPEG', startX + CARD_W + 6, y, CARD_W, CARD_H, undefined, 'FAST');
+            if (showBorder) doc.rect(startX + CARD_W + 6, y, CARD_W, CARD_H);
+          }
+          y += CARD_H + 4;
+        }
+        doc.save(`eAadhaar_Batch_${list.length}Cards_A4.pdf`);
+        showToast('✅ बॅच A4 PVC PDF डाउनलोड झाली!');
+        return;
+      }
+
+      // side-by-side or dragon-mirror
+      const totalW = CARD_W * 2 + gapMm;
+      const startX = (210 - totalW) / 2;
+      const startY = 18;
+      if (frontUrl) {
+        const f = await mirrorDataUrlIfNeeded(frontUrl, mirror);
+        doc.addImage(f, 'JPEG', startX, startY, CARD_W, CARD_H, undefined, 'FAST');
+        if (showBorder) doc.rect(startX, startY, CARD_W, CARD_H);
+      }
+      if (backUrl) {
+        const b = await mirrorDataUrlIfNeeded(backUrl, mirror);
+        doc.addImage(b, 'JPEG', startX + CARD_W + gapMm, startY, CARD_W, CARD_H, undefined, 'FAST');
+        if (showBorder) doc.rect(startX + CARD_W + gapMm, startY, CARD_W, CARD_H);
+      }
+      doc.save(currentPrintMode === 'dragon-mirror' ? 'eAadhaar_Dragon_Mirror_A4.pdf' : 'eAadhaar_PVC_A4.pdf');
+      showToast('✅ प्रिंट-रेडी PVC PDF डाउनलोड झाली!');
     }
+
+    function triggerDirectPrint() {
+      const { frontUrl, backUrl } = getCurrentCardUrls();
+      if (!frontUrl && !backUrl && batchPairs.length === 0) {
+        showToast('⚠️ कृपया आधी e-Aadhaar PDF अपलोड करा!');
+        return;
+      }
+      updateDynamicPageCss(currentPrintMode);
+      renderPrintSheet();
+      setTimeout(() => window.print(), 120);
+    }
+
+    // =====================================================
+    // INITIALIZATION
+    // =====================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTrayCalibration();
+      renderPrintSheet();
+
+      const passInput = document.getElementById('pdf-password-input');
+      if (passInput) {
+        passInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') submitPdfPassword();
+          if (e.key === 'Escape') closePasswordModal();
+        });
+      }
+    });
   </script>
-    <!-- Supabase Cloud DB & Universal Form History Tracker -->
-    <script src="js/supabase-db.js"></script>
-    <script src="js/universal-form-history.js"></script>
 </body>
 </html>
