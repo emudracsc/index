@@ -1435,48 +1435,82 @@
         return data[idx] < inkThresh || data[idx + 1] < inkThresh || data[idx + 2] < inkThresh;
       };
 
-      // 1. Find vertical center cut / gap between Front (left) and Back (right) cards
+      // 1. Locate bottom dual-card vertical band reliably bottom-up (works for cards at 60%-94%, A4 or Letter)
+      const bandTopMin = Math.round(pH * 0.44);
+      const bandBotMax = Math.round(pH * 0.975);
+      const rowInkAll = new Int32Array(bandBotMax - bandTopMin + 1);
+      const rx1 = Math.round(pW * 0.06);
+      const rx2 = Math.round(pW * 0.94);
+      for (let y = bandTopMin; y <= bandBotMax; y++) {
+        let cnt = 0;
+        for (let x = rx1; x <= rx2; x++) {
+          if (isInk(x, y)) cnt++;
+        }
+        rowInkAll[y - bandTopMin] = cnt;
+      }
+
+      // Walk upward from page bottom to find the main dense dual-card block (ignores isolated page footer marks)
+      let cardsApproxBotY = Math.round(pH * 0.96);
+      let denseCount = 0;
+      const winSize = 28;
+      let foundCardBlock = false;
+      for (let j = rowInkAll.length - 1; j >= 0; j--) {
+        if (rowInkAll[j] >= 28) denseCount++;
+        if (j + winSize < rowInkAll.length && rowInkAll[j + winSize] >= 28) denseCount--;
+        if (denseCount >= 12) {
+          let botJ = Math.min(rowInkAll.length - 1, j + winSize);
+          while (botJ > j && rowInkAll[botJ] < 12) botJ--;
+          // Include outer bottom black cut line if separated from footer text by <= 6 blank rows
+          let extJ = botJ + 1;
+          while (extJ < rowInkAll.length && extJ <= botJ + 8) {
+            if (rowInkAll[extJ] >= 25) botJ = extJ;
+            extJ++;
+          }
+          cardsApproxBotY = Math.min(bandBotMax, bandTopMin + botJ + 4);
+          foundCardBlock = true;
+          break;
+        }
+      }
+
+      // Starting from upper-middle inside the card body, walk UPWARD to the wide blank gap right above "- - - ✂ - - -"
+      const minGapRows = Math.max(10, Math.round(pH * 0.008));
+      const walkUpStart = foundCardBlock
+        ? Math.max(bandTopMin + 10, cardsApproxBotY - Math.round(pH * 0.115))
+        : Math.round(pH * 0.72);
+      let yStartCards = Math.round(pH * 0.59);
+      let blankRun = 0;
+      for (let y = walkUpStart; y >= bandTopMin; y--) {
+        if (rowInkAll[y - bandTopMin] <= 22) {
+          blankRun++;
+          if (blankRun >= minGapRows) {
+            // Walk back down slightly to stop right before top cut line
+            let endGap = y + blankRun - 1;
+            yStartCards = Math.max(bandTopMin, endGap - 2);
+            break;
+          }
+        } else {
+          blankRun = 0;
+        }
+      }
+      const yBottomLimit = cardsApproxBotY;
+
+      // 2. Find vertical center gutter between Front (left) and Back (right) strictly inside [yStartCards .. yBottomLimit]
       let splitX = Math.round(pW * 0.50);
       let minCenterInk = Infinity;
-      const scanY1 = Math.round(pH * 0.65);
-      const scanY2 = Math.round(pH * 0.94);
+      const scanY1 = Math.min(yBottomLimit - 20, yStartCards + 4);
+      const scanY2 = yBottomLimit;
 
-      for (let x = Math.round(pW * 0.45); x <= Math.round(pW * 0.55); x++) {
+      for (let x = Math.round(pW * 0.43); x <= Math.round(pW * 0.57); x++) {
         let count = 0;
         for (let y = scanY1; y < scanY2; y++) {
           if (isInk(x, y)) count++;
         }
-        const centerPenalty = Math.abs(x - pW * 0.50) * 0.4;
+        const centerPenalty = Math.abs(x - pW * 0.50) * 0.15;
         if (count + centerPenalty < minCenterInk) {
           minCenterInk = count + centerPenalty;
           splitX = x;
         }
       }
-
-      // 2. Find widest horizontal blank gap (y = 48%..66%) separating upper letter from bottom cards section
-      let bestGapStart = -1;
-      let bestGapLen = 0;
-      let curStart = -1;
-      let curLen = 0;
-      for (let y = Math.round(pH * 0.48); y <= Math.round(pH * 0.66); y++) {
-        let cnt = 0;
-        for (let x = Math.round(pW * 0.08); x < Math.round(pW * 0.92); x++) {
-          if (isInk(x, y)) cnt++;
-        }
-        if (cnt <= 25) {
-          if (curStart === -1) curStart = y;
-          curLen++;
-          if (curLen > bestGapLen) {
-            bestGapLen = curLen;
-            bestGapStart = curStart;
-          }
-        } else {
-          curStart = -1;
-          curLen = 0;
-        }
-      }
-      const yStartCards = bestGapLen >= 10 ? (bestGapStart + bestGapLen - 2) : Math.round(pH * 0.59);
-      const yBottomLimit = Math.round(pH * 0.97);
 
       // 3. Scan card outer cut-frame and strip thin scissor/vertical/bottom border lines
       function detectCardInfo(xA, xB, yStart, yEnd) {
@@ -1677,8 +1711,8 @@
         return { oMinX, oMaxX, oMinY, oMaxY, iMinX, iMaxX, iMinY, iMaxY, topCutBottom, botCutTop, leftCutRight, rightCutLeft };
       }
 
-      const leftInfo  = detectCardInfo(Math.round(pW * 0.015), splitX - 2, yStartCards, yBottomLimit);
-      const rightInfo = detectCardInfo(splitX + 2, Math.round(pW * 0.985), yStartCards, yBottomLimit);
+      const leftInfo  = detectCardInfo(Math.round(pW * 0.004), splitX, yStartCards, yBottomLimit);
+      const rightInfo = detectCardInfo(splitX + 1, Math.round(pW * 0.996), yStartCards, yBottomLimit);
 
       function buildSafeCardBox(info, sideLimitMinX, sideLimitMaxX, defaultXFrac, peerBoxProbe, lockCr80 = false) {
         if (!info || (info.oMaxX - info.oMinX) < pW * 0.28 || (info.oMaxY - info.oMinY) < pH * 0.12) {
