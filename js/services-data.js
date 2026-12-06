@@ -1378,6 +1378,18 @@ const DEFAULT_IMPORTANT_LINKS = [
     url: "eaadhaar-print.html",
     isInternal: true
   },
+  // 📈 MT5 SMC BoS vs CHoCH Expert Advisor Hub
+  {
+    id: "link-mt5-smc-expert",
+    category: "विशेष ऑनलाईन टूल्स",
+    icon: "fa-solid fa-robot",
+    title_mr: "📈 MT5 SMC Expert Advisor (BoS vs CHoCH)",
+    title_en: "MT5 SMC BoS vs CHoCH Expert Advisor (.EX5 / .MQ5)",
+    desc_mr: "Justin Bennett SMC मार्केट स्ट्रक्चर (BoS/CHoCH, 50% Discount/Premium, M15 LTF Entry) MT5 रोबोट व सोर्स कोड डाउनलोड करा.",
+    desc_en: "Auto-trading MetaTrader 5 EA built on External BoS vs CHoCH, candle-close filter, and 50% Discount/Premium zones.",
+    url: "mt5-smc-expert.html",
+    isInternal: true
+  },
   // 🏛️ Official Digital Dalans & Portals Hub (Final Pages)
   {
     id: "link-logo-wall",
@@ -2183,6 +2195,40 @@ const DEFAULT_SOFTWARES_DATA = [
     fileName: "pdf-replacer.html",
     desc_mr: "PDF मधील कोणताही मराठी अथवा इंग्रजी मजकूर (नाव, पत्ता, तारीख, अधिकारी) शोधा व बदला आणि PDF फाइल्स एकत्र (Merge) करा.",
     desc_en: "Find and replace any Marathi or English text in PDF files with accurate font shaping and merge PDFs.",
+    isDefault: true
+  },
+  {
+    id: "soft-mt5-smc-expert-ex5",
+    name_mr: "MT5 SMC BoS vs CHoCH Expert Advisor (.ex5 रेडी फाईल)",
+    name_en: "JB SMC BoS vs CHoCH MT5 Expert (.ex5 Binary)",
+    category: "utility",
+    category_mr: "MT5 ट्रेडिंग रोबोट",
+    category_en: "MT5 Trading Expert",
+    version: "v1.00",
+    size: "75 KB",
+    icon: "fa-solid fa-robot",
+    os: "MetaTrader 5 (64-Bit)",
+    downloadUrl: "softwares/JB_SMC_BOS_CHoCH_EA.ex5",
+    fileName: "JB_SMC_BOS_CHoCH_EA.ex5",
+    desc_mr: "थेट MT5 MQL5/Experts फोल्डरमध्ये वापरण्यासाठी तयार (.ex5) SMC BoS/CHoCH ऑटो-ट्रेडिंग रोबोट.",
+    desc_en: "Ready-to-use compiled MT5 Expert Advisor (.ex5) implementing External BoS vs CHoCH & Discount/Premium rules.",
+    isDefault: true
+  },
+  {
+    id: "soft-mt5-smc-expert-hub",
+    name_mr: "MT5 SMC Expert Hub (.mq5 कोड व मार्गदर्शक)",
+    name_en: "MT5 SMC BoS vs CHoCH Hub (.mq5 Source & Guide)",
+    category: "utility",
+    category_mr: "MT5 ट्रेडिंग रोबोट",
+    category_en: "MT5 Trading Expert",
+    version: "v1.00",
+    size: "Web Page + .MQ5",
+    icon: "fa-solid fa-chart-line",
+    os: "MetaTrader 5 / Web",
+    downloadUrl: "mt5-smc-expert.html",
+    fileName: "mt5-smc-expert.html",
+    desc_mr: "संपूर्ण MQL5 सोर्स कोड, नियम, व MT5 इंस्टॉलेशन मार्गदर्शकासह डेडिकेटेड पेज.",
+    desc_en: "Dedicated Hub page with full editable .mq5 code copy, .ex5 download & MT5 setup guide.",
     isDefault: true
   }
 ];

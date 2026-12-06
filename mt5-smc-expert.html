@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT5 SMC BoS vs CHoCH Expert Advisor | ई-मुद्रा सेवा केंद्र</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .topbar {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand i { color: #38bdf8; font-size: 1.25rem; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #38bdf8; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-gold {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 50px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(14, 165, 233, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill.green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .hero h1 {
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      max-width: 820px;
+      margin-bottom: 18px;
+    }
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .dl-card {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dl-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dl-card p { font-size: 0.84rem; color: var(--muted); margin: 0; }
+    .meta-tag {
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .panel h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f8fafc;
+    }
+    .panel ul { list-style: none; display: grid; gap: 10px; }
+    .panel li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+    }
+    .panel li strong { color: #38bdf8; }
+    .code-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .code-toolbar {
+      background: var(--surface-2);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .code-toolbar span {
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #e2e8f0;
+    }
+    pre {
+      margin: 0;
+      padding: 16px;
+      max-height: 440px;
+      overflow: auto;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .warning-note {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.84rem;
+    }
+    #copy-toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>eMudraCSC • MT5 SMC Expert Hub</span>
+    </a>
+    <div class="topbar-actions">
+      <a href="index.html" class="btn"><i class="fa-solid fa-house"></i> मुख्य पोर्टल (Hub)</a>
+      <a href="https://youtu.be/FE1bgD9N6DM" target="_blank" rel="noopener" class="btn btn-gold">
+        <i class="fa-brands fa-youtube"></i> संदर्भ व्हिडिओ पहा
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill"><i class="fa-solid fa-robot"></i> MetaTrader 5 (MQL5) Expert Advisor</span>
+        <span class="pill green"><i class="fa-solid fa-check-circle"></i> MetaEditor64 Verified • 0 Errors</span>
+        <span class="pill"><i class="fa-solid fa-layer-group"></i> External BoS &amp; CHoCH Logic</span>
+      </div>
+      <h1>JB SMC Market Structure Expert Advisor (BoS vs CHoCH)</h1>
+      <p>
+        Justin Bennett यांच्या <strong>"SMC Market Structure: BoS vs CHoCH Made Simple"</strong> या स्ट्रॅटेजीवर आधारित पूर्ण ऑटोमॅटिक MT5 रोबोट (EA). बाह्य स्विंग्स, Strict कॅन्डल-क्लोज नियम, 50% Premium/Discount झोन, FVG/Order Block व M15 LTF कन्फर्मेशनसह.
+      </p>
+
+      <div class="download-grid">
+        <div class="dl-card">
+          <div>
+            <h3><i class="fa-solid fa-microchip" style="color: #10b981;"></i> Ready-to-Run Compiled EA (.ex5)</h3>
+            <p>थेट तुमच्या MT5 मधील <code>MQL5/Experts</code> फोल्डरमध्ये कॉपी करून लगेच चार्टवर लावा.</p>
+            <span class="meta-tag">JB_SMC_BOS_CHoCH_EA.ex5 • 75 KB</span>
+          </div>
+          <a href="softwares/JB_SMC_BOS_CHoCH_EA.ex5" download="JB_SMC_BOS_CHoCH_EA.ex5" class="btn btn-green">
+            <i class="fa-solid fa-download"></i> .EX5 डाउनलोड करा
+          </a>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <h3><i class="fa-solid fa-code" style="color: #38bdf8;"></i> Editable MQL5 Source Code (.mq5)</h3>
+            <p>MetaEditor मध्ये कोड पाहण्यासाठी, बदलण्यासाठी व कस्टम ऑप्टिमायझेशनसाठी संपूर्ण MQL5 सोर्स.</p>
+            <span class="meta-tag">JB_SMC_BOS_CHoCH_EA.mq5 • 59 KB</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="softwares/JB_SMC_BOS_CHoCH_EA.mq5" download="JB_SMC_BOS_CHoCH_EA.mq5" class="btn btn-primary" style="flex: 1;">
+              <i class="fa-solid fa-file-code"></i> .MQ5 डाउनलोड
+            </a>
+            <button type="button" class="btn" onclick="copySourceCode()" title="कोड क्लिपबोर्डवर कॉपी करा">
+              <i class="fa-regular fa-copy"></i> कॉपी
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-grid">
+      <section class="panel">
+        <h2><i class="fa-solid fa-brain" style="color: #38bdf8;"></i> मुख्य स्ट्रॅटेजी नियम (Video Logic)</h2>
+        <ul>
+          <li><strong>Pick a Lane (H1 External Structure):</strong> छोटे अंतर्गत चढ-उतार (internal chop) बाजूला ठेवून <code>H1</code> वरील प्रमुख बाह्य स्विंग्स (<code>HH / HL / LH / LL</code>) ओळखतो.</li>
+          <li><strong>Wicks Do Not Count (कॅन्डल क्लोज नियम):</strong> स्विंगच्या पलीकडे फक्त विक (wick) जाऊन कॅन्डल आत बंद झाल्यास खोटा ब्रेक समजून <code>SWEEP</code> मार्क करतो; बॉडी क्लोज झाल्यावरच <code>BoS / CHoCH</code> मानतो.</li>
+          <li><strong>BoS vs CHoCH:</strong> ट्रेंडच्या दिशेने क्लोज = <code>BoS</code> (Continuation); संरक्षित विरुद्ध स्विंग तुटल्यास = <code>CHoCH</code> (Reversal Alert).</li>
+          <li><strong>Premium / Discount (50% Equilibrium):</strong> <code>Buy</code> फक्त Discount (&lt;50%) झोनमध्ये तर <code>Sell</code> फक्त Premium (&gt;50%) झोनमध्येच (ऐच्छिक FVG/OB फिल्टरसह).</li>
+          <li><strong>M15 LTF Confirmation + Structural SL:</strong> झोनमध्ये आल्यावर <code>M15</code> वर अंतर्गत CHoCH/Engulfing कन्फर्म झाल्यावर एंट्री, संरक्षित स्विंगच्या मागे SL आणि Liquidity/RR TP + Auto Break-Even.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2><i class="fa-solid fa-screwdriver-wrench" style="color: #10b981;"></i> MT5 मध्ये इंस्टॉलेशन कसे करावे?</h2>
+        <ul>
+          <li><strong>१. फाईल डाउनलोड करा:</strong> वरून <code>JB_SMC_BOS_CHoCH_EA.ex5</code> (किंवा <code>.mq5</code>) डाउनलोड करा.</li>
+          <li><strong>२. Experts फोल्डरमध्ये ठेवा:</strong> MT5 उघडा &rarr; <code>File</code> &rarr; <code>Open Data Folder</code> &rarr; <code>MQL5</code> &rarr; <code>Experts</code> मध्ये फाईल पेस्ट करा.</li>
+          <li><strong>३. Navigator रिफ्रेश करा:</strong> डाव्या Navigator पॅनेलमध्ये <code>Expert Advisors</code> वर राइट-क्लिक करून <strong>Refresh</strong> दाबा.</li>
+          <li><strong>४. चार्ट सेटअप:</strong> <code>EURUSD</code> किंवा तुमच्या आवडीच्या पेअरचा <strong><code>H1</code> चार्ट</strong> उघडून EA ड्रॅग करा व वरचा <strong>Algo Trading</strong> चालू करा.</li>
+          <li><strong>५. गोल्ड (XAUUSD) टीप:</strong> Gold साठी तुमच्या ब्रोकरच्या स्प्रेडनुसार <code>InpMaxSpreadPoints</code> इनपुट वाढवा (उदा. <code>80–150</code>) आणि नेहमी आधी Demo / Strategy Tester (<code>Ctrl + R</code>) वर तपासा.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="code-box">
+      <div class="code-toolbar">
+        <span><i class="fa-solid fa-file-code" style="color:#38bdf8;"></i> softwares/JB_SMC_BOS_CHoCH_EA.mq5</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="toggleSourcePreview()" id="btn-toggle-code">
+            <i class="fa-solid fa-eye"></i> कोड पहा / लपवा
+          </button>
+          <button type="button" class="btn btn-primary" onclick="copySourceCode()">
+            <i class="fa-regular fa-copy"></i> संपूर्ण MQL5 कोड कॉपी करा
+          </button>
+        </div>
+      </div>
+      <pre id="mq5-code-pre" style="display: none;">कोड लोड होत आहे...</pre>
+    </section>
+
+    <div class="warning-note">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <strong>जोखीम सूचना:</strong> हा Expert Advisor शैक्षणिक व ऑटोमेशन मदतीसाठी बनवला आहे. रिअल अकाउंटवर लावण्यापूर्वी MT5 Strategy Tester आणि Demo अकाउंटवर स्वतःच्या ब्रोकर स्प्रेडनुसार नक्की चाचणी घ्या.
+    </div>
+  </main>
+
+  <div id="copy-toast">✅ MQL5 कोड कॉपी झाला!</div>
+
+  <script>
+    let cachedMq5Text = null;
+    async function loadMq5Source() {
+      if (cachedMq5Text !== null) return cachedMq5Text;
+      const res = await fetch('softwares/JB_SMC_BOS_CHoCH_EA.mq5');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      cachedMq5Text = await res.text();
+      return cachedMq5Text;
+    }
+
+    async function toggleSourcePreview() {
+      const pre = document.getElementById('mq5-code-pre');
+      const btn = document.getElementById('btn-toggle-code');
+      if (pre.style.display === 'none') {
+        pre.style.display = 'block';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> कोड लपवा';
+        try {
+          pre.textContent = await loadMq5Source();
+        } catch (err) {
+          pre.textContent = '// थेट प्रिव्ह्यूसाठी वेब लिंक वापरा किंवा वरून .MQ5 फाईल डाउनलोड करा.';
+        }
+      } else {
+        pre.style.display = 'none';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i> कोड पहा / लपवा';
+      }
+    }
+
+    async function copySourceCode() {
+      try {
+        const text = await loadMq5Source();
+        await navigator.clipboard.writeText(text);
+        const t = document.getElementById('copy-toast');
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 2400);
+      } catch (err) {
+        alert('कृपया .MQ5 डाउनलोड बटण वापरून फाईल सेव्ह करा.');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -3177,6 +3177,9 @@ function getFormTargetPage(formType) {
   if (normalized.includes("eaadhaar") || normalized.includes("e-aadhaar") || normalized.includes("eaadhar")) {
     return "eaadhaar-print.html";
   }
+  if (normalized.includes("mt5-smc-expert") || normalized.includes("mt5 smc")) {
+    return "mt5-smc-expert.html";
+  }
   if (normalized.includes("aadhar-kendra") || normalized.includes("aadhaar-kendra")) {
     return "aadhar-kendra.html";
   }
@@ -3251,7 +3254,7 @@ function getFormTargetPage(formType) {
     'mahabocw', 'mahabocwgramsevak', 'gramsevak90',
     'gharelu-kamgar', 'gharelu-kamgar-sangnakikaran',
     'ghareli-kamgar', 'ghareli-kamgar-sangnakikaran', 'pikpera',
-    'eaadhaar-print', 'aadhar-kendra', 'aero'
+    'eaadhaar-print', 'aadhar-kendra', 'aero', 'mt5-smc-expert'
   ];
 
   for (let p of validPages) {
