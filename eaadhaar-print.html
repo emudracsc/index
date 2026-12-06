@@ -825,10 +825,14 @@
         </div>
 
         <div class="slider-group" style="margin-top: 10px;">
+          <label class="toggle-row" style="font-size: 0.82rem; color: #e2e8f0; margin-bottom: 2px;">
+            <span>✂️ कात्री व काळ्या बॉर्डर रेषा काढा</span>
+            <input type="checkbox" id="chk-strip-borders" checked onchange="if(fullPageCanvas) runSmartAutoCrop(false)" />
+          </label>
           <div class="slider-item">
-            <label><i class="fa-solid fa-expand"></i> बॉर्डर मार्जिन (Padding):</label>
-            <input type="range" id="slider-padding" min="-2" max="5" step="0.5" value="1" oninput="onPaddingChange(this.value)" />
-            <span class="slider-val" id="val-padding">+1%</span>
+            <label><i class="fa-solid fa-expand"></i> कार्ड मार्जिन (Padding):</label>
+            <input type="range" id="slider-padding" min="-2" max="4" step="0.5" value="0" oninput="onPaddingChange(this.value)" />
+            <span class="slider-val" id="val-padding">0%</span>
           </div>
         </div>
 
@@ -1324,12 +1328,12 @@
     // =====================================================
     // COMPUTER-VISION AUTO-CROP DETECTOR (UIDAI e-Aadhaar)
     // =====================================================
-    function detectBottomDualCards(srcCanvas, padPercent) {
+    function detectBottomDualCards(srcCanvas, padPercent, stripCutLines = true) {
       const W = srcCanvas.width;
       const H = srcCanvas.height;
 
-      // Fast probe canvas (~800px wide)
-      const pW = Math.min(800, W);
+      // High-detail probe canvas (~1100px wide) so thin vertical rotated text & 1px borders stay cleanly distinguishable
+      const pW = Math.min(1100, W);
       const scale = pW / W;
       const pH = Math.round(H * scale);
 
@@ -1342,24 +1346,33 @@
       pCtx.drawImage(srcCanvas, 0, 0, pW, pH);
 
       const data = pCtx.getImageData(0, 0, pW, pH).data;
+      // Sample paper luminance near top corners so off-white scans don't flood ink detection
+      let paperLumaSum = 0, paperSamples = 0;
+      for (const sx of [Math.round(pW * 0.02), Math.round(pW * 0.98)]) {
+        for (const sy of [Math.round(pH * 0.02), Math.round(pH * 0.98)]) {
+          const si = (sy * pW + sx) * 4;
+          const lum = Math.min(data[si], data[si + 1], data[si + 2]);
+          if (lum >= 200) { paperLumaSum += lum; paperSamples++; }
+        }
+      }
+      const paperBase = paperSamples > 0 ? Math.round(paperLumaSum / paperSamples) : 255;
+      const inkThresh = Math.max(185, Math.min(238, paperBase - 20));
       const isInk = (x, y) => {
         const idx = (y * pW + x) * 4;
-        return data[idx] < 240 || data[idx + 1] < 240 || data[idx + 2] < 240;
+        return data[idx] < inkThresh || data[idx + 1] < inkThresh || data[idx + 2] < inkThresh;
       };
 
-      // 1. Find vertical split X near center (44% to 56% of width) in lower page (65%..95%)
+      // 1. Find vertical center cut / gap between Front (left) and Back (right) cards
       let splitX = Math.round(pW * 0.50);
       let minCenterInk = Infinity;
       const scanY1 = Math.round(pH * 0.65);
       const scanY2 = Math.round(pH * 0.94);
 
-      for (let x = Math.round(pW * 0.44); x <= Math.round(pW * 0.56); x++) {
-        // Check 3-pixel window so a 1px dashed scissor line doesn't shift center artificially
+      for (let x = Math.round(pW * 0.45); x <= Math.round(pW * 0.55); x++) {
         let count = 0;
         for (let y = scanY1; y < scanY2; y++) {
           if (isInk(x, y)) count++;
         }
-        // Prefer closer to center when density is very low
         const centerPenalty = Math.abs(x - pW * 0.50) * 0.4;
         if (count + centerPenalty < minCenterInk) {
           minCenterInk = count + centerPenalty;
@@ -1367,164 +1380,310 @@
         }
       }
 
-      // 2. Locate the horizontal transition separating upper tear-off section from bottom cards
-      // Compute ink pixel count per row on left card band & right card band
-      const rowLeftStart = Math.round(pW * 0.06);
-      const rowLeftEnd = splitX - Math.round(pW * 0.02);
-      const rowRightStart = splitX + Math.round(pW * 0.02);
-      const rowRightEnd = Math.round(pW * 0.94);
-
-      const rowInk = new Int32Array(pH);
-      for (let y = Math.round(pH * 0.50); y < pH; y++) {
+      // 2. Find widest horizontal blank gap (y = 48%..66%) separating upper letter from bottom cards section
+      let bestGapStart = -1;
+      let bestGapLen = 0;
+      let curStart = -1;
+      let curLen = 0;
+      for (let y = Math.round(pH * 0.48); y <= Math.round(pH * 0.66); y++) {
         let cnt = 0;
-        for (let x = rowLeftStart; x < rowLeftEnd; x++) {
+        for (let x = Math.round(pW * 0.08); x < Math.round(pW * 0.92); x++) {
           if (isInk(x, y)) cnt++;
         }
-        for (let x = rowRightStart; x < rowRightEnd; x++) {
-          if (isInk(x, y)) cnt++;
-        }
-        rowInk[y] = cnt;
-      }
-
-      // Find quiet white bands (>= 6 consecutive rows with low ink, ignoring <=3px scissor dashes)
-      // Specifically look in y = 55% .. 71% where both cards start below the horizontal cut line
-      let cardsTopRow = Math.round(pH * 0.648);
-      const searchStartY = Math.round(pH * 0.55);
-      const searchEndY = Math.round(pH * 0.72);
-
-      // Find the LAST clean quiet gap before dense continuous card content starts
-      let lastQuietEnd = -1;
-      for (let y = searchStartY; y <= searchEndY; y++) {
-        // Count how many of next 5 rows are nearly blank (< 18 ink pixels)
-        let quietRows = 0;
-        for (let k = 0; k < 5 && y + k < pH; k++) {
-          if (rowInk[y + k] < 18) quietRows++;
-        }
-        if (quietRows >= 4) {
-          lastQuietEnd = y + 4;
+        if (cnt <= 25) {
+          if (curStart === -1) curStart = y;
+          curLen++;
+          if (curLen > bestGapLen) {
+            bestGapLen = curLen;
+            bestGapStart = curStart;
+          }
+        } else {
+          curStart = -1;
+          curLen = 0;
         }
       }
+      const yStartCards = bestGapLen >= 10 ? (bestGapStart + bestGapLen - 2) : Math.round(pH * 0.59);
+      const yBottomLimit = Math.round(pH * 0.97);
 
-      if (lastQuietEnd > 0) {
-        // Advance from lastQuietEnd until dense card pixels appear (>= 18 ink pixels)
-        for (let y = lastQuietEnd; y < Math.round(pH * 0.76); y++) {
-          if (rowInk[y] >= 18 && rowInk[Math.min(pH - 1, y + 3)] >= 15) {
-            cardsTopRow = y;
-            break;
+      // 3. Scan card outer cut-frame and strip thin scissor/vertical/bottom border lines
+      function detectCardInfo(xA, xB, yStart, yEnd) {
+        let oMinY = yEnd, oMaxY = yStart;
+        for (let y = yStart; y <= yEnd; y++) {
+          let rC = 0;
+          for (let x = xA; x <= xB; x++) if (isInk(x, y)) rC++;
+          if (rC >= 8) {
+            if (y < oMinY) oMinY = y;
+            if (y > oMaxY) oMaxY = y;
           }
         }
-      }
+        if (oMaxY <= oMinY) return null;
 
-      // 3. Scan independent ink bounding boxes for Left Card (Front) and Right Card (Back)
-      function scanCardBox(xStart, xEnd, yStart, yEnd) {
-        const colCounts = new Int32Array(xEnd - xStart + 1);
-        const rCounts = new Int32Array(yEnd - yStart + 1);
+        let oMinX = xB, oMaxX = xA;
         let totalInk = 0;
+        for (let x = xA; x <= xB; x++) {
+          let cC = 0;
+          for (let y = oMinY; y <= oMaxY; y++) if (isInk(x, y)) cC++;
+          totalInk += cC;
+          if (cC >= 6) {
+            if (x < oMinX) oMinX = x;
+            if (x > oMaxX) oMaxX = x;
+          }
+        }
+        if (totalInk < 350 || oMaxX <= oMinX) return null;
 
-        for (let y = yStart; y <= yEnd; y++) {
-          for (let x = xStart; x <= xEnd; x++) {
+        if (!stripCutLines) {
+          return {
+            oMinX, oMaxX, oMinY, oMaxY,
+            iMinX: oMinX, iMaxX: oMaxX, iMinY: oMinY, iMaxY: oMaxY,
+            topCutBottom: oMinY - 20, botCutTop: oMaxY + 20,
+            leftCutRight: oMinX - 20, rightCutLeft: oMaxX + 20
+          };
+        }
+
+        // Scan horizontal rows strictly inside middle band (8%..72% for top avoids L/R borders & scissor icon)
+        const ix1 = Math.round(oMinX + (oMaxX - oMinX) * 0.08);
+        const ix2 = Math.round(oMinX + (oMaxX - oMinX) * 0.72);
+        const bx2 = Math.round(oMinX + (oMaxX - oMinX) * 0.92);
+        const fullEnd = Math.round(oMaxX - (oMaxX - oMinX) * 0.04);
+
+        const rInkTop = new Int32Array(oMaxY - oMinY + 1);
+        const rInkBot = new Int32Array(oMaxY - oMinY + 1);
+        const rInkFull = new Int32Array(oMaxY - oMinY + 1);
+        for (let y = oMinY; y <= oMaxY; y++) {
+          let ct = 0, cb = 0, cf = 0;
+          for (let x = ix1; x <= fullEnd; x++) {
             if (isInk(x, y)) {
-              colCounts[x - xStart]++;
-              rCounts[y - yStart]++;
-              totalInk++;
+              cf++;
+              if (x <= bx2) cb++;
+              if (x <= ix2) ct++;
             }
           }
-        }
-        if (totalInk < 250) return null;
-
-        let minX = xEnd, maxX = xStart, minY = yEnd, maxY = yStart;
-        for (let i = 0; i < colCounts.length; i++) {
-          if (colCounts[i] >= 3) {
-            minX = xStart + i;
-            break;
-          }
-        }
-        for (let i = colCounts.length - 1; i >= 0; i--) {
-          if (colCounts[i] >= 3) {
-            maxX = xStart + i;
-            break;
-          }
-        }
-        for (let j = 0; j < rCounts.length; j++) {
-          if (rCounts[j] >= 4) {
-            minY = yStart + j;
-            break;
-          }
-        }
-        for (let j = rCounts.length - 1; j >= 0; j--) {
-          if (rCounts[j] >= 4) {
-            maxY = yStart + j;
-            break;
-          }
+          rInkTop[y - oMinY] = ct;
+          rInkBot[y - oMinY] = cb;
+          rInkFull[y - oMinY] = cf;
         }
 
-        if (maxX <= minX || maxY <= minY) return null;
-        return { minX, maxX, minY, maxY };
+        // First sustained artwork block (>= 7 contiguous rows with ink >= 5) skips top scissor dashes
+        let iMinY = oMinY;
+        let run = 0;
+        for (let j = 0; j < rInkTop.length; j++) {
+          if (rInkTop[j] >= 5) {
+            run++;
+            if (run >= 7) {
+              iMinY = oMinY + j - run + 1;
+              break;
+            }
+          } else {
+            run = 0;
+          }
+        }
+        // Scan upward from iMinY across full interior width (including scissor icon near 85%) to clear scissor bottom tips
+        let gapAboveMinY = iMinY;
+        while (gapAboveMinY > oMinY && rInkFull[gapAboveMinY - 1 - oMinY] <= 4) {
+          gapAboveMinY--;
+        }
+        const topCutBottom = gapAboveMinY;
+
+        // Last sustained footer artwork block (>= 5 contiguous rows with ink >= 6) skips bottom 1-3px border line
+        let iMaxY = oMaxY;
+        run = 0;
+        for (let j = rInkBot.length - 1; j >= 0; j--) {
+          if (rInkBot[j] >= 6) {
+            run++;
+            if (run >= 5) {
+              iMaxY = oMinY + j + run - 1;
+              break;
+            }
+          } else {
+            run = 0;
+          }
+        }
+        let botGap = iMaxY;
+        while (botGap < oMaxY && rInkFull[botGap + 1 - oMinY] <= 4) {
+          botGap++;
+        }
+        const botCutTop = botGap < oMaxY ? (botGap + 1) : (oMaxY + 25);
+
+        // Scan vertical column densities across interior [iMinY .. iMaxY] AND full frame [oMinY .. oMaxY].
+        // Checking full vertical coverage distinguishes true L/R cut borders from mid-height rotated text ("Aadhaar no. issued"),
+        // while gapColMax tolerates full-width thin horizontal lines (such as Front's red footer line) crossing the white margin.
+        const spanInteriorY = Math.max(40, iMaxY - iMinY + 1);
+        const spanFullY = Math.max(60, oMaxY - oMinY + 1);
+        const cInk = new Int32Array(oMaxX - oMinX + 1);
+        const cFullInk = new Int32Array(oMaxX - oMinX + 1);
+        for (let x = oMinX; x <= oMaxX; x++) {
+          let ci = 0, cf = 0;
+          for (let y = oMinY; y <= oMaxY; y++) {
+            if (isInk(x, y)) {
+              cf++;
+              if (y >= iMinY && y <= iMaxY) ci++;
+            }
+          }
+          cInk[x - oMinX] = ci;
+          cFullInk[x - oMinX] = cf;
+        }
+
+        const borderFullMin = Math.max(24, Math.round(spanFullY * 0.35));
+        const gapColMax = Math.max(10, Math.round(spanInteriorY * 0.055));
+        const edgeBandH = Math.max(12, Math.round(spanFullY * 0.14));
+        const colReachesEdges = (colX) => {
+          let topCnt = 0, botCnt = 0;
+          for (let y = oMinY; y <= Math.min(oMaxY, oMinY + edgeBandH); y++) if (isInk(colX, y)) topCnt++;
+          for (let y = Math.max(oMinY, oMaxY - edgeBandH); y <= oMaxY; y++) if (isInk(colX, y)) botCnt++;
+          return topCnt >= 3 && botCnt >= 3;
+        };
+
+        // Strip thin left border line (1..6px wide) ONLY if it reaches top & bottom edges and is followed by a >= 3px clear gap
+        let iMinX = oMinX;
+        let leftCutRight = oMinX - 30;
+        const maxCheckL = Math.min(cInk.length - 1, Math.round((oMaxX - oMinX) * 0.09));
+        let idxL = 0;
+        while (idxL <= maxCheckL && cFullInk[idxL] < borderFullMin && cInk[idxL] <= gapColMax) idxL++;
+        if (idxL <= maxCheckL) {
+          let segEnd = idxL;
+          while (segEnd <= maxCheckL && (cFullInk[segEnd] >= borderFullMin || cInk[segEnd] > gapColMax)) segEnd++;
+          const segW = segEnd - idxL;
+          let peakFull = 0, reachesBothEdges = false;
+          for (let k = idxL; k < segEnd; k++) {
+            if (cFullInk[k] > peakFull) peakFull = cFullInk[k];
+            if (colReachesEdges(oMinX + k)) reachesBothEdges = true;
+          }
+          let gapW = 0;
+          let minGapInk = 9999;
+          while (segEnd + gapW < cInk.length && cInk[segEnd + gapW] <= gapColMax) {
+            if (cInk[segEnd + gapW] < minGapInk) minGapInk = cInk[segEnd + gapW];
+            gapW++;
+          }
+          if (segW <= 6 && peakFull >= borderFullMin && reachesBothEdges && gapW >= 3 && segEnd + gapW < cInk.length) {
+            leftCutRight = oMinX + segEnd;
+            iMinX = oMinX + segEnd + gapW;
+            for (let k = segEnd + 2; k < segEnd + gapW; k++) {
+              if (cInk[k] > minGapInk + 3) { iMinX = oMinX + k; break; }
+            }
+          } else {
+            let firstL = 0;
+            while (firstL < cInk.length && cInk[firstL] <= gapColMax) firstL++;
+            iMinX = firstL < cInk.length ? (oMinX + firstL) : oMinX;
+          }
+        }
+
+        // Strip thin right border line (1..6px wide) ONLY if it reaches top & bottom edges and is preceded by a >= 3px clear gap
+        let iMaxX = oMaxX;
+        let rightCutLeft = oMaxX + 30;
+        const minCheckR = Math.max(0, cInk.length - 1 - Math.round((oMaxX - oMinX) * 0.09));
+        let idxR = cInk.length - 1;
+        while (idxR >= minCheckR && cFullInk[idxR] < borderFullMin && cInk[idxR] <= gapColMax) idxR--;
+        if (idxR >= minCheckR) {
+          let segStart = idxR;
+          while (segStart >= minCheckR && (cFullInk[segStart] >= borderFullMin || cInk[segStart] > gapColMax)) segStart--;
+          const segW = idxR - segStart;
+          let peakFull = 0, reachesBothEdges = false;
+          for (let k = segStart + 1; k <= idxR; k++) {
+            if (cFullInk[k] > peakFull) peakFull = cFullInk[k];
+            if (colReachesEdges(oMinX + k)) reachesBothEdges = true;
+          }
+          let gapW = 0;
+          let minGapInk = 9999;
+          while (segStart - gapW >= 0 && cInk[segStart - gapW] <= gapColMax) {
+            if (cInk[segStart - gapW] < minGapInk) minGapInk = cInk[segStart - gapW];
+            gapW++;
+          }
+          if (segW <= 6 && peakFull >= borderFullMin && reachesBothEdges && gapW >= 3 && segStart - gapW >= 0) {
+            rightCutLeft = oMaxX - (cInk.length - 1 - segStart);
+            iMaxX = oMinX + segStart - gapW;
+            for (let k = segStart - 2; k > segStart - gapW; k--) {
+              if (cInk[k] > minGapInk + 3) { iMaxX = oMinX + k; break; }
+            }
+          } else {
+            let lastR = cInk.length - 1;
+            while (lastR >= 0 && cInk[lastR] <= gapColMax) lastR--;
+            iMaxX = lastR >= 0 ? (oMinX + lastR) : oMaxX;
+          }
+        }
+
+        return { oMinX, oMaxX, oMinY, oMaxY, iMinX, iMaxX, iMinY, iMaxY, topCutBottom, botCutTop, leftCutRight, rightCutLeft };
       }
 
-      const safePadCenter = Math.round(pW * 0.014);
-      const yBottomLimit = Math.round(pH * 0.965);
-      const leftBox = scanCardBox(Math.round(pW * 0.02), splitX - safePadCenter, cardsTopRow, yBottomLimit);
-      const rightBox = scanCardBox(splitX + safePadCenter, Math.round(pW * 0.98), cardsTopRow, yBottomLimit);
+      const leftInfo  = detectCardInfo(Math.round(pW * 0.015), splitX - 2, yStartCards, yBottomLimit);
+      const rightInfo = detectCardInfo(splitX + 2, Math.round(pW * 0.985), yStartCards, yBottomLimit);
 
-      function normalizeToCr80(box, defaultXFrac) {
-        if (!box) {
-          const defW = W * 0.408;
-          return { x: W * defaultXFrac, y: H * 0.648, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
+      function buildSafeCr80Box(info, sideLimitMinX, sideLimitMaxX, defaultXFrac, peerWidthProbe) {
+        if (!info || (info.oMaxX - info.oMinX) < pW * 0.28 || (info.oMaxY - info.oMinY) < pH * 0.12) {
+          const defW = W * 0.398;
+          return { x: W * defaultXFrac, y: H * 0.665, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
         }
 
-        const rawW = (box.maxX - box.minX) / scale;
-        const rawH = (box.maxY - box.minY) / scale;
+        const hasTopCut   = stripCutLines && info.topCutBottom > info.oMinY;
+        const hasBotCut   = stripCutLines && info.botCutTop <= info.oMaxY;
+        const hasLeftCut  = stripCutLines && info.leftCutRight >= info.oMinX;
+        const hasRightCut = stripCutLines && info.rightCutLeft <= info.oMaxX;
 
-        // Sanity guard against partial/bad detection
-        if (rawW < W * 0.28 || rawW > W * 0.47 || rawH < H * 0.12) {
-          const defW = W * 0.408;
-          return { x: W * defaultXFrac, y: H * 0.648, width: defW, height: defW / CR80_RATIO, method: 'fallback' };
+        const padPx = Math.round(pW * 0.003); // ~3px safety clearance strictly inside cut borders
+        const safeTop   = hasTopCut   ? (info.topCutBottom + padPx) : 0;
+        const safeBot   = hasBotCut   ? (info.botCutTop - padPx)    : pH;
+        const safeLeft  = hasLeftCut  ? (info.leftCutRight + padPx) : Math.max(0, sideLimitMinX);
+        const safeRight = hasRightCut ? (info.rightCutLeft - padPx) : Math.min(pW, sideLimitMaxX);
+
+        const contentW = info.iMaxX - info.iMinX;
+        const contentH = info.iMaxY - info.iMinY;
+        const padFrac = (1.5 + padPercent) / 100;
+
+        let w = Math.max(contentW * (1 + padFrac * 2), contentH * (1 + padFrac * 2) * CR80_RATIO);
+        if (hasLeftCut && hasRightCut) {
+          const frameW = safeRight - safeLeft;
+          w = Math.min(frameW, Math.max(w, frameW * (0.985 + padPercent / 100)));
+        } else if (peerWidthProbe && peerWidthProbe > contentW) {
+          w = Math.max(w, peerWidthProbe * (1 + padPercent / 100));
         }
 
-        const cx = ((box.minX + box.maxX) / 2) / scale;
-        const cy = ((box.minY + box.maxY) / 2) / scale;
+        const maxW = Math.max(40, safeRight - safeLeft);
+        if (w > maxW) w = maxW;
+        let h = w / CR80_RATIO;
 
-        // Add slight user margin padding (e.g. +1% around tight ink bounds if no outer border box)
-        const padFactor = 1 + (padPercent / 100);
-        let finalW = Math.max(rawW * padFactor, rawH * CR80_RATIO);
-        // Clamp within max half-page width so middle cut line isn't crossed
-        finalW = Math.min(finalW, W * 0.445);
-        const finalH = finalW / CR80_RATIO;
+        const maxH = Math.max(40, safeBot - safeTop);
+        if (h > maxH) {
+          h = maxH;
+          w = h * CR80_RATIO;
+        }
 
-        let fx = cx - finalW / 2;
-        let fy = cy - finalH / 2;
+        let x = (hasLeftCut && hasRightCut)
+          ? ((safeLeft + safeRight) / 2 - w / 2)
+          : ((info.iMinX + info.iMaxX) / 2 - w / 2);
 
-        // Ensure top/bottom of detected ink stays safely inside crop
-        const boxTopOrig = box.minY / scale;
-        const boxBotOrig = box.maxY / scale;
-        if (fy > boxTopOrig) fy = Math.max(0, boxTopOrig - finalH * 0.02);
-        if (fy + finalH < boxBotOrig) fy = Math.min(H - finalH, boxBotOrig - finalH * 0.98);
+        // Keep inner artwork safely inside crop without touching borders
+        if (x > info.iMinX - 4 && info.iMinX - 4 >= safeLeft) x = info.iMinX - 4;
+        if (x < safeLeft) x = safeLeft;
+        if (x + w > safeRight) x = safeRight - w;
 
-        fx = Math.max(0, Math.min(W - finalW, fx));
-        fy = Math.max(0, Math.min(H - finalH, fy));
+        let y = (info.iMinY + info.iMaxY) / 2 - h / 2;
+        if (y < safeTop) y = safeTop;
+        if (y + h > safeBot) y = safeBot - h;
 
-        return { x: fx, y: fy, width: finalW, height: finalH, method: 'vision' };
+        return {
+          x: x / scale,
+          y: y / scale,
+          width: w / scale,
+          height: h / scale,
+          probeW: w,
+          method: 'vision'
+        };
       }
 
-      const front = normalizeToCr80(leftBox, 0.068);
-      const back = normalizeToCr80(rightBox, 0.522);
+      // Detect Back first if it has both outer borders so Front can match its exact CR80 frame scale cleanly
+      const backProbeBox = buildSafeCr80Box(rightInfo, splitX + 4, pW, 0.520, null);
+      const frontBox     = buildSafeCr80Box(leftInfo, 0, splitX - 4, 0.068, backProbeBox.probeW || null);
+      const backBox      = backProbeBox;
 
-      // Align top Y nicely if both detected similarly (within 1.5% page height) so both cards align evenly
-      if (front.method === 'vision' && back.method === 'vision') {
-        if (Math.abs(front.y - back.y) < H * 0.015) {
-          const minTop = Math.min(front.y, back.y);
-          const avgW = Math.max(front.width, back.width);
-          front.y = minTop;
-          back.y = minTop;
-          front.width = avgW;
-          front.height = avgW / CR80_RATIO;
-          back.width = avgW;
-          back.height = avgW / CR80_RATIO;
+      // Sync top Y if within 1.5% page height so Front & Back align identically
+      if (frontBox.method === 'vision' && backBox.method === 'vision') {
+        if (Math.abs(frontBox.y - backBox.y) < H * 0.015) {
+          const syncedY = Math.max(frontBox.y, backBox.y);
+          frontBox.y = syncedY;
+          backBox.y = syncedY;
         }
       }
 
-      return { front, back };
+      return { front: frontBox, back: backBox };
     }
 
     function detectWideSideBySide(srcCanvas, padPercent) {
@@ -1549,6 +1708,7 @@
       }
 
       const padPercent = parseFloat(document.getElementById('slider-padding').value) || 0;
+      const stripCutLines = document.getElementById('chk-strip-borders')?.checked !== false;
       const W = fullPageCanvas.width;
       const H = fullPageCanvas.height;
       const ratioHW = H / W;
@@ -1556,7 +1716,7 @@
       let detected;
       if (ratioHW >= 1.22 && ratioHW <= 1.58) {
         // Standard A4 e-Aadhaar PDF / Scan
-        detected = detectBottomDualCards(fullPageCanvas, padPercent);
+        detected = detectBottomDualCards(fullPageCanvas, padPercent, stripCutLines);
       } else if (W / H >= 1.80) {
         // Wide side-by-side cards image
         detected = detectWideSideBySide(fullPageCanvas, padPercent);
