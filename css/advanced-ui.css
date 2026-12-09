@@ -1,0 +1,144 @@
+/* ==========================================================================
+   eMudra CSC - Advanced Graphics, Glassmorphism & Button Effects
+   ========================================================================== */
+
+:root {
+  --adv-glow-primary: 0 10px 28px -6px rgba(37, 99, 235, 0.45);
+  --adv-glow-accent:  0 10px 28px -6px rgba(249, 115, 22, 0.45);
+  --adv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Global Transitions */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Advanced Animated Tricolor Ribbon */
+.gov-tricolor-stripe {
+  background: linear-gradient(90deg, #ff9933, #ffffff, #138808, #ff9933);
+  background-size: 200% 100%;
+  animation: tricolorFlow 8s linear infinite;
+}
+
+@keyframes tricolorFlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Glassmorphism Header & Navigation */
+header, .main-header, .navbar, .top-nav {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Advanced Interactive Buttons with Shine Sweep & 3D Lift */
+button, [role="button"], [class*="btn"], a[class*="btn"],
+input[type="submit"], input[type="button"], input[type="reset"],
+.nav-pill, .tab-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px !important;
+  white-space: nowrap;
+  max-width: none !important;
+  transition: transform 0.25s var(--adv-ease),
+              box-shadow 0.25s var(--adv-ease),
+              background-color 0.25s ease,
+              border-color 0.25s ease;
+}
+
+button:not(.font-btn), [role="button"], [class*="btn"]:not(.font-btn), a[class*="btn"] {
+  padding-left: 1.15rem !important;
+  padding-right: 1.15rem !important;
+  flex-shrink: 0 !important;
+  min-width: max-content !important;
+  text-overflow: clip !important;
+}
+
+button::after, .btn::after, a.btn::after, .action-btn::after, .cta-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s var(--adv-ease);
+  pointer-events: none;
+}
+
+button:hover::after, .btn:hover::after, a.btn:hover::after,
+.action-btn:hover::after, .cta-btn:hover::after {
+  left: 140%;
+}
+
+button:hover, .btn:hover, a.btn:hover, .action-btn:hover, .cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--adv-glow-primary);
+}
+
+button:active, .btn:active, a.btn:active, .action-btn:active, .cta-btn:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Elevated Service & Feature Cards */
+.service-card, .card, .feature-card, .portal-card, .info-card, .tool-card {
+  transition: transform 0.32s var(--adv-ease),
+              box-shadow 0.32s var(--adv-ease),
+              border-color 0.32s ease;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.service-card:hover, .card:hover, .feature-card:hover,
+.portal-card:hover, .info-card:hover, .tool-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.18),
+              0 0 0 1px rgba(37, 99, 235, 0.28);
+}
+
+/* Subtle Icon Pop on Card Hover */
+.service-card:hover i, .card:hover i, .feature-card:hover i, .tool-card:hover i {
+  transform: scale(1.12);
+  transition: transform 0.3s var(--adv-ease);
+}
+
+/* Live Time Chip Pulse */
+.live-time-chip {
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Slow Auto-Sliding Effect for Quick Action Buttons Strip */
+.hero-actions-bar,
+.hero-actions-bar .container {
+  overflow: hidden !important;
+  justify-content: flex-start !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+.hero-actions-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  gap: 0.75rem;
+  animation: heroSlowSlide 28s ease-in-out infinite;
+}
+
+.hero-actions-bar:hover .hero-actions-grid {
+  animation-play-state: paused;
+}
+
+@keyframes heroSlowSlide {
+  0%   { transform: translateX(0%); }
+  50%  { transform: translateX(-45%); }
+  100% { transform: translateX(0%); }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .gov-tricolor-stripe { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
