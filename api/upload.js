@@ -18,8 +18,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: "Missing file name or content" });
     }
 
-    const safeFolder = (folder || "General").replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, "_");
-    const ghPath = `uploads/${safeFolder}/${Date.now()}_${name}`;
+    const safeFolder = (folder || "General").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const safeName = name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const ghPath = `uploads/${safeFolder}/${Date.now()}_${safeName}`;
 
     const ghRes = await fetch(`https://api.github.com/repos/emudracsc/index/contents/${encodeURI(ghPath)}`, {
       method: "PUT",
