@@ -892,10 +892,14 @@ function initWelcomeModal() {
   const modal = document.getElementById("welcome-banner-modal");
   if (!modal) return;
 
-  // Auto show on site open with a slight 350ms delay for smooth appearance
-  setTimeout(() => {
-    openWelcomeModal();
-  }, 350);
+  // Auto show only ONCE per day per browser
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem("emudra_welcome_last_date") !== todayStr) {
+    setTimeout(() => {
+      openWelcomeModal();
+      localStorage.setItem("emudra_welcome_last_date", todayStr);
+    }, 350);
+  }
 
   // Close on Escape key
   document.addEventListener("keydown", (e) => {
