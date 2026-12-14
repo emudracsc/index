@@ -206,6 +206,9 @@
 
       try {
         let fileBase64 = "";
+        let directFileUrl = "";
+        const GDRIVE_URL = "https://script.google.com/macros/s/AKfycbypknVF80lJG8alzyKh4LGHy9aVNiQ4AfKhTWa7zoCkmmiziSWC-wriOM6rIU0wPqap/exec";
+
         if (file) {
           fileBase64 = await new Promise((resolve, reject) => {
             const r = new FileReader();
@@ -213,13 +216,33 @@
             r.onerror = reject;
             r.readAsDataURL(file);
           });
+
+          // Vercel serverless limit is 4.5 MB: send files >= 3 MB to Google Drive, then save link in MudraChat
+          if (file.size >= 3 * 1024 * 1024) {
+            const gdRes = await fetch(GDRIVE_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                folder: "MudraChat_" + activeChannel,
+                title: file.name,
+                description: text || "",
+                name: file.name,
+                mimeType: file.type || "application/octet-stream",
+                base64: fileBase64
+              })
+            });
+            const gdData = await gdRes.json();
+            if (!gdData.ok) throw new Error(gdData.error || "Google Drive upload failed");
+            directFileUrl = gdData.url || "";
+            fileBase64 = ""; // Don't send 173 MB through Vercel
+          }
         }
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             channel: activeChannel,
-            text,
+            text: directFileUrl ? (text ? text + "\n🔗 Drive: " + directFileUrl : "🔗 Drive: " + directFileUrl) : text,
             fileName: file ? file.name : "",
             fileSize: file ? file.size : 0,
             fileType: file ? file.type : "",
