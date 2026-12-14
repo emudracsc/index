@@ -218,12 +218,50 @@
       sendBtn.disabled = true;
       sendBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
 
+      const bar = document.getElementById("file-preview-bar");
+      const setProgress = (pct, label) => {
+        if (!bar) return;
+        bar.style.display = "block";
+        bar.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>${label}</span>
+            <span style="font-weight:800;">${pct}%</span>
+          </div>
+          <div style="width:100%;height:6px;background:#0f172a;border-radius:9999px;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#10b981);transition:width 0.15s;"></div>
+          </div>`;
+      };
+
+      const xhrPostJson = (url, bodyStr, contentType, label) => new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-Type", contentType);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+            setProgress(pct, label);
+          }
+        };
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300) resolve(parsed);
+            else reject(new Error(parsed.error || `HTTP ${xhr.status}`));
+          } catch {
+            reject(new Error(xhr.responseText || `HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error("Network error"));
+        xhr.send(bodyStr);
+      });
+
       try {
         let fileBase64 = "";
         let directFileUrl = "";
         const GDRIVE_URL = "https://script.google.com/macros/s/AKfycbypknVF80lJG8alzyKh4LGHy9aVNiQ4AfKhTWa7zoCkmmiziSWC-wriOM6rIU0wPqap/exec";
 
         if (file) {
+          setProgress(5, `⏳ फाईल वाचत आहे: ${file.name}`);
           fileBase64 = await new Promise((resolve, reject) => {
             const r = new FileReader();
             r.onload = () => resolve(r.result.split(",")[1]);
@@ -233,37 +271,38 @@
 
           // Vercel serverless limit is 4.5 MB: send files >= 3 MB to Google Drive, then save link in MudraChat
           if (file.size >= 3 * 1024 * 1024) {
-            const gdRes = await fetch(GDRIVE_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
+            const gdData = await xhrPostJson(
+              GDRIVE_URL,
+              JSON.stringify({
                 folder: "MudraChat_" + activeChannel,
                 title: file.name,
                 description: text || "",
                 name: file.name,
                 mimeType: file.type || "application/octet-stream",
                 base64: fileBase64
-              })
-            });
-            const gdData = await gdRes.json();
+              }),
+              "text/plain;charset=utf-8",
+              `☁️ Google Drive वर अपलोड होत आहे: ${file.name}`
+            );
             if (!gdData.ok) throw new Error(gdData.error || "Google Drive upload failed");
             directFileUrl = gdData.url || "";
-            fileBase64 = ""; // Don't send 173 MB through Vercel
+            fileBase64 = "";
           }
         }
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const data = await xhrPostJson(
+          "/api/chat",
+          JSON.stringify({
             channel: activeChannel,
             text: directFileUrl ? (text ? text + "\n🔗 Drive: " + directFileUrl : "🔗 Drive: " + directFileUrl) : text,
             fileName: file ? file.name : "",
             fileSize: file ? file.size : 0,
             fileType: file ? file.type : "",
             fileBase64
-          })
-        });
-        const data = await res.json();
+          }),
+          "application/json",
+          file && !directFileUrl ? `☁️ GitHub वर अपलोड होत आहे: ${file.name}` : "💬 मेसेज पाठवत आहे..."
+        );
+        setProgress(100, "✅ अपलोड पूर्ण!");
         if (!data.ok) throw new Error(data.error || "Send failed");
 
         input.value = "";
