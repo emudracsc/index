@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MudraChat — ई-मुद्रा टेलिग्राम क्लाउड चॅट</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0e1621; color: #f5f5f5; height: 100vh; display: flex; overflow: hidden; }
+    .sidebar { width: 300px; background: #17212b; border-right: 1px solid #0b1219; display: flex; flex-direction: column; flex-shrink: 0; }
+    .sb-head { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0b1219; }
+    .sb-title { font-size: 1.15rem; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    .sb-search { padding: 10px 12px; }
+    .sb-search input { width: 100%; padding: 8px 14px; border-radius: 9999px; border: none; background: #242f3d; color: #fff; font-size: 0.88rem; outline: none; }
+    .channels { flex: 1; overflow-y: auto; }
+    .ch-item { padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.15s; border-left: 3px solid transparent; }
+    .ch-item:hover { background: #202b36; }
+    .ch-item.active { background: #2b5278; border-left-color: #38bdf8; }
+    .ch-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .ch-name { font-weight: 700; font-size: 0.95rem; }
+    .ch-sub { font-size: 0.76rem; color: #8b9bb4; margin-top: 2px; }
+    .main { flex: 1; display: flex; flex-direction: column; background: #0e1621; min-width: 0; }
+    .chat-head { padding: 12px 18px; background: #17212b; border-bottom: 1px solid #0b1219; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 72%; align-self: flex-end; background: #2b5278; padding: 10px 14px; border-radius: 16px 16px 4px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); position: relative; word-wrap: break-word; }
+    .bubble-text { font-size: 0.94rem; line-height: 1.45; white-space: pre-wrap; }
+    .file-card { display: flex; align-items: center; gap: 10px; background: rgba(14, 22, 33, 0.55); padding: 8px 12px; border-radius: 10px; margin-top: 6px; border: 1px solid rgba(56, 189, 248, 0.25); }
+    .file-card a { color: #38bdf8; text-decoration: none; font-weight: 700; font-size: 0.85rem; }
+    .bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; font-size: 0.72rem; color: #a3b8cc; }
+    .del-btn { background: none; border: none; color: #f87171; cursor: pointer; font-size: 0.78rem; }
+    .compose { padding: 12px 16px; background: #17212b; border-top: 1px solid #0b1219; display: flex; align-items: center; gap: 10px; }
+    .compose input[type="text"] { flex: 1; padding: 11px 16px; border-radius: 9999px; border: none; background: #242f3d; color: #fff; font-size: 0.94rem; outline: none; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #242f3d; color: #38bdf8; cursor: pointer; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .send-btn { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .pill-btn { padding: 6px 14px; border-radius: 9999px; border: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    @media (max-width: 768px) { .sidebar { width: 220px; } .bubble { max-width: 90%; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-title"><i class="fa-brands fa-telegram"></i> MudraChat</div>
+      <a href="index.html" class="pill-btn" style="background:#242f3d;color:#cbd5e1;text-decoration:none;">🏠 Home</a>
+    </div>
+    <div class="sb-search">
+      <input type="text" id="chat-search" placeholder="🔍 मेसेज किंवा फाईल शोधा...">
+    </div>
+    <div class="channels" id="channel-list"></div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-head">
+      <div>
+        <div id="active-ch-title" style="font-weight:800;font-size:1rem;">📌 Saved Messages</div>
+        <div style="font-size:0.76rem;color:#8b9bb4;">GitHub Cloud वर कायमस्वरूपी सेव्ह</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="admin-badge" style="font-size:0.78rem;color:#f87171;">🔒 Delete Locked</span>
+        <button id="admin-btn" class="pill-btn" style="background:#f59e0b;color:#fff;">Admin Login</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div id="file-preview-bar" style="display:none;padding:6px 18px;background:#1e293b;font-size:0.82rem;color:#38bdf8;"></div>
+    <div class="compose">
+      <input type="file" id="chat-file" style="display:none;">
+      <button class="icon-btn" id="attach-btn" title="फाईल जोडा"><i class="fa-solid fa-paperclip"></i></button>
+      <input type="text" id="chat-input" placeholder="मेसेज किंवा फाईलचे नाव लिहा...">
+      <button class="icon-btn send-btn" id="send-btn" title="पाठवा"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </main>
+
+  <script>
+    const CHANNELS = [
+      { id: "saved", name: "Saved Messages", sub: "वैयक्तिक फाईल्स व नोट्स", icon: "fa-bookmark" },
+      { id: "aadhaar", name: "आधार सेवा", sub: "SOP, फॉर्म १/३/५, डॉक्युमेंट्स", icon: "fa-fingerprint" },
+      { id: "revenue", name: "महसूल / ७/१२", sub: "दाखले, फेरफार, प्रतिज्ञापत्र", icon: "fa-landmark" },
+      { id: "emudra", name: "eMudra DSC", sub: "DSC फॉर्म्स व प्रिंट्स", icon: "fa-signature" },
+      { id: "election", name: "निवडणूक / ERO", sub: "फॉर्म १२, सुनावणी, अहवाल", icon: "fa-check-to-slot" },
+      { id: "general", name: "सामान्य (General)", sub: "इतर सर्व फाईल्स", icon: "fa-folder" }
+    ];
+
+    let activeChannel = "saved";
+    let allMessages = [];
+    let adminPass = sessionStorage.getItem("mudrachat_admin") || "";
+
+    function formatSize(b) {
+      if (!b) return "";
+      if (b < 1024) return b + " B";
+      if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+      return (b / 1048576).toFixed(2) + " MB";
+    }
+
+    function updateAdminUI() {
+      const badge = document.getElementById("admin-badge");
+      const btn = document.getElementById("admin-btn");
+      if (adminPass) {
+        badge.textContent = "🔓 Admin Active";
+        badge.style.color = "#10b981";
+        btn.textContent = "Logout";
+        btn.style.background = "#475569";
+      } else {
+        badge.textContent = "🔒 Delete Locked";
+        badge.style.color = "#f87171";
+        btn.textContent = "Admin Login";
+        btn.style.background = "#f59e0b";
+      }
+    }
+
+    function renderChannels() {
+      const el = document.getElementById("channel-list");
+      el.innerHTML = CHANNELS.map(c => `
+        <div class="ch-item ${c.id === activeChannel ? "active" : ""}" onclick="selectChannel('${c.id}')">
+          <div class="ch-icon"><i class="fa-solid ${c.icon}"></i></div>
+          <div>
+            <div class="ch-name">${c.name}</div>
+            <div class="ch-sub">${c.sub}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.selectChannel = function (id) {
+      activeChannel = id;
+      const ch = CHANNELS.find(c => c.id === id);
+      document.getElementById("active-ch-title").textContent = ch ? ch.name : id;
+      renderChannels();
+      loadMessages();
+    };
+
+    async function loadMessages() {
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = `<div style="text-align:center;color:#8b9bb4;padding:2rem;">⏳ लोड होत आहे...</div>`;
+      try {
+        const res = await fetch(`/api/chat?channel=${encodeURIComponent(activeChannel)}`);
+        const data = await res.json();
+        allMessages = data.messages || [];
+        renderMessages();
+      } catch (e) {
+        box.innerHTML = `<div style="text-align:center;color:#f87171;padding:2rem;">❌ चॅट लोड करताना त्रुटी आली.</div>`;
+      }
+    }
+
+    function renderMessages() {
+      const box = document.getElementById("chat-messages");
+      const q = document.getElementById("chat-search").value.trim().toLowerCase();
+      const list = q
+        ? allMessages.filter(m => (m.text || "").toLowerCase().includes(q) || (m.fileName || "").toLowerCase().includes(q))
+        : allMessages;
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="text-align:center;color:#8b9bb4;padding:2rem;">या चॅनलमध्ये अजून कोणताही मेसेज किंवा फाईल नाही. खाली मेसेज टाईप करा किंवा 📎 वर क्लिक करून फाईल पाठवा!</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(m => {
+        const fileHtml = m.fileName ? `
+          <div class="file-card">
+            <i class="fa-solid fa-file-arrow-down" style="font-size:1.3rem;color:#38bdf8;"></i>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.86rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.fileName}</div>
+              <div style="font-size:0.72rem;color:#94a3b8;">${formatSize(m.fileSize)}</div>
+            </div>
+            <a href="${m.fileUrl}" target="_blank" rel="noopener">Download</a>
+          </div>` : "";
+
+        const delHtml = adminPass
+          ? `<button class="del-btn" onclick="deleteMsg(${m.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>`
+          : "";
+
+        return `
+          <div class="bubble">
+            ${m.text ? `<div class="bubble-text">${m.text}</div>` : ""}
+            ${fileHtml}
+            <div class="bubble-meta">
+              <span>${m.time || ""}</span>
+              ${delHtml}
+            </div>
+          </div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.deleteMsg = async function (id) {
+      if (!adminPass || !confirm("हा मेसेज/फाईल डिलीट करायची का?")) return;
+      const res = await fetch(`/api/chat?channel=${encodeURIComponent(activeChannel)}&id=${id}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Password": adminPass }
+      });
+      if (res.ok) loadMessages();
+      else alert("Delete failed!");
+    };
+
+    async function sendMessage() {
+      const input = document.getElementById("chat-input");
+      const fileEl = document.getElementById("chat-file");
+      const text = input.value.trim();
+      const file = fileEl.files && fileEl.files[0];
+      if (!text && !file) return;
+
+      const sendBtn = document.getElementById("send-btn");
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+
+      try {
+        let fileBase64 = "";
+        if (file) {
+          fileBase64 = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result.split(",")[1]);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          });
+        }
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channel: activeChannel,
+            text,
+            fileName: file ? file.name : "",
+            fileSize: file ? file.size : 0,
+            fileType: file ? file.type : "",
+            fileBase64
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Send failed");
+
+        input.value = "";
+        fileEl.value = "";
+        document.getElementById("file-preview-bar").style.display = "none";
+        loadMessages();
+      } catch (e) {
+        alert("❌ पाठवताना त्रुटी आली: " + e.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i>`;
+      }
+    }
+
+    document.getElementById("attach-btn").addEventListener("click", () => document.getElementById("chat-file").click());
+    document.getElementById("chat-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      const bar = document.getElementById("file-preview-bar");
+      if (f) { bar.textContent = `📎 निवडलेली फाईल: ${f.name} (${formatSize(f.size)})`; bar.style.display = "block"; }
+      else { bar.style.display = "none"; }
+    });
+    document.getElementById("send-btn").addEventListener("click", sendMessage);
+    document.getElementById("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+    document.getElementById("chat-search").addEventListener("input", renderMessages);
+    document.getElementById("admin-btn").addEventListener("click", () => {
+      if (adminPass) {
+        adminPass = "";
+        sessionStorage.removeItem("mudrachat_admin");
+      } else {
+        const p = prompt("Admin Password टाका:");
+        if (p) { adminPass = p; sessionStorage.setItem("mudrachat_admin", p); }
+      }
+      updateAdminUI();
+      renderMessages();
+    });
+
+    updateAdminUI();
+    renderChannels();
+    loadMessages();
+  </script>
+</body>
+</html>
