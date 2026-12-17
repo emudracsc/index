@@ -165,16 +165,28 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         const wb = XLSX.read(ev.target.result, { type: "array" });
         const ws = wb.Sheets[wb.SheetNames[0]];
         rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
         rawLetterRows = XLSX.utils.sheet_to_json(ws, { header: "A", defval: "" }).slice(1);
-        try {
-          localStorage.setItem("kotwal_excel_cache", JSON.stringify({ rawRows, rawLetterRows, fileName: file.name }));
-        } catch (err) {}
-        document.getElementById("status-msg").textContent = `✅ "${file.name}" मधील ${rawRows.length} नोंदी लोड व सेव्ह झाल्या.`;
         renderTickets();
+        document.getElementById("status-msg").textContent = `⏳ "${file.name}" सर्व्हरवर सेव्ह होत आहे...`;
+        try {
+          const res = await fetch("/api/kotwal-data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rawRows, rawLetterRows, fileName: file.name })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            document.getElementById("status-msg").textContent = `✅ "${file.name}" (${rawRows.length} नोंदी) सर्व्हरवर सेव्ह झाली!`;
+          } else {
+            document.getElementById("status-msg").textContent = `⚠️ लोड झाली, पण सर्व्हर सेव्ह एरर: ${data.error || ""}`;
+          }
+        } catch (err) {
+          document.getElementById("status-msg").textContent = `⚠️ लोड झाली, पण सर्व्हरशी संपर्क होऊ शकला नाही.`;
+        }
       };
       reader.readAsArrayBuffer(file);
     });
@@ -303,15 +315,19 @@
       });
     });
 
-    try {
-      const cached = JSON.parse(localStorage.getItem("kotwal_excel_cache") || "null");
-      if (cached && Array.isArray(cached.rawRows) && cached.rawRows.length > 0) {
-        rawRows = cached.rawRows;
-        rawLetterRows = cached.rawLetterRows || [];
-        document.getElementById("status-msg").textContent = `✅ सेव्ह केलेली फाईल "${cached.fileName || "Excel"}" (${rawRows.length} नोंदी) ऑटो-लोड झाली.`;
-        renderTickets();
-      }
-    } catch (err) {}
+    // Auto-load saved Excel data from server on page open
+    (async () => {
+      try {
+        const res = await fetch("/api/kotwal-data");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.rawRows) && data.rawRows.length > 0) {
+          rawRows = data.rawRows;
+          rawLetterRows = data.rawLetterRows || [];
+          document.getElementById("status-msg").textContent = `✅ सर्व्हरवरून "${data.fileName || "Excel"}" (${rawRows.length} नोंदी) ऑटो-लोड झाली.`;
+          renderTickets();
+        }
+      } catch (err) {}
+    })();
   </script>
 </body>
 </html>
