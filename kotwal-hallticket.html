@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>कोतवाल भरती प्रवेशपत्र जनरेटर (Kotwal Hall Ticket)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arya:wght@400;700&family=Eczar:wght@400;600;700&family=Halant:wght@400;600;700&family=Hind:wght@400;600;700&family=Kalam:wght@400;700&family=Karma:wght@400;600;700&family=Khand:wght@400;600;700&family=Mukta:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&family=Poppins:wght@400;600;700&family=Rozha+One&family=Teko:wght@400;600;700&family=Tiro+Devanagari+Marathi:ital@0;1&family=Yatra+One&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans Devanagari', 'Mangal', Arial, sans-serif; background: #0f172a; color: #f8fafc; }
+    .controls { max-width: 1100px; margin: 20px auto; padding: 20px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; }
+    .controls h1 { margin: 0 0 12px; font-size: 1.35rem; color: #38bdf8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn { padding: 10px 18px; border: none; border-radius: 9999px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .status { margin-top: 10px; font-size: 0.88rem; color: #34d399; font-weight: 600; }
+
+    /* A4 Print Hall Ticket */
+    .tickets-wrap { max-width: 210mm; margin: 0 auto 40px; }
+    .ticket-page {
+      background: #ffffff; color: #000000; width: 210mm; min-height: 285mm;
+      padding: 12mm 14mm; margin: 16px auto; border: 1px solid #cbd5e1;
+      page-break-after: always; break-after: page;
+    }
+    .ticket-box { border: 2.5px solid #000; outline: 1px solid #000; outline-offset: 3px; padding: 12px 14px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .ht-header { text-align: center; line-height: 1.4; margin-bottom: 6px; }
+    .ht-header .h1 { font-size: 21px; font-weight: 800; }
+    .ht-header .h2 { font-size: 15.5px; font-weight: 800; }
+    .ht-header .h3 { font-size: 18px; font-weight: 800; }
+    .ht-header .h4 { font-size: 12px; font-weight: 600; }
+    .ht-post { text-align: center; font-weight: 800; font-size: 13px; background: #f1f5f9; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 5px 0; margin: 4px 0 0; }
+    table.ht-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.ht-table td, table.ht-table th { border: 1px solid #000; padding: 6px 8px; vertical-align: middle; }
+    .lbl { font-weight: 700; width: 24%; }
+    .val { font-weight: 600; }
+    .photo-cell { width: 26%; text-align: center; vertical-align: middle; height: 115px; font-size: 11px; color: #555; }
+    .sign-cell { text-align: center; vertical-align: bottom; height: 68px; font-size: 11.5px; font-weight: 600; }
+    .sign-shadow { color: rgba(0, 0, 0, 0.38); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+    .photo-box { width: 35mm; height: 45mm; border: 1.5px dashed #334155; margin: 4px auto; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #475569; text-align: center; }
+    .instructions { margin-top: 10px; font-size: 12px; line-height: 1.55; }
+    .instructions h4 { margin: 8px 0 4px; text-decoration: underline; font-size: 12px; }
+    .instructions ol { margin: 0; padding-left: 20px; }
+    .instructions li { margin-bottom: 4px; text-align: justify; }
+
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+
+    @media print {
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .controls { display: none !important; }
+      .tickets-wrap { margin: 0; max-width: none; }
+      .ticket-page {
+        margin: 0; border: none; width: 100%; min-height: auto; height: 287mm;
+        padding: 2mm 3mm; overflow: hidden;
+      }
+      .ticket-box { padding: 8px 10px; }
+      table.ht-table td { padding: 6px 8px; font-size: 12.5px; }
+      .instructions { font-size: 11.8px; line-height: 1.52; }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <h1>🪪 कोतवाल भरती प्रवेशपत्र जनरेटर (Excel ते Hall Ticket)</h1>
+    <div class="grid">
+      <div class="field">
+        <label>१. Excel फाईल निवडा (.xlsx / .xls / .csv)</label>
+        <input type="file" id="excel-input" accept=".xlsx,.xls,.csv">
+      </div>
+      <div class="field">
+        <label>२. पात्रता फिल्टर</label>
+        <select id="elig-filter">
+          <option value="PATRA">फक्त पात्र उमेदवार (पात्र)</option>
+          <option value="ALL">सर्व उमेदवार</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>३. परीक्षा केंद्राचे नांव व पत्ता</label>
+        <input type="text" id="exam-center" value="क.म.शि.प्र.मंडळ, इंग्लिश मिडीयम सेकंडरी स्कूल, कुडाळ ता.कुडाळ.">
+      </div>
+      <div class="field">
+        <label>४. परीक्षा दिनांक</label>
+        <input type="text" id="exam-date" value="रविवार, दिनांक १५/११/२०२६">
+      </div>
+      <div class="field">
+        <label>५. परीक्षा वेळ</label>
+        <input type="text" id="exam-time" value="सकाळी ११.०० ते दुपारी १२.००">
+      </div>
+      <div class="field">
+        <label>६. शोध (नाव किंवा बैठक क्रमांक)</label>
+        <input type="text" id="search-input" placeholder="उदा. अर्चना किंवा 4001">
+      </div>
+      <div class="field">
+        <label>७. बॉर्डर मार्जिन (Margin: <span id="margin-val">4</span> mm)</label>
+        <input type="range" id="margin-adjust" min="2" max="15" value="4" style="padding:0;">
+      </div>
+      <div class="field">
+        <label>८. बॉक्स पॅडिंग (Box Margin: <span id="box-pad-val">12</span> px)</label>
+        <input type="range" id="box-pad-adjust" min="4" max="24" value="12" style="padding:0;">
+      </div>
+      <div class="field">
+        <label>९. देवनागरी फॉन्ट निवडा (Font)</label>
+        <select id="font-select">
+          <option value="'Noto Sans Devanagari', sans-serif">Noto Sans Devanagari (Default)</option>
+          <option value="'Tiro Devanagari Marathi', serif">Tiro Devanagari Marathi</option>
+          <option value="'Noto Serif Devanagari', serif">Noto Serif Devanagari</option>
+          <option value="'Mukta', sans-serif">Mukta</option>
+          <option value="'Hind', sans-serif">Hind</option>
+          <option value="'Karma', serif">Karma</option>
+          <option value="'Halant', serif">Halant</option>
+          <option value="'Eczar', serif">Eczar</option>
+          <option value="'Khand', sans-serif">Khand</option>
+          <option value="'Teko', sans-serif">Teko</option>
+          <option value="'Arya', sans-serif">Arya</option>
+          <option value="'Kalam', cursive">Kalam</option>
+          <option value="'Yatra One', display">Yatra One</option>
+          <option value="'Rozha One', serif">Rozha One</option>
+          <option value="'Poppins', sans-serif">Poppins</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="renderTickets()">🔄 प्रवेशपत्र तयार करा</button>
+      <button class="btn btn-success" onclick="window.print()">🖨️ सर्व प्रवेशपत्र Print / PDF करा</button>
+    </div>
+    <div class="status" id="status-msg">कृपया Excel फाईल अपलोड करा.</div>
+  </div>
+
+  <div class="tickets-wrap" id="tickets-wrap"></div>
+
+  <script>
+    let rawRows = [];
+    let rawLetterRows = [];
+
+    function formatExcelVal(val, isDate) {
+      if (typeof val === "number" && isDate && val > 10000 && val < 60000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+      }
+      return String(val ?? "").trim();
+    }
+
+    function pickCol(row, keys) {
+      for (const k of Object.keys(row)) {
+        const clean = k.normalize("NFC").replace(/[\s\u200B-\u200D\uFEFF]+/g, " ").trim().toLowerCase();
+        for (const target of keys) {
+          if (clean.includes(target.normalize("NFC").toLowerCase())) {
+            return formatExcelVal(row[k], target.includes("जन्म") || target.includes("तारीख"));
+          }
+        }
+      }
+      return "";
+    }
+
+    document.getElementById("excel-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const wb = XLSX.read(ev.target.result, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        rawLetterRows = XLSX.utils.sheet_to_json(ws, { header: "A", defval: "" }).slice(1);
+        try {
+          localStorage.setItem("kotwal_excel_cache", JSON.stringify({ rawRows, rawLetterRows, fileName: file.name }));
+        } catch (err) {}
+        document.getElementById("status-msg").textContent = `✅ "${file.name}" मधील ${rawRows.length} नोंदी लोड व सेव्ह झाल्या.`;
+        renderTickets();
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function renderTickets() {
+      const wrap = document.getElementById("tickets-wrap");
+      const elig = document.getElementById("elig-filter").value;
+      const center = document.getElementById("exam-center").value;
+      const date = document.getElementById("exam-date").value;
+      const time = document.getElementById("exam-time").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+
+      const filtered = rawRows.filter((r) => {
+        const status = pickCol(r, ["पात्र/अपात्र", "पात्र"]);
+        if (elig === "PATRA" && status && !status.includes("पात्र")) return false;
+        if (elig === "PATRA" && status.includes("अपात्र")) return false;
+        const name = pickCol(r, ["अर्जदाराचे नाव", "नाव"]);
+        const seat = pickCol(r, ["बैठक क्रमांक", "बैठक"]);
+        if (q && !name.toLowerCase().includes(q) && !seat.toLowerCase().includes(q)) return false;
+        return name || seat;
+      });
+
+      document.getElementById("status-msg").textContent = `✅ ${filtered.length} प्रवेशपत्रे तयार आहेत (Print वर क्लिक करा).`;
+
+      wrap.innerHTML = filtered.map((r) => {
+        const idx = rawRows.indexOf(r);
+        const lr  = (idx >= 0 && rawLetterRows[idx]) ? rawLetterRows[idx] : {};
+        const appNo = pickCol(r, ["अर्जाचा दाखल क्रमांक", "अर्ज क्रमांक", "दाखल क्रमांक"]) || formatExcelVal(lr["B"], false);
+        const dob   = pickCol(r, ["जन्म तारीख", "जन्मदिनांक"]) || formatExcelVal(lr["C"], true);
+        const name  = pickCol(r, ["अर्जदाराचे नाव", "नाव"]) || formatExcelVal(lr["D"], false);
+        const addr  = pickCol(r, ["पत्ता"]) || formatExcelVal(lr["E"], false);
+        const cat   = pickCol(r, ["प्रवर्ग"]) || formatExcelVal(lr["F"], false);
+        const seat  = pickCol(r, ["बैठक क्रमांक", "बैठक"]) || formatExcelVal(lr["J"], false);
+
+        return `
+        <div class="ticket-page">
+          <div class="ticket-box">
+            <div class="ht-header">
+              <div class="h1">उपविभागीय अधिकारी (महसूल) कार्यालय, कणकवली</div>
+              <div class="h2">तहसिलदार कार्यालय, कणकवली</div>
+              <div class="h3">महसूल सेवक (कोतवाल) भरती-२०२६</div>
+              <div class="h4">( लेखी परीक्षा प्रवेशपत्र )</div>
+            </div>
+            <div class="ht-post">पदाचे नाव महसूल सेवक (कोतवाल)</div>
+            <table class="ht-table">
+              <tr>
+                <td class="lbl">बैठक क्रमांक</td>
+                <td class="val" colspan="2">${seat}</td>
+                <td class="photo-cell" rowspan="3"><div class="photo-box">पासपोर्ट साईज<br>फोटो<br>(3.5 x 4.5 cm)</div></td>
+              </tr>
+              <tr>
+                <td class="lbl">उमेदवाराचे नांव</td>
+                <td class="val" colspan="2">${name}</td>
+              </tr>
+              <tr>
+                <td class="lbl">संपूर्ण पत्ता</td>
+                <td class="val" colspan="2">${addr}</td>
+              </tr>
+              <tr>
+                <td class="lbl">परीक्षा केंद्राचे नांव व पत्ता</td>
+                <td class="val" colspan="2">${center}</td>
+                <td class="sign-cell sign-shadow">उमेदवाराची स्वाक्षरी</td>
+              </tr>
+              <tr>
+                <td class="lbl">परीक्षा दिनांक</td>
+                <td class="val" colspan="2">${date}</td>
+                <td class="sign-cell" rowspan="2">सदस्य सचिव तथा तहसिलदार यांची<br>सही व शिक्का</td>
+              </tr>
+              <tr>
+                <td class="lbl">वेळ</td>
+                <td class="val" colspan="2">${time}</td>
+              </tr>
+              <tr>
+                <td style="text-align:center;font-weight:700;">जन्मदिनांक</td>
+                <td style="text-align:center;font-weight:700;" colspan="2">प्रवर्ग</td>
+                <td style="text-align:center;font-weight:700;">अर्ज क्रमांक</td>
+              </tr>
+              <tr>
+                <td style="text-align:center;font-weight:600;">${dob}</td>
+                <td style="text-align:center;font-weight:600;" colspan="2">${cat}</td>
+                <td style="text-align:center;font-weight:600;">${appNo}</td>
+              </tr>
+            </table>
+
+            <div class="instructions">
+              <h4>महत्वाची सूचना:</h4>
+              <ol>
+                <li>उमेदवारास परीक्षेसाठी स्वखर्चाने परिक्षा केंद्रावर उपस्थित रहावे लागेल.</li>
+                <li>उमेदवाराने परीक्षा सुरु होण्यापुर्वी परीक्षा केंद्रावर एक तास व परीक्षा कक्षात अर्धा तास अगोदर उपस्थित राहणे आवश्यक आहे. परीक्षा सुरु झालेनंतर परीक्षा कक्षात प्रवेश दिला जाणार नाही.</li>
+                <li>परिक्षा कक्षामध्ये उमेदवाराजवळ फक्त १) साधे पारदर्शक काळे बॉलपेन, २) प्रवेशपत्र, ३) वैध फोटो ओळखपत्र (Photo ID) व त्याची छायांकित प्रत. (आधार, पॅन, ड्रायव्हींग लायसन्स, निवडणूक ओळखपत्र यापैकी कोणतेही एक) याव्यतिरिक्त इतर कोणतेही पुस्तकी साहीत्य तसेच कॅल्क्युलेटर, मोबाईल, स्मार्ट वॉच, इअर फोन इ. कोणतेही इलेक्ट्रॉनिक गॅझेट आढळून आल्यास संबंधित उमेदवारावर कायदेशीर कारवाई करून त्यांना भरती प्रक्रीयेपासून अपात्र ठरविणेत येईल.</li>
+                <li>प्रवेशपत्राशिवाय प्रवेश दिला जाणार नाही.</li>
+                <li>उमेदवाराचे अर्जातील नांव हे फोटो परिचय पत्रावरील नावाशी तंतोतंत जुळणे आवश्यक आहे. अन्यथा उमेदवारास परीक्षेस बसू दिले जाणार नाही. तसेच ज्या महिला उमेदवाराचे विवाहानंतर पहिले/मधले/अंतिम नाव बदललेले आहे, त्यांनी फोटो परिचय पत्र व विवाह नोंदणी प्रमाणपत्र / राजपत्राची छायांकित प्रत सोबत ठेवणे आवश्यक आहे.</li>
+                <li>परीक्षे दरम्यान उमेदवार जर काही संशयास्पद हालचाल किंवा वागणूक करताना आढळून आल्यास तसेच गैरवर्तणूक करणे, कॉपी करणे, डमी उमेदवार बसविण्याचा प्रयत्न करणे असे प्रकार आढळून आल्यास संबंधित उमेदवाराविरूध्द पोलीस तक्रार केली जाईल.</li>
+              </ol>
+              <h4>OMR शीट उत्तरपत्रिकेबाबत सूचना</h4>
+              <ol>
+                <li>OMR शीट उत्तरपत्रिकेची तपासणी संगणकाव्दारे होणार असल्याने उत्तरे लिहीण्यासाठी अथवा योग्य पर्यायावर भरीव वर्तुळाने चिन्हांकित करण्यासाठी फक्त काळ्या शाईचे बॉल पेन वापरावे. तसेच उत्तरपत्रिका काळजीपुर्वक हाताळावी, ती चुरगळणार नाही, फाटणार नाही, खराब होणार नाही, त्यावर कोणतीही खाडाखोड होणार नाही याची उमेदवाराने दक्षता घ्यावी.</li>
+                <li>उत्तरपत्रिकेच्या OMR शीटवर विहीत ठिकाणी परिक्षेचे नाव, बैठक क्रमांक, प्रश्नपत्रिका क्रमांक योग्य ठिकाणी व अचुकपणे नमुद करून विहीत ठिकाणी स्वाक्षरी करावी</li>
+              </ol>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("elig-filter").addEventListener("change", renderTickets);
+    document.getElementById("search-input").addEventListener("input", renderTickets);
+    const updateLayoutStyle = () => {
+      const mm = document.getElementById("margin-adjust").value;
+      const px = document.getElementById("box-pad-adjust").value;
+      document.getElementById("margin-val").textContent = mm;
+      document.getElementById("box-pad-val").textContent = px;
+      let st = document.getElementById("dyn-page-style");
+      if (!st) {
+        st = document.createElement("style");
+        st.id = "dyn-page-style";
+        document.head.appendChild(st);
+      }
+      st.textContent = `@page { size: A4 portrait; margin: ${mm}mm; } .ticket-page { padding: ${mm}mm !important; } .ticket-box { padding: ${px}px !important; } @media print { .ticket-page { padding: 0 !important; height: ${295 - mm * 2}mm; } }`;
+    };
+    document.getElementById("margin-adjust").addEventListener("input", updateLayoutStyle);
+    document.getElementById("box-pad-adjust").addEventListener("input", updateLayoutStyle);
+    document.getElementById("font-select").addEventListener("change", (e) => {
+      document.querySelectorAll(".ticket-page").forEach((el) => {
+        el.style.fontFamily = e.target.value;
+      });
+    });
+
+    try {
+      const cached = JSON.parse(localStorage.getItem("kotwal_excel_cache") || "null");
+      if (cached && Array.isArray(cached.rawRows) && cached.rawRows.length > 0) {
+        rawRows = cached.rawRows;
+        rawLetterRows = cached.rawLetterRows || [];
+        document.getElementById("status-msg").textContent = `✅ सेव्ह केलेली फाईल "${cached.fileName || "Excel"}" (${rawRows.length} नोंदी) ऑटो-लोड झाली.`;
+        renderTickets();
+      }
+    } catch (err) {}
+  </script>
+</body>
+</html>
