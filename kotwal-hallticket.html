@@ -133,6 +133,10 @@
       <button class="btn btn-success" onclick="window.print()">🖨️ सर्व प्रवेशपत्र Print / PDF करा</button>
     </div>
     <div class="status" id="status-msg">कृपया Excel फाईल अपलोड करा.</div>
+    <div id="history-wrap" style="margin-top:12px; padding-top:10px; border-top:1px solid #334155; display:none;">
+      <div style="font-size:0.85rem; color:#fbbf24; font-weight:700; margin-bottom:6px;">📜 अपलोड हिस्टरी (तारीख व वेळेनुसार निवडा):</div>
+      <div id="history-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
   </div>
 
   <div class="tickets-wrap" id="tickets-wrap"></div>
@@ -140,6 +144,29 @@
   <script>
     let rawRows = [];
     let rawLetterRows = [];
+    let uploadHistory = [];
+
+    function renderHistory() {
+      const wrap = document.getElementById("history-wrap");
+      const list = document.getElementById("history-list");
+      if (!wrap || !list) return;
+      if (!uploadHistory.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      list.innerHTML = uploadHistory.map((h, idx) => `
+        <button type="button" onclick="loadFromHistory(${idx})" style="background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:9999px;padding:6px 12px;font-size:0.78rem;cursor:pointer;">
+          📄 <b>${h.fileName}</b> (${h.count}) • 🕒 ${h.uploadedAt}
+        </button>
+      `).join("");
+    }
+
+    window.loadFromHistory = function (idx) {
+      const h = uploadHistory[idx];
+      if (!h) return;
+      rawRows = h.rawRows || [];
+      rawLetterRows = h.rawLetterRows || [];
+      document.getElementById("status-msg").textContent = `✅ हिस्टरीमधून "${h.fileName}" (${h.uploadedAt}) लोड झाली.`;
+      renderTickets();
+    };
 
     function formatExcelVal(val, isDate) {
       if (typeof val === "number" && isDate && val > 10000 && val < 60000) {
@@ -181,6 +208,9 @@
           const data = await res.json();
           if (data.ok) {
             document.getElementById("status-msg").textContent = `✅ "${file.name}" (${rawRows.length} नोंदी) सर्व्हरवर सेव्ह झाली!`;
+            const r2 = await fetch("/api/kotwal-data");
+            const d2 = await r2.json();
+            if (d2.ok && Array.isArray(d2.history)) { uploadHistory = d2.history; renderHistory(); }
           } else {
             document.getElementById("status-msg").textContent = `⚠️ लोड झाली, पण सर्व्हर सेव्ह एरर: ${data.error || ""}`;
           }
@@ -325,6 +355,7 @@
         if (data.ok && Array.isArray(data.rawRows) && data.rawRows.length > 0) {
           rawRows = data.rawRows;
           rawLetterRows = data.rawLetterRows || [];
+          if (Array.isArray(data.history)) { uploadHistory = data.history; renderHistory(); }
           document.getElementById("status-msg").textContent = `✅ सर्व्हरवरून "${data.fileName || "Excel"}" (${rawRows.length} नोंदी) ऑटो-लोड झाली.`;
           renderTickets();
         }

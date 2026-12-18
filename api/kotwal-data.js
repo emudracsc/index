@@ -40,13 +40,29 @@ export default async function handler(req, res) {
       }
 
       let sha = null;
+      let history = [];
       const check = await ghFetch({ method: "GET" }, token);
       if (check.ok) {
         const existing = await check.json();
         sha = existing.sha;
+        try {
+          const prev = JSON.parse(Buffer.from(existing.content, "base64").toString("utf-8"));
+          if (Array.isArray(prev.history)) history = prev.history;
+        } catch (e) {}
       }
 
-      const content = Buffer.from(JSON.stringify({ rawRows, rawLetterRows, fileName }), "utf-8").toString("base64");
+      const uploadedAt = new Date().toLocaleString("mr-IN", { timeZone: "Asia/Kolkata" });
+      history.unshift({
+        id: Date.now(),
+        fileName: fileName || "Excel",
+        uploadedAt,
+        count: rawRows.length,
+        rawRows,
+        rawLetterRows
+      });
+      if (history.length > 15) history = history.slice(0, 15);
+
+      const content = Buffer.from(JSON.stringify({ rawRows, rawLetterRows, fileName, uploadedAt, history }), "utf-8").toString("base64");
       const body = { message: `Save Kotwal Excel data (${fileName || "data"})`, content, branch: BRANCH };
       if (sha) body.sha = sha;
 
