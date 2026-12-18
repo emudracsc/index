@@ -355,7 +355,10 @@
         if (data.ok && Array.isArray(data.rawRows) && data.rawRows.length > 0) {
           rawRows = data.rawRows;
           rawLetterRows = data.rawLetterRows || [];
-          if (Array.isArray(data.history)) { uploadHistory = data.history; renderHistory(); }
+          uploadHistory = (Array.isArray(data.history) && data.history.length > 0)
+            ? data.history
+            : [{ fileName: data.fileName || "Excel", count: rawRows.length, uploadedAt: data.uploadedAt || "Server Saved", rawRows, rawLetterRows }];
+          renderHistory();
           document.getElementById("status-msg").textContent = `✅ सर्व्हरवरून "${data.fileName || "Excel"}" (${rawRows.length} नोंदी) ऑटो-लोड झाली.`;
           renderTickets();
         }
